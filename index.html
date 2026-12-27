@@ -14,6 +14,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#101612);--ink:light-dark(#152019,#eef4ef);--mut:light-dark(#5a675f,#a3b1a8);--line:light-dark(#d5ddd7,#334038);--soft:light-dark(#eff4f0,#1c2620);--g:light-dark(#24793a,#5cc274);--on:light-dark(#fff,#0c1a10);--err:light-dark(#b3261e,#ff9d94)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Arabic",Arial,sans-serif;overflow-wrap:anywhere}
 button,input{font:inherit;color:inherit}button{cursor:pointer}
@@ -21,43 +22,63 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
 header{position:sticky;top:0;z-index:1;background:#24793a;color:#fff;padding:calc(8px + env(safe-area-inset-top,0px)) 16px 8px}
 header div{max-width:560px;min-height:44px;margin:auto;display:flex;align-items:center;gap:8px}
 h1{font-size:20px;line-height:1.2;margin:0;flex:1}
-header button{min-height:44px;background:none;border:0;padding:0 12px 0 0;font-weight:600}
+header button{min-height:44px;background:none;border:1px solid #ffffff88;border-radius:8px;padding:0 12px}
 header :focus-visible{outline-color:#fff}
 #fresh{font-size:14px;text-align:end}
 main{max-width:560px;margin:auto;padding:12px 16px calc(40px + env(safe-area-inset-bottom,0px))}
 #warn{margin:0 0 12px;padding:12px 14px;border-radius:10px;border:1px solid var(--err);color:var(--err);font-weight:600}
-input{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
-h2{font-size:15px;margin:20px 0 4px;color:var(--mut)}
-.row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:56px;padding:8px 0;background:none;border:0;border-bottom:1px solid var(--line);text-align:start}
-.row b{font-weight:600}.row span{font-size:14px;color:var(--mut);text-align:end}
-.busy{color:var(--err)!important;font-weight:600}
-.stay{margin:0;padding:12px 14px;border-radius:10px;background:var(--soft)}.stay b,.stay span{display:block}
-section{padding:14px 0;border-bottom:1px solid var(--line)}section h2{margin:0 0 4px}
-section p{margin:0;white-space:pre-line}
-.code{font-size:32px;line-height:1.25;font-weight:700}.code.long{font-size:20px}
-.pair{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:6px}
-.pair small{display:block;font-size:14px;color:var(--mut)}.pair b{font-weight:600}
-.net+.net{margin-top:14px;padding-top:10px;border-top:1px dashed var(--line)}
+label{display:block;font-size:15px;font-weight:600;margin:12px 0 6px}
+input,select{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font:inherit;color:inherit}
+.sel{position:relative}.sel::after{content:"";position:absolute;right:18px;top:50%;width:9px;height:9px;margin-top:-7px;border:solid var(--g);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);pointer-events:none}
+select{-webkit-appearance:none;appearance:none;padding-right:40px;background:var(--soft);text-overflow:ellipsis}select:disabled{opacity:.55}select.on{border-color:var(--g);box-shadow:inset 0 0 0 1px var(--g);font-weight:600}
+#q{margin-top:12px}
+#hits{border:1px solid var(--line);border-radius:10px;margin-top:6px;overflow:hidden}#hits p{margin:0;padding:12px 14px}
+#hits button{display:flex;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:12px 14px;background:var(--soft);border:0;border-top:1px solid var(--line);text-align:start}#hits button:first-child{border-top:0}#hits span{color:var(--mut)}
+#unit{margin-top:20px}
+.busy{color:var(--err)}
+.card{border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px}
+.card h2,summary{font-size:15px;font-weight:600;margin:0;color:var(--mut)}
+.card p{margin:0;white-space:pre-line}
+.stay{background:var(--soft);border-color:transparent}.stay b{font-size:18px}.stay span{display:block}
+.code{font-size:34px;line-height:1.25;font-weight:700}.code.long{font-size:20px}
+.sub{font-size:14px;color:var(--mut);margin-top:6px!important}
+.pair{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px}
+.pair small,.net>small{display:block;font-size:14px;color:var(--mut)}.pair b{font-weight:600}
+.net+.net{margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}
 .btn{display:inline-flex;align-items:center;justify-content:center;flex:none;min-height:44px;padding:0 16px;border:1px solid var(--g);border-radius:10px;background:none;color:var(--g);font-weight:600;text-decoration:none}
 .fill{background:var(--g);color:var(--on)}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+details.card{padding:0}summary{display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:0 14px;cursor:pointer;list-style:none;border-radius:12px}summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:8px;height:8px;margin:-4px 4px 0 0;border:solid var(--g);border-width:0 2px 2px 0;transform:rotate(45deg)}details[open] summary::after{transform:rotate(225deg);margin-top:4px}
+details>div{padding:0 14px 14px}details p+p,.acts+p{margin-top:10px}
 .miss{color:var(--err);font-weight:600}
 </style>
 </head>
 <body>
-<header><div><button id="back" hidden>‹ Units</button><h1 id="title">Swft Units</h1><span id="fresh" role="status"></span></div></header>
+<header><div><h1>Swft Units</h1><span id="fresh" role="status"></span><button id="mode"></button></div></header>
 <main>
   <p id="warn" role="alert" hidden></p>
-  <div id="list"><input id="q" type="search" placeholder="Search unit or area" aria-label="Search unit or area" autocomplete="off"><div id="rows"></div></div>
+  <div id="pick">
+    <label for="area">Area</label><div class="sel"><select id="area"></select></div>
+    <label for="lst">Listing</label><div class="sel"><select id="lst"></select></div>
+    <input id="q" type="search" placeholder="Or search by name" aria-label="Search by name" autocomplete="off"><div id="hits" hidden></div>
+  </div>
   <div id="unit" hidden></div>
 </main>
 <script>
 const API='https://script.google.com/macros/s/AKfycbz-g85InTFdCz3iMBM-hsMXtBwZLZpCu2ziGebmunmC_1zeJ1OSpsmxqeATT-kfYl8/exec', EVERY=20000;
 const $=id=>document.getElementById(id), store={get(k){try{return localStorage.getItem('swu_'+k)}catch{return null}},set(k,v){try{localStorage.setItem('swu_'+k,v)}catch{}},wipe(){try{['key','data'].forEach(k=>localStorage.removeItem('swu_'+k))}catch{}}};
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-let KEY=(location.hash.match(/^#([0-9a-f]{32})$/)||[])[1]||store.get('key')||'', data=null, open='', busy=false, last='';
+let KEY=(location.hash.match(/^#([0-9a-f]{32})$/)||[])[1]||store.get('key')||'', data=null, open='', area='', shown=new Set(), busy=false, last='';
 if(KEY&&KEY!==store.get('key')){store.wipe();store.set('key',KEY)}
 try{data=JSON.parse(store.get('data'))}catch{}
+
+/* ---------- Light and dark ---------- */
+const root=document.documentElement, isDark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;
+function paint(){$('mode').textContent=isDark()?'Light':'Dark';$('mode').setAttribute('aria-label','Switch to '+(isDark()?'light':'dark')+' mode')}
+if(/^(light|dark)$/.test(store.get('theme')))root.dataset.theme=store.get('theme');
+$('mode').onclick=()=>{root.dataset.theme=isDark()?'light':'dark';store.set('theme',root.dataset.theme);paint()};
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',paint);paint();
 
 /* ---------- Text helpers ---------- */
 const norm=v=>String(v).toLowerCase().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
@@ -78,77 +99,93 @@ const blank=t=>!t||/^n\/?a$/i.test(t);
 /* ---------- Occupied or not ---------- */
 const eta=b=>b.t==='?'?'arrival time could not be read':b.t?'expected '+b.t:'no arrival time given';
 function stay(s){
-  if(s.now)return{busy:true,short:'Guest until '+day(s.now.z),big:'Occupied until '+day(s.now.z),who:s.now.g};
-  if(s.in)return{busy:true,short:(s.out?'Out and in today':'Check-in today')+(s.in.t&&s.in.t!=='?'?', '+s.in.t:''),big:s.out?'Changing guests today':'Check-in today',who:(s.out?s.out.g+' leaves, ':'')+s.in.g+(s.out?' arrives':'')+', '+eta(s.in)+'. Until '+day(s.in.z)};
-  if(s.out)return{busy:true,short:'Checkout today',big:'Checkout today',who:s.out.g+'. May still be inside.'};
-  return{busy:false,short:'No booking today',big:'No booking today',who:''};
+  if(s.now)return{busy:true,big:'Occupied until '+day(s.now.z),who:s.now.g};
+  if(s.in)return{busy:true,big:s.out?'Changing guests today':'Check-in today',who:(s.out?s.out.g+' leaves, ':'')+s.in.g+(s.out?' arrives':'')+', '+eta(s.in)+'. Until '+day(s.in.z)};
+  if(s.out)return{busy:true,big:'Checkout today',who:s.out.g+'. May still be inside.'};
+  return{busy:false,big:'No booking today',who:''};
 }
 
-/* ---------- Drawing ---------- */
+/* ---------- Picking a unit: area, then listing ---------- */
+const inArea=a=>data.units.filter(u=>u.area===a);
+// Rebuilt only when something changed, so an open dropdown is never closed by a refresh.
+function fill(sel,first,items,value){
+  const k=JSON.stringify([first,items]);if(sel.dataset.k!==k){sel.dataset.k=k;sel.textContent='';[['',first],...items].forEach(([v,t])=>{const o=el('option','',t);o.value=v;sel.append(o)})}
+  sel.value=value;sel.className=value?'on':'';
+}
 function draw(){
-  const u=data&&data.units.find(x=>x.id===open);
-  $('list').hidden=!!u||!data;$('unit').hidden=!u;$('back').hidden=!u;$('title').textContent=u?u.name:'Swft Units';
-  if(u)drawUnit(u);else if(data)drawList();
+  $('pick').hidden=!data;if(!data)return;
+  if(area&&!inArea(area).length)area='';
+  const u=data.units.find(x=>x.id===open);if(!u)open='';
+  fill($('area'),'Choose area',[...new Set(data.units.map(x=>x.area))].sort().map(a=>[a,a]),area);
+  fill($('lst'),area?'Choose listing':'Choose area first',area?inArea(area).map(x=>[x.id,x.name]):[],open);
+  $('lst').disabled=!area;$('unit').hidden=!u;if(u)drawUnit(u);
 }
-function drawList(){
-  const q=norm($('q').value).trim().split(/\s+/), box=$('rows');box.textContent='';
-  const hit=data.units.filter(u=>{const t=norm(u.find+' '+(u.address||''));return q.every(w=>t.includes(w))});
-  [...new Set(hit.map(u=>u.area))].sort().forEach(a=>{
-    box.append(el('h2','',a));
-    hit.filter(u=>u.area===a).forEach(u=>{const s=stay(u.stay),b=el('button','row');b.append(el('b','',u.name),el('span',s.busy?'busy':'',s.short));b.onclick=()=>go(u.id);box.append(b)});
-  });
-  if(!hit.length)box.append(el('p','','No unit found. Only live units are listed.'));
+function pickUnit(id){const u=data.units.find(x=>x.id===id);open=id;if(u)area=u.area;shown.clear();$('q').value='';hits();draw()}
+$('area').onchange=e=>{area=e.target.value;const l=area?inArea(area):[];pickUnit(l.length===1?l[0].id:'')};
+$('lst').onchange=e=>pickUnit(e.target.value);
+function hits(){
+  const q=norm($('q').value).trim(),box=$('hits');box.textContent='';box.hidden=!q;if(!q||!data)return;
+  const hit=data.units.filter(u=>{const t=norm(u.find);return q.split(/\s+/).every(w=>t.includes(w))});
+  hit.forEach(u=>{const b=el('button');b.append(el('b','',u.name),el('span','',u.area));b.onclick=()=>{pickUnit(u.id);$('q').blur()};box.append(b)});
+  if(!hit.length)box.append(el('p','','No live unit with this name.'));
 }
-function sec(title){const s=el('section');s.append(el('h2','',title));return s}
-const miss=()=>el('p','miss','Missing in TOP');
+$('q').oninput=hits;
+
+/* ---------- Unit details ---------- */
+// How to get in: keys from a person, or a lockbox / smart lock with its code.
+function access(method,code){
+  const m=blank(method)?'':method,c=blank(code)?'':code,keys=/key handover|hands the keys/i.test(m+' '+c)||(/building staff/i.test(m)&&!/lock/i.test(m));
+  if(!keys)return{keys,how:m,code:c};
+  const how=m.replace(/^key handover\s*/i,'').replace(/^\((.*)\)$/s,'$1').trim();
+  return{keys,how:how?how[0].toUpperCase()+how.slice(1):'',code:''};
+}
+function card(title){const s=el('section','card');s.append(el('h2','',title));return s}
+// Closed until tapped. Stays open when the page refreshes.
+function fold(title){const d=el('details','card'),i=el('div');d.append(el('summary','',title),i);d.open=shown.has(title);d.ontoggle=()=>d.open?shown.add(title):shown.delete(title);d.in=i;return d}
+const miss=t=>el('p','miss',t||'Missing in TOP');
 function copy(text,label){const b=el('button','btn','Copy');b.setAttribute('aria-label','Copy '+label);b.onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText(text)}catch{ok=false}b.textContent=ok?'Copied':'Hold to copy';setTimeout(()=>b.textContent='Copy',1500)};return b}
 function link(text,href,c){const a=el('a','btn '+(c||''),text);a.href=href;if(/^https/.test(href)){a.target='_blank';a.rel='noopener noreferrer'}return a}
 function pair(label,value,what){const d=el('div','pair'),t=el('div');t.append(el('small','',label),el('b','',value));d.append(t,copy(value,what));return d}
 function drawUnit(u){
   const box=$('unit');box.textContent='';
-  const s=stay(u.stay),p=el('p','stay');p.append(el('b',s.busy?'busy':'',s.big));if(s.who)p.append(el('span','',s.who));
-  p.append(el('span','',u.stay.next?'Next check-in '+day(u.stay.next.a)+' ('+u.stay.next.g+'), '+eta(u.stay.next):'No later booking yet'));box.append(p);
-  if(u.noTop){box.append(el('p','miss','This unit has no row in TOP with its Listing_ID ('+u.id+').'));return}
+  const s=stay(u.stay),p=el('section','card stay');p.append(el('b',s.busy?'busy':'',s.big));if(s.who)p.append(el('span','',s.who));
+  p.append(el('span','sub',u.stay.next?'Next check-in '+day(u.stay.next.a)+' ('+u.stay.next.g+'), '+eta(u.stay.next):'No later booking yet'));box.append(p);
+  if(u.noTop){box.append(miss('This unit has no row in TOP with its Listing_ID ('+u.id+').'));return}
 
-  let c=sec('Lockbox code');const keyed=/key handover|building staff|hands the keys/i.test(u.method)&&!/lockbox/i.test(u.method.replace(/no lockbox/ig,''));
-  if(blank(u.code))c.append(keyed?el('p','','No lockbox here'):miss());
-  else{const d=el('div','pair');d.append(el('p','code'+(u.code.length>9?' long':''),u.code));if(/^[\d\s#*-]+$/.test(u.code))d.append(copy(u.code,'lockbox code'));c.append(d)}
+  let c=card('Access method');const w=access(u.method,u.code);
+  if(w.keys){c.append(el('p','code long','Key handover'));if(w.how)c.append(el('p','sub',w.how))}
+  else{
+    c.append(w.how?el('p','',w.how):miss('Method missing in TOP'));
+    if(w.code){const d=el('div','pair');d.append(el('p','code'+(w.code.length>9?' long':''),w.code));if(/^[\d\s#*-]+$/.test(w.code))d.append(copy(w.code,'access code'));c.append(d)}else c.append(miss('Code missing in TOP'));
+  }
   box.append(c);
 
-  c=sec('Check-in method');c.append(blank(u.method)?miss():el('p','',u.method));box.append(c);
+  c=card('Location');c.append(blank(u.address)?miss():el('p','',u.address));
+  c.append(el('p','sub','Parking: '+(blank(u.parking)?'missing in TOP':u.parking)));
+  const a=el('div','acts');if(/^https:\/\/\S+$/.test(u.map))a.append(link('Open in Maps',u.map,'fill'));else c.append(miss('Map link missing in TOP'));
+  if(!blank(u.address))a.append(copy(u.address,'address'));c.append(a);box.append(c);
 
-  c=sec('Wi-Fi');
+  c=card('Wi-Fi');
   if(blank(u.wifi))c.append(miss());
   else{const n=wifi(u.wifi);if(!n)c.append(el('p','',u.wifi));else n.forEach(w=>{const d=el('div','net');if(w.label)d.append(el('small','',w.label));d.append(pair('Name',w.name,'Wi-Fi name'),pair('Password',w.pass,'Wi-Fi password'));c.append(d)})}
   box.append(c);
 
-  c=sec('Address');c.append(blank(u.address)?miss():el('p','',u.address));
-  const a=el('div','acts');if(/^https:\/\/\S+$/.test(u.map))a.append(link('Open in Maps',u.map,'fill'));else c.append(el('p','miss','Map link missing in TOP'));
-  if(!blank(u.address))a.append(copy(u.address,'address'));c.append(a);box.append(c);
-
-  c=sec('Parking');c.append(blank(u.parking)?miss():el('p','',u.parking));box.append(c);
-
-  c=sec('Porter / building contact');
-  if(blank(u.porter)&&blank(u.porterNo))c.append(miss());
+  c=fold('Porter');
+  if(blank(u.porter)&&blank(u.porterNo))c.in.append(miss());
   else{
     const names=u.porter.split('/').map(x=>x.trim()),nums=blank(u.porterNo)?[]:u.porterNo.split('/').map(x=>x.trim()).filter(Boolean),match=names.length===nums.length;
-    if(!match)c.append(el('p','',u.porter||'Name missing in TOP'));
-    nums.forEach((n,i)=>{const d=phone(n);c.append(el('p','',(match?(names[i]||'Name missing in TOP')+' · ':'')+(d?'+'+d:n)));if(d){const r=el('div','acts');r.append(link('Call','tel:+'+d),link('WhatsApp','https://wa.me/'+d));c.append(r)}});
-    if(!nums.length)c.append(el('p','miss','Number missing in TOP'));
+    if(!match)c.in.append(el('p','',u.porter||'Name missing in TOP'));
+    nums.forEach((n,i)=>{const d=phone(n);c.in.append(el('p','',(match?(names[i]||'Name missing in TOP')+' · ':'')+(d?'+'+d:n)));if(d){const r=el('div','acts');r.append(link('Call','tel:+'+d),link('WhatsApp','https://wa.me/'+d));c.in.append(r)}});
+    if(!nums.length)c.in.append(miss('Number missing in TOP'));
   }
   box.append(c);
 
-  c=sec('Internet line');c.append(el('p','','Company: '+(blank(u.isp)?'missing in TOP':u.isp)),el('p','','Line number: '+(blank(u.line)?'missing in TOP':u.line)));box.append(c);
+  c=fold('Internet line');c.in.append(el('p','','Company: '+(blank(u.isp)?'missing in TOP':u.isp)),el('p','','Line number: '+(blank(u.line)?'missing in TOP':u.line)));box.append(c);
 }
-function go(id){open=id;history.pushState({u:id},'');draw();scrollTo(0,0)}
-$('back').onclick=()=>history.back();
-addEventListener('popstate',e=>{open=e.state&&e.state.u||'';draw()});
-$('q').oninput=drawList;
-history.replaceState({u:''},'');
 
 /* ---------- Live refresh ---------- */
 function say(t){$('warn').textContent=t;$('warn').hidden=!t}
-function stop(t){data=null;open='';$('list').hidden=$('unit').hidden=$('back').hidden=true;$('title').textContent='Swft Units';$('fresh').textContent='';say(t)}
+function stop(t){data=null;open='';$('pick').hidden=$('unit').hidden=true;$('fresh').textContent='';say(t)}
 async function load(){
   if(busy||!KEY||document.hidden)return;busy=true;
   if(!data)$('fresh').textContent='Loading…';
