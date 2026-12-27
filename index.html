@@ -153,7 +153,7 @@ function people(u){
   if(na(u.porter)&&!nums.length)return{none:true,list:[]};
   const loose=names.length>1&&nums.length>0&&names.length!==nums.length;
   if(loose)return{loose,list:[{name:names.join(' / ')},...nums.map(x=>({name:'Number',...x}))]};
-  return{list:Array.from({length:Math.max(names.length,nums.length)},(_,i)=>({name:names[i]||'',...(nums[i]||{no:'',tel:''})}))};
+  return{list:Array.from({length:Math.max(names.length,nums.length)},(_,i)=>({name:names[i]||(names.length===1?names[0]:''),...(nums[i]||{no:'',tel:''})}))};
 }
 // Text for "Send on WhatsApp". Opened in the app directly, so the code never goes through a web address. The person picks who gets it.
 function message(u){
