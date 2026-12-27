@@ -17,23 +17,21 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Arabic",Arial,sans-serif;overflow-wrap:anywhere}
-button,input{font:inherit;color:inherit}button{cursor:pointer}
+button{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid var(--g);outline-offset:2px}
 header{position:sticky;top:0;z-index:1;background:#24793a;color:#fff;padding:calc(8px + env(safe-area-inset-top,0px)) 16px 8px}
 header div{max-width:560px;min-height:44px;margin:auto;display:flex;align-items:center;gap:8px}
 h1{font-size:20px;line-height:1.2;margin:0;flex:1}
-header button{min-height:44px;background:none;border:1px solid #ffffff88;border-radius:8px;padding:0 12px}
+header button{width:44px;height:44px;margin-right:-10px;background:none;border:0;border-radius:8px;padding:0;font-size:22px;line-height:1}
 header :focus-visible{outline-color:#fff}
 #fresh{font-size:14px;text-align:end}
 main{max-width:560px;margin:auto;padding:12px 16px calc(40px + env(safe-area-inset-bottom,0px))}
 #warn{margin:0 0 12px;padding:12px 14px;border-radius:10px;border:1px solid var(--err);color:var(--err);font-weight:600}
-label{display:block;font-size:15px;font-weight:600;margin:12px 0 6px}
-input,select{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font:inherit;color:inherit}
+label{display:block;font-size:15px;font-weight:600;margin:16px 0 6px}
+select{width:100%;min-height:56px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font:inherit;color:inherit}
 .sel{position:relative}.sel::after{content:"";position:absolute;right:18px;top:50%;width:9px;height:9px;margin-top:-7px;border:solid var(--g);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);pointer-events:none}
 select{-webkit-appearance:none;appearance:none;padding-right:40px;background:var(--soft);text-overflow:ellipsis}select:disabled{opacity:.55}select.on{border-color:var(--g);box-shadow:inset 0 0 0 1px var(--g);font-weight:600}
-#q{margin-top:12px}
-#hits{border:1px solid var(--line);border-radius:10px;margin-top:6px;overflow:hidden}#hits p{margin:0;padding:12px 14px}
-#hits button{display:flex;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:12px 14px;background:var(--soft);border:0;border-top:1px solid var(--line);text-align:start}#hits button:first-child{border-top:0}#hits span{color:var(--mut)}
+#swfty{display:block;width:190px;height:auto;margin:28px auto 20px}
 #unit{margin-top:20px}
 .busy{color:var(--err)}
 .card{border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px}
@@ -58,10 +56,10 @@ details>div{padding:0 14px 14px}details p+p,.acts+p{margin-top:10px}
 <header><div><h1>Swft Units</h1><span id="fresh" role="status"></span><button id="mode"></button></div></header>
 <main>
   <p id="warn" role="alert" hidden></p>
+  <img id="swfty" src="swfty.png" width="558" height="485" alt="Swfty, the Swft Stays mascot, holding a key">
   <div id="pick">
     <label for="area">Area</label><div class="sel"><select id="area"></select></div>
-    <label for="lst">Listing</label><div class="sel"><select id="lst"></select></div>
-    <input id="q" type="search" placeholder="Or search by name" aria-label="Search by name" autocomplete="off"><div id="hits" hidden></div>
+    <label for="lst">Apartment</label><div class="sel"><select id="lst"></select></div>
   </div>
   <div id="unit" hidden></div>
 </main>
@@ -75,13 +73,12 @@ try{data=JSON.parse(store.get('data'))}catch{}
 
 /* ---------- Light and dark ---------- */
 const root=document.documentElement, isDark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;
-function paint(){$('mode').textContent=isDark()?'Light':'Dark';$('mode').setAttribute('aria-label','Switch to '+(isDark()?'light':'dark')+' mode')}
+function paint(){$('mode').textContent=isDark()?'\u2600\uFE0E':'\u263E\uFE0E';$('mode').setAttribute('aria-label','Switch to '+(isDark()?'light':'dark')+' mode')}
 if(/^(light|dark)$/.test(store.get('theme')))root.dataset.theme=store.get('theme');
 $('mode').onclick=()=>{root.dataset.theme=isDark()?'light':'dark';store.set('theme',root.dataset.theme);paint()};
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',paint);paint();
 
 /* ---------- Text helpers ---------- */
-const norm=v=>String(v).toLowerCase().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
 const day=d=>new Date(d+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'});
 const clock=t=>new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 const when=t=>new Date(t).toDateString()===new Date().toDateString()?clock(t):new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' '+clock(t);
@@ -105,7 +102,7 @@ function stay(s){
   return{busy:false,big:'No booking today',who:''};
 }
 
-/* ---------- Picking a unit: area, then listing ---------- */
+/* ---------- Picking a unit: area, then apartment ---------- */
 const inArea=a=>data.units.filter(u=>u.area===a);
 // Rebuilt only when something changed, so an open dropdown is never closed by a refresh.
 function fill(sel,first,items,value){
@@ -117,19 +114,12 @@ function draw(){
   if(area&&!inArea(area).length)area='';
   const u=data.units.find(x=>x.id===open);if(!u)open='';
   fill($('area'),'Choose area',[...new Set(data.units.map(x=>x.area))].sort().map(a=>[a,a]),area);
-  fill($('lst'),area?'Choose listing':'Choose area first',area?inArea(area).map(x=>[x.id,x.name]):[],open);
-  $('lst').disabled=!area;$('unit').hidden=!u;if(u)drawUnit(u);
+  fill($('lst'),area?'Choose apartment':'Choose area first',area?inArea(area).map(x=>[x.id,x.name]):[],open);
+  $('lst').disabled=!area;$('unit').hidden=$('fresh').hidden=!u;$('swfty').hidden=!!u;if(u)drawUnit(u);
 }
-function pickUnit(id){const u=data.units.find(x=>x.id===id);open=id;if(u)area=u.area;shown.clear();$('q').value='';hits();draw()}
+function pickUnit(id){const u=data.units.find(x=>x.id===id);open=id;if(u)area=u.area;shown.clear();draw()}
 $('area').onchange=e=>{area=e.target.value;const l=area?inArea(area):[];pickUnit(l.length===1?l[0].id:'')};
 $('lst').onchange=e=>pickUnit(e.target.value);
-function hits(){
-  const q=norm($('q').value).trim(),box=$('hits');box.textContent='';box.hidden=!q;if(!q||!data)return;
-  const hit=data.units.filter(u=>{const t=norm(u.find);return q.split(/\s+/).every(w=>t.includes(w))});
-  hit.forEach(u=>{const b=el('button');b.append(el('b','',u.name),el('span','',u.area));b.onclick=()=>{pickUnit(u.id);$('q').blur()};box.append(b)});
-  if(!hit.length)box.append(el('p','','No live unit with this name.'));
-}
-$('q').oninput=hits;
 
 /* ---------- Unit details ---------- */
 // How to get in: keys from a person, or a lockbox / smart lock with its code.
@@ -185,7 +175,7 @@ function drawUnit(u){
 
 /* ---------- Live refresh ---------- */
 function say(t){$('warn').textContent=t;$('warn').hidden=!t}
-function stop(t){data=null;open='';$('pick').hidden=$('unit').hidden=true;$('fresh').textContent='';say(t)}
+function stop(t){data=null;open='';$('fresh').hidden=$('swfty').hidden=false;$('pick').hidden=$('unit').hidden=true;$('fresh').textContent='';say(t)}
 async function load(){
   if(busy||!KEY||document.hidden)return;busy=true;
   if(!data)$('fresh').textContent='Loading…';

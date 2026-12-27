@@ -1,6 +1,6 @@
 // Opens the page when the internet is weak or off. Holds only the empty page, never codes.
 // The expense form shares this address, so only our own caches ("units-") are ever deleted here.
-const C='units-1', F=['./','icon-180.png','icon-512.png'];
+const C='units-2', F=['./','icon-180.png','icon-512.png','swfty.png'];
 addEventListener('install',e=>{skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F)))});
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('units-')&&x!==C).map(x=>caches.delete(x)))).then(()=>clients.claim())));
 addEventListener('fetch',e=>{
