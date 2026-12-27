@@ -33,7 +33,7 @@ select{width:100%;min-height:56px;padding:10px 12px;border:1px solid var(--line)
 select{-webkit-appearance:none;appearance:none;padding-right:40px;background:var(--soft);text-overflow:ellipsis}select:disabled{opacity:.55}select.on{border-color:var(--g);box-shadow:inset 0 0 0 1px var(--g);font-weight:600}
 #swfty{display:block;width:190px;height:auto;margin:28px auto 20px}
 #today{margin-top:24px}#today>p{margin:0;text-align:center;color:var(--mut)}#today h3{font-size:14px;margin:12px 0 0;color:var(--mut)}
-#today button{display:block;width:100%;min-height:48px;padding:10px 0;background:none;border:0;border-top:1px solid var(--line);text-align:start}#today h3+button{border-top:0}#today button span{display:block;font-size:14px;color:var(--mut)}
+#today button{display:block;width:100%;min-height:48px;padding:10px 0;background:none;border:0;border-top:1px solid var(--line);text-align:start}#today h3+button{border-top:0}#today button span{display:block;white-space:pre-line;font-size:14px;color:var(--mut)}
 .wide{width:100%;margin-top:12px;min-height:52px}
 #unit{margin-top:20px}
 .busy{color:var(--err)}
@@ -41,6 +41,7 @@ select{-webkit-appearance:none;appearance:none;padding-right:40px;background:var
 .card h2,summary{font-size:15px;font-weight:600;margin:0;color:var(--mut)}
 .card p{margin:0;white-space:pre-line}
 .stay{background:var(--soft);border-color:transparent}.stay b{font-size:18px}.stay span{display:block}
+.stay h2{font-size:20px;color:var(--ink)}.stay h2 span{display:inline;font-size:16px}.next{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.next small{display:block;font-size:14px;color:var(--mut)}.next b{display:block}
 .code{font-size:34px;line-height:1.25;font-weight:700}.code.long{font-size:20px}
 .sub{font-size:14px;color:var(--mut);margin-top:6px!important}
 .pair{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px}
@@ -84,6 +85,7 @@ matchMedia('(prefers-color-scheme:dark)').addEventListener('change',paint);paint
 
 /* ---------- Text helpers ---------- */
 const day=d=>new Date(d+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+const dayName=d=>new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
 const clock=t=>new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 const when=t=>new Date(t).toDateString()===new Date().toDateString()?clock(t):new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' '+clock(t);
 // Splits a Wi-Fi cell into networks. Returns null when unsure, and the page then shows the cell exactly as typed in TOP.
@@ -98,12 +100,12 @@ function phone(t){let d=t.replace(/\D/g,'');if(/^01\d{9}$/.test(d))d='2'+d;else 
 const blank=t=>!t||/^n\/?a$/i.test(t);
 
 /* ---------- Occupied or not ---------- */
-const eta=b=>b.t==='?'?'arrival time could not be read':b.t?'expected '+b.t:'no arrival time given';
+// t = arrival time from the registration form, f = registration done or pending.
+const eta=b=>b.t==='?'?'arrival time could not be read':b.t?'expected '+b.t:b.f==='pending'?'registration form not completed yet':b.f==='done'?'registered, no arrival time given':'no arrival time yet';
 function stay(s){
   if(s.now)return{busy:true,big:'Occupied until '+day(s.now.z),who:s.now.g};
-  if(s.in)return{busy:true,big:s.out?'Changing guests today':'Check-in today',who:(s.out?s.out.g+' leaves, ':'')+s.in.g+(s.out?' arrives':'')+', '+eta(s.in)+'. Until '+day(s.in.z)};
   if(s.out)return{busy:true,big:'Checkout today',who:s.out.g+'. May still be inside.'};
-  return{busy:false,big:'No booking today',who:''};
+  return s.in?null:{busy:false,big:'No booking today',who:''}; // a check-in today has its own card
 }
 
 /* ---------- Picking a unit: area, then apartment ---------- */
@@ -136,7 +138,7 @@ function drawToday(show){
   if(!ins.length&&!outs.length){box.append(el('p','','No check-ins or checkouts today'));return}
   const d=fold('today','Today: '+n(ins.length,'check-in')+', '+n(outs.length,'checkout'));
   const list=(title,units,text)=>{if(!units.length)return;d.in.append(el('h3','',title));units.forEach(u=>{const b=el('button');b.append(el('b','',u.name),el('span','',text(u)));b.onclick=()=>pickUnit(u.id);d.in.append(b)})};
-  list('Check-ins',ins,u=>u.stay.in.g+', '+eta(u.stay.in));list('Checkouts',outs,u=>u.stay.out.g);box.append(d);
+  list('Check-ins',ins,u=>u.stay.in.g+', '+eta(u.stay.in));list('Checkouts',outs,u=>{const b=u.stay.in||u.stay.next;return u.stay.out.g+'\nUpcoming check-in: '+(b?dayName(b.a)+', '+b.g+', '+eta(b):'none yet')});box.append(d);
 }
 
 /* ---------- Unit details ---------- */
@@ -170,10 +172,20 @@ const miss=t=>el('p','miss',t||'Missing in TOP');
 function copy(text,label){const b=el('button','btn','Copy');b.setAttribute('aria-label','Copy '+label);b.onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText(text)}catch{ok=false}b.textContent=ok?'Copied':'Hold to copy';setTimeout(()=>b.textContent='Copy',1500)};return b}
 function link(text,href,c){const a=el('a','btn '+(c||''),text);a.href=href;if(/^https/.test(href)){a.target='_blank';a.rel='noopener noreferrer'}return a}
 function pair(label,value,what){const d=el('div','pair'),t=el('div');t.append(el('small','',label),el('b','',value));d.append(t,copy(value,what));return d}
+function coming(title,b){
+  const c=el('div','next'),t=b&&eta(b);c.append(el('small','',title));
+  if(!b){c.append(el('p','','No later booking yet'));return c}
+  c.append(el('b','',dayName(b.a)+(b.t&&b.t!=='?'?', around '+b.t:'')),el('p','',b.g));
+  if(!b.t||b.t==='?')c.append(el('p','sub',t[0].toUpperCase()+t.slice(1)));
+  c.append(el('p','sub','Checkout '+dayName(b.z)));return c;
+}
 function drawUnit(u){
   const box=$('unit');box.textContent='';
-  const s=stay(u.stay),p=el('section','card stay');p.append(el('b',s.busy?'busy':'',s.big));if(s.who)p.append(el('span','',s.who));
-  p.append(el('span','sub',u.stay.next?'Next check-in '+day(u.stay.next.a)+' ('+u.stay.next.g+'), '+eta(u.stay.next):'No later booking yet'));box.append(p);
+  // Apartment name (status), who is there, then the upcoming check-in, all in one card.
+  const s=stay(u.stay)||{busy:true,big:'Check-in today',who:''},p=el('section','card stay'),h=el('h2','',u.name+' ');
+  h.append(el('span',s.busy?'busy':'sub','('+s.big[0].toLowerCase()+s.big.slice(1)+')'));p.append(h);if(s.who)p.append(el('p','',s.who));
+  if(u.stay.in)p.append(coming('Check-in today',u.stay.in));
+  p.append(coming('Upcoming check-in',u.stay.next));box.append(p);
   if(u.noTop){box.append(miss('This unit has no row in TOP with its Listing_ID ('+u.id+').'));return}
 
   let c=card('Access method');const w=access(u.method,u.code);
