@@ -22,7 +22,7 @@ button{font:inherit;color:inherit}button{cursor:pointer}
 header{position:sticky;top:0;z-index:1;background:#24793a;color:#fff;padding:calc(8px + env(safe-area-inset-top,0px)) 16px 8px}
 header div{max-width:560px;min-height:44px;margin:auto;display:flex;align-items:center;gap:8px}
 h1{font-size:20px;line-height:1.2;margin:0;flex:1}
-header button{width:44px;height:44px;margin-right:-10px;background:none;border:0;border-radius:8px;padding:0;font-size:22px;line-height:1}
+header button{width:44px;height:44px;margin-right:-10px;background:none;border:0;border-radius:8px;padding:0;font-size:22px;line-height:1}#home{margin:0 0 0 -10px}#home svg{display:block;margin:auto}
 header :focus-visible{outline-color:#fff}
 #fresh{font-size:14px;text-align:end}
 main{max-width:560px;margin:auto;padding:12px 16px calc(40px + env(safe-area-inset-bottom,0px))}
@@ -32,6 +32,9 @@ select{width:100%;min-height:56px;padding:10px 12px;border:1px solid var(--line)
 .sel{position:relative}.sel::after{content:"";position:absolute;right:18px;top:50%;width:9px;height:9px;margin-top:-7px;border:solid var(--g);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);pointer-events:none}
 select{-webkit-appearance:none;appearance:none;padding-right:40px;background:var(--soft);text-overflow:ellipsis}select:disabled{opacity:.55}select.on{border-color:var(--g);box-shadow:inset 0 0 0 1px var(--g);font-weight:600}
 #swfty{display:block;width:190px;height:auto;margin:28px auto 20px}
+#today{margin-top:24px}#today>p{margin:0;text-align:center;color:var(--mut)}#today h3{font-size:14px;margin:12px 0 0;color:var(--mut)}
+#today button{display:block;width:100%;min-height:48px;padding:10px 0;background:none;border:0;border-top:1px solid var(--line);text-align:start}#today h3+button{border-top:0}#today button span{display:block;font-size:14px;color:var(--mut)}
+.wide{width:100%;margin-top:12px;min-height:52px}
 #unit{margin-top:20px}
 .busy{color:var(--err)}
 .card{border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px}
@@ -53,7 +56,7 @@ details>div{padding:0 14px 14px}details p+p,.acts+p{margin-top:10px}
 </style>
 </head>
 <body>
-<header><div><h1>Swft Units</h1><span id="fresh" role="status"></span><button id="mode"></button></div></header>
+<header><div><button id="home" aria-label="Back to the home page" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></button><h1>Swft Units</h1><span id="fresh" role="status"></span><button id="mode"></button></div></header>
 <main>
   <p id="warn" role="alert" hidden></p>
   <img id="swfty" src="swfty.png" width="558" height="485" alt="Swfty, the Swft Stays mascot, holding a key">
@@ -61,13 +64,14 @@ details>div{padding:0 14px 14px}details p+p,.acts+p{margin-top:10px}
     <label for="area">Area</label><div class="sel"><select id="area"></select></div>
     <label for="lst">Apartment</label><div class="sel"><select id="lst"></select></div>
   </div>
+  <div id="today" hidden></div>
   <div id="unit" hidden></div>
 </main>
 <script>
 const API='https://script.google.com/macros/s/AKfycbz-g85InTFdCz3iMBM-hsMXtBwZLZpCu2ziGebmunmC_1zeJ1OSpsmxqeATT-kfYl8/exec', EVERY=20000;
-const $=id=>document.getElementById(id), store={get(k){try{return localStorage.getItem('swu_'+k)}catch{return null}},set(k,v){try{localStorage.setItem('swu_'+k,v)}catch{}},wipe(){try{['key','data'].forEach(k=>localStorage.removeItem('swu_'+k))}catch{}}};
+const $=id=>document.getElementById(id), store={get(k){try{return localStorage.getItem('swu_'+k)}catch{return null}},set(k,v){try{localStorage.setItem('swu_'+k,v)}catch{}},wipe(){try{['key','data','last'].forEach(k=>localStorage.removeItem('swu_'+k))}catch{}}};
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-let KEY=(location.hash.match(/^#([0-9a-f]{32})$/)||[])[1]||store.get('key')||'', data=null, open='', area='', shown=new Set(), busy=false, last='';
+let KEY=(location.hash.match(/^#([0-9a-f]{32})$/)||[])[1]||store.get('key')||'', data=null, open=store.get('last')||'', area='', shown=new Set(), busy=false, last='';
 if(KEY&&KEY!==store.get('key')){store.wipe();store.set('key',KEY)}
 try{data=JSON.parse(store.get('data'))}catch{}
 
@@ -112,14 +116,28 @@ function fill(sel,first,items,value){
 function draw(){
   $('pick').hidden=!data;if(!data)return;
   if(area&&!inArea(area).length)area='';
-  const u=data.units.find(x=>x.id===open);if(!u)open='';
+  const u=data.units.find(x=>x.id===open);if(u)area=u.area;else open='';
   fill($('area'),'Choose area',[...new Set(data.units.map(x=>x.area))].sort().map(a=>[a,a]),area);
   fill($('lst'),area?'Choose apartment':'Choose area first',area?inArea(area).map(x=>[x.id,x.name]):[],open);
-  $('lst').disabled=!area;$('unit').hidden=$('fresh').hidden=!u;$('swfty').hidden=!!u;if(u)drawUnit(u);
+  $('lst').disabled=!area;$('unit').hidden=$('fresh').hidden=!u;$('swfty').hidden=!!u;$('home').hidden=!u;drawToday(!u);if(u)drawUnit(u);
 }
-function pickUnit(id){const u=data.units.find(x=>x.id===id);open=id;if(u)area=u.area;shown.clear();draw()}
+function pickUnit(id){const u=data.units.find(x=>x.id===id);open=id;if(u)area=u.area;shown.clear();store.set('last',id);draw();scrollTo(0,0)}
+$('home').onclick=()=>{area='';pickUnit('');$('area').focus({preventScroll:true})};
 $('area').onchange=e=>{area=e.target.value;const l=area?inArea(area):[];pickUnit(l.length===1?l[0].id:'')};
 $('lst').onchange=e=>pickUnit(e.target.value);
+
+/* ---------- Today's check-ins and checkouts (landing page) ---------- */
+function drawToday(show){
+  const box=$('today');box.textContent='';
+  // A saved copy from another day says nothing about today.
+  const now=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+  box.hidden=!show||data.units[0]?.stay.today!==now;if(box.hidden)return;
+  const ins=data.units.filter(u=>u.stay.in),outs=data.units.filter(u=>u.stay.out),n=(k,t)=>k+' '+t+(k===1?'':'s');
+  if(!ins.length&&!outs.length){box.append(el('p','','No check-ins or checkouts today'));return}
+  const d=fold('today','Today: '+n(ins.length,'check-in')+', '+n(outs.length,'checkout'));
+  const list=(title,units,text)=>{if(!units.length)return;d.in.append(el('h3','',title));units.forEach(u=>{const b=el('button');b.append(el('b','',u.name),el('span','',text(u)));b.onclick=()=>pickUnit(u.id);d.in.append(b)})};
+  list('Check-ins',ins,u=>u.stay.in.g+', '+eta(u.stay.in));list('Checkouts',outs,u=>u.stay.out.g);box.append(d);
+}
 
 /* ---------- Unit details ---------- */
 // How to get in: keys from a person, or a lockbox / smart lock with its code.
@@ -129,9 +147,25 @@ function access(method,code){
   const how=m.replace(/^key handover\s*/i,'').replace(/^\((.*)\)$/s,'$1').trim();
   return{keys,how:how?how[0].toUpperCase()+how.slice(1):'',code:''};
 }
+// Porter names and numbers, paired when TOP has the same count of both. "N/A" in TOP means there is no porter.
+function people(u){
+  const na=t=>/^n\/?a$/i.test(t),cut=t=>blank(t)?[]:t.split('/').map(x=>x.trim()).filter(Boolean),names=cut(u.porter),nums=cut(u.porterNo).map(n=>{const d=phone(n);return{no:d?'+'+d:n,tel:d}});
+  if(na(u.porter)&&!nums.length)return{none:true,list:[]};
+  const loose=names.length>1&&nums.length>0&&names.length!==nums.length;
+  if(loose)return{loose,list:[{name:names.join(' / ')},...nums.map(x=>({name:'Number',...x}))]};
+  return{list:Array.from({length:Math.max(names.length,nums.length)},(_,i)=>({name:names[i]||'',...(nums[i]||{no:'',tel:''})}))};
+}
+// Text for "Send on WhatsApp". Opened in the app directly, so the code never goes through a web address. The person picks who gets it.
+function message(u){
+  const w=access(u.method,u.code),out=['*'+u.name+'*'],add=(t,v)=>{if(v)out.push(t+v)};
+  add('',blank(u.address)?'':u.address);add('Map: ',/^https:\/\/\S+$/.test(u.map)?u.map:'');out.push('');
+  if(w.keys){add('Access: ','Key handover'+(w.how?'. '+w.how:''));people(u).list.forEach(x=>add(x.name?x.name+': ':'',x.no))}
+  else{add('Access: ',w.how);add(w.code.includes('\n')?'':'Code: ',w.code)}
+  return out.join('\n').trim();
+}
 function card(title){const s=el('section','card');s.append(el('h2','',title));return s}
 // Closed until tapped. Stays open when the page refreshes.
-function fold(title){const d=el('details','card'),i=el('div');d.append(el('summary','',title),i);d.open=shown.has(title);d.ontoggle=()=>d.open?shown.add(title):shown.delete(title);d.in=i;return d}
+function fold(id,title){const d=el('details','card'),i=el('div');d.append(el('summary','',title),i);d.open=shown.has(id);d.ontoggle=()=>d.open?shown.add(id):shown.delete(id);d.in=i;return d}
 const miss=t=>el('p','miss',t||'Missing in TOP');
 function copy(text,label){const b=el('button','btn','Copy');b.setAttribute('aria-label','Copy '+label);b.onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText(text)}catch{ok=false}b.textContent=ok?'Copied':'Hold to copy';setTimeout(()=>b.textContent='Copy',1500)};return b}
 function link(text,href,c){const a=el('a','btn '+(c||''),text);a.href=href;if(/^https/.test(href)){a.target='_blank';a.rel='noopener noreferrer'}return a}
@@ -160,22 +194,25 @@ function drawUnit(u){
   else{const n=wifi(u.wifi);if(!n)c.append(el('p','',u.wifi));else n.forEach(w=>{const d=el('div','net');if(w.label)d.append(el('small','',w.label));d.append(pair('Name',w.name,'Wi-Fi name'),pair('Password',w.pass,'Wi-Fi password'));c.append(d)})}
   box.append(c);
 
-  c=fold('Porter');
-  if(blank(u.porter)&&blank(u.porterNo))c.in.append(miss());
+  const who=people(u);
+  if(who.none){c=card('Porter');c.append(el('p','','No porter here'))}
   else{
-    const names=u.porter.split('/').map(x=>x.trim()),nums=blank(u.porterNo)?[]:u.porterNo.split('/').map(x=>x.trim()).filter(Boolean),match=names.length===nums.length;
-    if(!match)c.in.append(el('p','',u.porter||'Name missing in TOP'));
-    nums.forEach((n,i)=>{const d=phone(n);c.in.append(el('p','',(match?(names[i]||'Name missing in TOP')+' · ':'')+(d?'+'+d:n)));if(d){const r=el('div','acts');r.append(link('Call','tel:+'+d),link('WhatsApp','https://wa.me/'+d));c.in.append(r)}});
-    if(!nums.length)c.in.append(miss('Number missing in TOP'));
+    c=fold('porter',/property manager/i.test(u.porter)?'Property manager':'Porter');
+    if(!who.list.length)c.in.append(miss());
+    who.list.forEach(x=>{
+      c.in.append(x.name?el('p','',x.name+(x.no?' · '+x.no:'')):el('p','','Name missing in TOP · '+x.no));
+      if(x.tel){const r=el('div','acts');r.append(link('Call','tel:+'+x.tel),link('WhatsApp','https://wa.me/'+x.tel));c.in.append(r)}else if(!x.no&&!who.loose)c.in.append(miss('Number missing in TOP'));
+    });
   }
   box.append(c);
 
-  c=fold('Internet line');c.in.append(el('p','','Company: '+(blank(u.isp)?'missing in TOP':u.isp)),el('p','','Line number: '+(blank(u.line)?'missing in TOP':u.line)));box.append(c);
+  c=fold('line','Internet line');c.in.append(el('p','','Company: '+(blank(u.isp)?'missing in TOP':u.isp)),el('p','','Line number: '+(blank(u.line)?'missing in TOP':u.line)));box.append(c);
+  box.append(link('Send on WhatsApp','whatsapp://send?text='+encodeURIComponent(message(u)),'fill wide'));
 }
 
 /* ---------- Live refresh ---------- */
 function say(t){$('warn').textContent=t;$('warn').hidden=!t}
-function stop(t){data=null;open='';$('fresh').hidden=$('swfty').hidden=false;$('pick').hidden=$('unit').hidden=true;$('fresh').textContent='';say(t)}
+function stop(t){data=null;open='';$('fresh').hidden=$('swfty').hidden=false;$('home').hidden=$('today').hidden=true;$('pick').hidden=$('unit').hidden=true;$('fresh').textContent='';say(t)}
 async function load(){
   if(busy||!KEY||document.hidden)return;busy=true;
   if(!data)$('fresh').textContent='Loading…';
