@@ -55,6 +55,7 @@ summary::after{content:"";width:8px;height:8px;margin:-4px 4px 0 0;border:solid 
 details>div{padding:0 14px 14px}details p+p,.acts+p{margin-top:10px}
 .tag,p.miss{display:block;width:fit-content;max-width:100%;margin:6px 0 0;padding:3px 10px;border-radius:8px;font-size:14px;font-weight:600;line-height:1.4;white-space:normal}.tag.red,.miss{color:var(--err);background:var(--errb)}.tag.am{color:var(--am);background:var(--amb)}.tag.ok{color:var(--g);background:var(--okb)}.tag.gr{color:var(--mut);background:var(--soft)}.stay .tag.gr{background:var(--bg)}.pair .tag{margin:0;flex:none}
 #today button .tag{display:block;font-size:14px}#today button .tag.red{color:var(--err)}#today button .tag.am{color:var(--am)}#today button .tag.ok{color:var(--g)}
+.tick{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}.tick input{flex:none;width:26px;height:26px;margin:0;accent-color:var(--g)}.tick b,.tick small{display:block}.tick small{font-size:14px;color:var(--mut)}
 #tabs{display:flex;margin-top:14px;border-bottom:1px solid var(--line)}#tabs button{flex:1;min-width:0;min-height:56px;padding:4px 2px 8px;border:0;border-bottom:3px solid transparent;background:none;color:var(--mut);font-weight:600}#tabs [aria-pressed=true]{color:var(--g);border-color:var(--g)}#tabs small{display:block;font-size:14px;font-weight:600}#tabs .late{color:var(--err)}
 #nav{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--soft)}#nav button{flex:1;min-height:44px;border:0;border-radius:9px;background:none;color:var(--mut);font-weight:600}#nav [aria-pressed=true]{background:var(--g);color:var(--on)}
 .sec{font-size:18px;margin:28px 0 0}.day{font-size:15px;margin:18px 0 0;color:var(--mut)}.card .name{font-size:18px;color:var(--ink);margin-bottom:4px}
@@ -258,7 +259,7 @@ function arName(u){
 }
 const hello=()=>new Date().getHours()<12?'صباح الخير':'مساء الخير';
 const unitOf=r=>cl.units.find(u=>u.id===r.unit)||{id:r.unit,name:r.apt,ar:'',beds:1,rate:0,turns:[]};
-const turnOf=r=>unitOf(r).turns.find(t=>t.id===r.clean);
+const turnOf=r=>unitOf(r).turns.find(t=>isExtra(r.clean)?t.cover:t.id===r.clean);
 const isExtra=id=>/^extra/.test(id);
 const changed=r=>r.status==='Assigned'&&r.told&&r.told!==r.date+' '+r.time;
 function text(rows){
@@ -305,7 +306,7 @@ async function call(body){
   const c=new AbortController(),w=setTimeout(()=>c.abort(),40000);
   try{const r=await fetch(API,{method:'POST',body:JSON.stringify({k:KEY,...body}),signal:c.signal,credentials:'omit'});return await r.json()}finally{clearTimeout(w)}
 }
-function take(o){cl={today:o.today,noPlan:o.noPlan,units:o.units,cleaners:o.cleaners,rows:o.rows};clAt=Date.now()}
+function take(o){cl={today:o.today,noPlan:o.noPlan,noTicks:o.noTicks,vacant:o.vacant||[],units:o.units,cleaners:o.cleaners,rows:o.rows};clAt=Date.now()}
 async function loadCleans(quiet){
   if(clBusy||!KEY||document.hidden||view!=='cleans'||(quiet&&ed))return;clBusy=true;if(!cl)drawCleans();
   try{const o=await call({a:'cleans'});if(!o.ok)throw new Error('server');if(!(quiet&&ed)){take(o);clErr='';drawCleans()}}
@@ -329,8 +330,10 @@ function drawCleans(){
   if(clErr){const p=el('p','note',clErr);p.setAttribute('role','alert');box.append(p)}
   if(!cl){if(!clErr)box.append(el('p','sub','Loading the cleans…'));return}
   const T=cl.today, week=addDays(T,7), has=new Set(cl.rows.map(r=>r.clean)), act=cl.rows.filter(r=>/^(Assigned|Sent|Confirmed)$/.test(r.status));
-  const free=[], plan=[], auto=[];
-  cl.units.forEach(u=>u.turns.forEach(t=>{if(!has.has(t.id))(!t.plan?free:t.plan.done?auto:plan).push({u,t,by:t.in?t.in.d:t.out.d>T?t.out.d:addDays(T,99)})}));
+  const free=[], plan=[], done=[];
+  cl.units.forEach(u=>u.turns.forEach(t=>{if(!has.has(t.id)&&!t.cover)(t.ready||t.plan?.done?done:t.plan?plan:free).push({u,t,by:t.in?t.in.d:t.out.d>T?t.out.d:addDays(T,99)})}));
+  // A clean finished on the page already has its own line in Done.
+  const auto=done.filter(x=>!cl.rows.some(r=>r.unit===x.u.id&&r.status==='Done'&&r.date===x.t.ready));
   free.sort((a,b)=>a.by<b.by?-1:a.by>b.by?1:0);
   // One list for Pending: cleans set here and cleans already in Apartment Readiness (Ops Hub). at = its day and time, bad = needs a look now.
   const wait=group(act).map(g=>({d:g[0].date,at:g[0].date+g[0].time,bad:flag(turnOf(g[0]),g[0].date),card:()=>cleanCard(g)}))
@@ -338,6 +341,7 @@ function drawCleans(){
   const soon=free.filter(x=>x.by<=week), later=free.filter(x=>x.by>week), near=wait.filter(x=>!x.dis||x.d<=week), far=wait.filter(x=>x.dis&&x.d>week);
 
   if(cl.noPlan)box.append(el('p','note',"Apartment Readiness in Ops Hub could not be read, so cleans planned there show as Unscheduled. Check it before setting a cleaner."));
+  if(cl.noTicks)box.append(el('p','note','Ready to host in Ops Hub could not be read, so new ticks there may be missing here.'));
   const stop=cl.rows.filter(r=>r.status==='To cancel');
   if(stop.length){box.append(el('h2','sec','Tell them it is cancelled'));stop.forEach(r=>{const c=el('section','card');c.append(el('b','',r.who),el('p','',r.apt+', '+dayName(r.told.slice(0,10))));const a=el('div','acts');send(a,[r],'Send');a.append(btn('Told, remove','',()=>save({op:'status',rows:[r.id],to:'Removed'})));c.append(a);box.append(c)})}
 
@@ -347,9 +351,12 @@ function drawCleans(){
   tab('free','Unscheduled',soon.length,soon.filter(x=>isLate(x.t)).length);tab('wait','Pending',near.length,near.filter(x=>x.bad&&x.bad[1]==='red').length);tab('done','Done',closed.length+auto.length);box.append(bar);
 
   if(part==='free'){
+    soon.filter(x=>isLate(x.t)).forEach(x=>box.append(todoCard(x)));
+    if(cl.vacant.length)box.append(vacantCard(act));
+    if(cl.vacant.length&&soon.length)box.append(el('h2','day','Before the next guest'));
     if(!soon.length)box.append(el('p','sub','Everything in the next 7 days has a cleaner.'));
-    soon.forEach(x=>box.append(todoCard(x)));
-    if(ed&&ed.id==='extra')box.append(editor());else box.append(btn('Add an extra clean','wide',()=>openEd({id:'extra',u:null,t:null})));
+    soon.filter(x=>!isLate(x.t)).forEach(x=>box.append(todoCard(x)));
+    if(ed&&ed.id==='extra'&&!ed.vac)box.append(editor());else box.append(btn('Add an extra clean','wide',()=>openEd({id:'extra',u:null,t:null})));
     if(later.length){const f=fold('later','After '+dayName(week)+' ('+later.length+')');later.forEach(x=>f.in.append(todoCard(x)));box.append(f)}
   }
   if(part==='wait'){
@@ -366,10 +373,10 @@ function drawCleans(){
   }
   if(part==='done'){
     if(!closed.length&&!auto.length)box.append(el('p','sub','Nothing marked Done yet.'));
-    const list=closed.map(r=>({d:r.date,r})).concat(auto.map(x=>({d:x.t.plan.date||x.by,x}))).sort((a,b)=>a.d<b.d?1:-1).slice(0,60);
-    if(list.length){const c=el('section','card');list.forEach(({d,r,x})=>{const p=el('div','pair'),w=el('div'),dis=x||r.note===BYD;w.append(el('b','',x?x.u.name:r.apt),el('small','',day(d)+' · '+(x?x.t.plan.who:r.who)+(dis?' · from Ops Hub':' · '+(r.cost?r.cost+' EGP':'no cost')+(r.paid?' · paid':''))));p.append(w);
-      if(x)p.append(tag('Completed in Ops Hub','ok'));else if(!r.paid)p.append(btn('Undo','',()=>save({op:'status',rows:[r.id],to:dis?'Removed':r.told?'Sent':'Assigned'})));c.append(p)});box.append(c)}
-    const sum={};closed.filter(r=>!r.paid&&r.note!==BYD).forEach(r=>{const s=sum[r.who]=sum[r.who]||[0,0];s[0]++;s[1]+=r.cost});
+    const list=closed.map(r=>({d:r.date,r})).concat(auto.map(x=>({d:x.t.ready||x.t.plan.date||x.by,x}))).sort((a,b)=>a.d<b.d?1:-1).slice(0,60);
+    if(list.length){const c=el('section','card');list.forEach(({d,r,x})=>{const p=el('div','pair'),w=el('div'),dis=x||r.note===BYD;w.append(el('b','',x?x.u.name:r.apt),el('small','',day(d)+' · '+(r&&r.note===TICKED?'Ticked by '+r.by:(x?(x.t.ready?'Already clean':x.t.plan.who):r.who)+(dis?' · from Ops Hub':' · '+(r.cost?r.cost+' EGP':'no cost')+(r.paid?' · paid':'')))));p.append(w);
+      if(x)p.append(tag(x.t.ready?'Ready':'Completed in Ops Hub','ok'));else if(!r.paid)p.append(btn('Undo','',()=>save({op:'status',rows:[r.id],to:dis||r.note===TICKED?'Removed':r.told?'Sent':'Assigned'})));c.append(p)});box.append(c)}
+    const sum={};closed.filter(r=>!r.paid&&r.note!==BYD&&r.note!==TICKED).forEach(r=>{const s=sum[r.who]=sum[r.who]||[0,0];s[0]++;s[1]+=r.cost});
     if(Object.keys(sum).length){const f=fold('pay','Not paid yet');Object.entries(sum).forEach(([n,s])=>f.in.append(el('p','',n+': '+s[0]+(s[0]===1?' clean, ':' cleans, ')+s[1].toLocaleString('en')+' EGP')));f.in.append(el('p','sub','Tick Paid in the Cleans tab in Ops Hub once you pay.'));box.append(f)}
     const skip=cl.rows.filter(r=>r.status==='Not needed');
     if(skip.length){const f=fold('skip','Marked as no clean needed ('+skip.length+')');skip.forEach(r=>{const p=el('div','pair');p.append(el('span','',r.apt+(r.gIn?', before '+r.gIn+' ('+day(r.in)+')':'')),btn('Undo','',()=>save({op:'status',rows:[r.id],to:'Removed'})));f.in.append(p)});box.append(f)}
@@ -377,7 +384,28 @@ function drawCleans(){
   const f=fold('wa','WhatsApp app on this phone');f.in.append(el('p','','Send buttons open: '+(store.get('wa')==='normal'?'WhatsApp':'WhatsApp Business')),btn('Use '+(store.get('wa')==='normal'?'WhatsApp Business':'the normal WhatsApp'),'',()=>{store.set('wa',store.get('wa')==='normal'?'biz':'normal');drawCleans()}));box.append(f);
 }
 let part='free';
-const BYD='From Ops Hub';
+const BYD='From Ops Hub', TICKED='Ticked as cleaned';
+// Spin-off of Ready to host!: empty apartments with nobody booked. Same rule as the sheet: dusting from 3 days after the clean.
+function vacantCard(act){
+  const T=cl.today,c=el('section','card vac'),l=cl.vacant.map(v=>({v,u:cl.units.find(u=>u.id===v.unit)})).filter(x=>x.u).sort((a,b)=>!!a.v.on-!!b.v.on||(a.u.name<b.u.name?-1:1));
+  c.append(el('h2','name','Vacant, no booking ('+l.length+')'),el('p','sub','Tick an apartment once it is cleaned and ready.'));
+  l.forEach(({v,u})=>{
+    if(ed&&ed.vac===u.id){c.append(editor());return}
+    const d=el('div','man'),lab=el('label','tick'),i=el('input'),w=el('span'),set=act.filter(r=>r.unit===u.id),dust=v.on&&v.on<=addDays(T,-3);
+    i.type='checkbox';i.checked=!!v.on;
+    const lock=set.length?'Mark this clean Done in Pending.':v.on&&!v.tick?(cl.rows.some(r=>r.unit===u.id&&r.status==='Done'&&r.date===v.on)?'This came from a clean in the Done tab. Undo it there.':'Ticked in Ready to host. Untick it there.'):'';
+    if(lock)i.onclick=e=>{e.preventDefault();w.querySelector('small').textContent=lock};
+    i.onchange=()=>v.on?save({op:'status',rows:[v.tick],to:'Removed'}):save({op:'ready',unit:u.id});
+    w.append(el('b','',u.name),el('small','',v.on?'Ready, cleaned '+day(v.on):'Not cleaned'+(v.last?', empty since '+day(v.last):'')));lab.append(i,w);d.append(lab);
+    if(set.length)set.forEach(r=>d.append(tag('Pending: '+r.who+', '+dayName(r.date)+', '+t12(r.time),'gr')));
+    else{
+      if(dust)d.append(tag('Dusting is recommended','am'));
+      if(dust||!v.on){const a=el('div','acts');if(dust)a.append(btn('Dusted today','',()=>save({op:'ready',unit:u.id})));a.append(btn('Set a cleaner','',()=>openEd({id:'extra',u,t:null,vac:u.id})));d.append(a)}
+    }
+    c.append(d);
+  });
+  return c;
+}
 // Check-in opens at 3:00 PM Cairo time. After that, a clean nobody marked Done is late.
 const cairo=()=>mins(new Date().toLocaleTimeString('en-GB',{timeZone:'Africa/Cairo',hour:'2-digit',minute:'2-digit'}));
 const isLate=t=>!!(t&&t.in)&&(t.in.d<cl.today||(t.in.d===cl.today&&cairo()>=900));
@@ -430,9 +458,9 @@ function cleanCard(g){
 }
 
 /* ---------- Setting or changing a clean ---------- */
-function openEd({id,u,t,g}){
+function openEd({id,u,t,g,vac}){
   const T=cl.today;let date=t&&t.out&&t.out.d>T?t.out.d:T;
-  ed={id,u,t,who:{},date,time:'11:00',note:'',has:!!g};
+  ed={id,u,t,vac,who:{},date,time:'11:00',note:'',has:!!g};
   if(g){const all=cl.rows.filter(r=>r.clean===id&&/^(Assigned|Sent|Confirmed)$/.test(r.status));all.forEach(r=>ed.who[r.who]=r.cost);Object.assign(ed,{date:g[0].date,time:g[0].time,note:g[0].note,typed:true})}
   drawCleans();$('ed').scrollIntoView({block:'nearest'});
 }
