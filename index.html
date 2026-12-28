@@ -68,7 +68,7 @@ details>div{padding:0 14px 14px}details p+p,.acts+p{margin-top:10px}
 .edit input[type=date],.edit input[type=time]{-webkit-appearance:none;appearance:none;max-width:100%;text-align:start}.edit input::-webkit-date-and-time-value{text-align:start}.two{display:flex;gap:8px;margin-top:6px}.two .btn{flex:1}
 #toast{position:fixed;z-index:2;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:528px;margin:auto;padding:14px 16px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:600;text-align:center}#toast button{min-height:44px;margin:-10px -6px -10px 10px;padding:0 12px;border:0;background:none;color:inherit;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .bad{border-color:var(--err);color:var(--err)}.btn:disabled{opacity:.5}.sh{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:46px;padding:8px 14px;border:0;background:none;font:inherit;color:inherit;text-align:start}.sh::after{content:"";flex:none;width:9px;height:9px;margin:-5px 4px 0 12px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}.sh[aria-expanded=true]::after{transform:rotate(225deg);margin-top:5px}
-#cleans .bar{margin:0;font-size:17px;line-height:1.3;color:#fff;background:#24793a}#cleans .bar.late{background:#b3261e}.bar .sh:focus-visible{outline-color:#fff;outline-offset:-4px}#cleans .list{margin-top:18px}
+.bar .tag{margin:0 -4px 0 auto;padding:2px 7px;flex:none;font-size:12.5px}#cleans .bar{margin:0;font-size:16px;line-height:1.3;color:#fff;background:#24793a}#cleans .bar.late{background:#b3261e}.bar .sh:focus-visible{outline-color:#fff;outline-offset:-4px}#cleans .list{margin-top:18px}
 .list{padding:0;overflow:hidden}.day+.card{margin-top:8px}.ln+.ln{border-top:1px solid var(--line)}
 .row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 10px;width:100%;min-height:64px;padding:12px 14px;border:0;background:none;text-align:start}.row>b{flex:1;font-size:17px;line-height:1.3}.row:focus-visible{outline-offset:-3px}.row[aria-expanded=true]{background:var(--soft)}
 .row .tag{flex:none;margin:0;max-width:62%}
@@ -404,7 +404,9 @@ function assign(link){
 // A tap opens it, and it stays open and in its place while things are saved.
 const btn=(t,c,f)=>{const b=el('button','btn '+(c||''),t);b.type='button';b.onclick=f;return b};
 const BYD='From Ops Hub', TICKED='Ticked as cleaned', DUST=3;
-let part='apt', openK='', keep=null, asked=[], more={apt:false}, shut=new Set(['in']);
+let part='apt', openK='', keep=null, asked=[], more={apt:false}, shut={in:true};
+// Late, today and tomorrow start open, later days start closed (Mahmoud). A tap on a bar wins until the page is closed.
+const isShut=id=>id in shut?shut[id]:/^d\d/.test(id)&&id.slice(1)>addDays(cl.today,1);
 const live=r=>/^(Assigned|Sent|Confirmed)$/.test(r.status);
 // Check-in opens at 3:00 PM Cairo time. After that, a clean nobody marked as cleaned is late.
 const cairo=()=>mins(new Date().toLocaleTimeString('en-GB',{timeZone:'Africa/Cairo',hour:'2-digit',minute:'2-digit'}));
@@ -483,9 +485,10 @@ function drawCleans(){
   const place=x=>keep&&keep.k===x.k?keep.p:x.p, last=x=>keep&&keep.k===x.k?keep.f||0:x.f;
   // Every group has a colored bar with an arrow that closes and opens it. It stays that way while the page is open.
   const put=(title,list,id,red)=>{if(!list.length)return;
-    const c=el('section','card list'),h=el('h2','bar'+(red?' late':'')),b=el('button','sh',title);b.type='button';b.dataset.g=id;b.setAttribute('aria-expanded',!shut.has(id));
-    b.onclick=()=>{const y=b.getBoundingClientRect().top;shut.has(id)?shut.delete(id):shut.add(id);drawCleans();const n=document.querySelector('#cleans [data-g="'+id+'"]');scrollBy(0,n.getBoundingClientRect().top-y);n.focus({preventScroll:true})};
-    h.append(b);c.append(h);if(!shut.has(id))list.forEach(x=>c.append(line(x)));box.append(c)};
+    const c=el('section','card list'),h=el('h2','bar'+(red?' late':'')),b=el('button','sh',title);b.type='button';b.dataset.g=id;b.setAttribute('aria-expanded',!isShut(id));
+    if(part==='apt'&&isShut(id)&&list.some(x=>x.st.s==='need'))b.append(tag('Assign cleaner?','red'));
+    b.onclick=()=>{const y=b.getBoundingClientRect().top;shut[id]=!isShut(id);drawCleans();const n=document.querySelector('#cleans [data-g="'+id+'"]');scrollBy(0,n.getBoundingClientRect().top-y);n.focus({preventScroll:true})};
+    h.append(b);c.append(h);if(!isShut(id))list.forEach(x=>c.append(line(x)));box.append(c)};
   const laterBtn=(id,name,list)=>{if(list.length)box.append(btn((more[id]?'Hide ':'Show ')+name+' after '+dayName(week),'wide',()=>{more[id]=!more[id];drawCleans()}))};
   if(part==='apt'){
     L.apt.forEach(x=>{const s=x.st,fin=/^(ok|skip)$/.test(s.s);x.f=fin?1:0;x.p=isLate(x.t)&&!fin?'late':x.t.in.d<=week||(!fin&&s.d&&s.d<=week)?'soon':'later'});
