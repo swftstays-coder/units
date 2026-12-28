@@ -431,7 +431,7 @@ function stateOf(u,t,v,rows){
   const p=t.plan;
   if(p&&p.done)return{s:'ok',d:p.date,who:p.who,rows:[],chip:['Cleaned','ok']};
   if(p){const no=late||(p.date&&p.date<T);return{s:'plan',d:p.date,at:p.time,by:[p.who],rows:[],chip:no?['Not done','red']:['Scheduled','am']}}
-  return{s:'need',rows:[],chip:['Needs a cleaner','red']};
+  return{s:'need',rows:[],chip:['Assign cleaner?','red']};
 }
 function lines(){
   const T=cl.today,apt=[],host=[],inside=[],ahead=[],used=new Set(),on=x=>{x.st.rows.forEach(r=>used.add(r.id));return x};
@@ -469,7 +469,7 @@ function drawCleans(){
   if(clErr){const p=el('p','note',clErr);p.setAttribute('role','alert');box.append(p)}
   if(!cl){if(!clErr)box.append(el('p','sub','Loading the cleans…'));return}
   if(!fresh&&!clErr)box.append(el('p','sub','Updating…'));
-  if(cl.noPlan)box.append(el('p','note','Apartment Readiness in Ops Hub could not be read, so cleans planned there show here as "Needs a cleaner". Check it before setting a cleaner.'));
+  if(cl.noPlan)box.append(el('p','note','Apartment Readiness in Ops Hub could not be read, so cleans planned there show here as "Assign cleaner?". Check it before setting a cleaner.'));
   if(cl.noTicks)box.append(el('p','note','Ready to host in Ops Hub could not be read, so new ticks there may be missing here.'));
   const stop=cl.rows.filter(r=>r.status==='To cancel');
   if(stop.length){box.append(el('h2','sec','Tell them it is cancelled'));stop.forEach(r=>{const c=el('section','card');c.append(el('b','',r.who),el('p','',r.apt+', '+dayName(r.told.slice(0,10))));const a=el('div','acts');send(a,[r],'Send on WhatsApp');a.append(btn('Told, remove','',()=>setTo([r],'Removed')));c.append(a);if(isTmp(r))off(c);box.append(c)})}
@@ -486,7 +486,7 @@ function drawCleans(){
     const c=el('section','card list'),h=el('h2','bar'+(red?' late':'')),b=el('button','sh',title);b.type='button';b.dataset.g=id;b.setAttribute('aria-expanded',!shut.has(id));
     b.onclick=()=>{const y=b.getBoundingClientRect().top;shut.has(id)?shut.delete(id):shut.add(id);drawCleans();const n=document.querySelector('#cleans [data-g="'+id+'"]');scrollBy(0,n.getBoundingClientRect().top-y);n.focus({preventScroll:true})};
     h.append(b);c.append(h);if(!shut.has(id))list.forEach(x=>c.append(line(x)));box.append(c)};
-  const laterBtn=(id,name,list)=>{if(list.length)box.append(btn(more[id]?'Hide later '+name:'Show later '+name,'wide',()=>{more[id]=!more[id];drawCleans()}))};
+  const laterBtn=(id,name,list)=>{if(list.length)box.append(btn((more[id]?'Hide ':'Show ')+name+' after '+dayName(week),'wide',()=>{more[id]=!more[id];drawCleans()}))};
   if(part==='apt'){
     L.apt.forEach(x=>{const s=x.st,fin=/^(ok|skip)$/.test(s.s);x.f=fin?1:0;x.p=isLate(x.t)&&!fin?'late':x.t.in.d<=week||(!fin&&s.d&&s.d<=week)?'soon':'later'});
     const time=x=>{const m=mins(x.t.in.t);return m==null?1500:m};
@@ -532,14 +532,14 @@ function line(x){
   }else if(v)add('gr',v.on?'Cleaned '+near1(v.on):v.last?'Empty since '+near1(v.last):'Not cleaned yet');
   else if(t&&t.in){
     const e=eta(t.in);add('guest',t.in.g.split(/\s+/).slice(0,2).join(' '),'Guest');
-    if(e[1]==='ok')add('time','Arrives '+t.in.t.replace(':00',''),'Arrival');else if(!fin||t.in.d<=addDays(cl.today,1))add(e[1],t.in.t==='?'?'Time not read':t.in.f==='pending'?'Tally not submitted':'Time not submitted');
+    if(e[1]==='ok')add('time','Arrives '+t.in.t.replace(':00',''),'Arrival');else if(!fin||t.in.d<=addDays(cl.today,1))add(e[1],t.in.t==='?'?'Arrival time not read':t.in.f==='pending'?'Tally not submitted':'Arrival time not submitted');
   }else if(t)add('gr','Leaves '+near(t.out.d));
   else if(isExtra(x.o))add('gr','Extra clean');
   if(x.h)add(x.nx?'guest':'gr',x.nx?'Next guest '+near1(x.nx):'No booking yet','Next guest');
   if(st.by)add('who',st.by.map(first).join(' + ')+(st.d?' · '+near1(st.d):'')+(st.at?' '+hour(st.at):''),'Cleaner');
   if(!fin&&t&&t.in&&t.out&&t.in.d<t.out.d)add('red','Bookings overlap');
   const bad=(st.s==='set'||(st.s==='plan'&&t.plan.date>=cl.today))&&timing(x)[0];
-  if(bad)add('red',brief(bad));else if(st.s==='need'&&t&&t.in&&t.out&&t.in.d===t.out.d)add('am','Same-day checkout');
+  if(bad)add('red',brief(bad));else if(st.s==='need'&&t&&t.in&&t.out&&t.in.d===t.out.d)add('red','Same-day checkout');
   if(!bad&&!x.h&&!t&&!isExtra(x.o))add('red','Booking changed');
   h.append(el('b','',x.name),tag(...st.chip),a);
   h.onclick=()=>{
