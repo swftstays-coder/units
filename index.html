@@ -466,12 +466,15 @@ function lines(){
     });
     // The apartment itself. On check-in day it counts as taken, as in the sheet.
     const v=cl.vacant.find(x=>x.unit===u.id),base={k:'h:'+u.id,h:true,u,name:u.name};
-    if(v){host.push(on({...base,v,t:null,st:stateOf(u,null,v,cl.rows.filter(r=>r.unit===u.id&&r.status!=='To cancel'))}));return}
+    // On checkout day the guest is inside until the checkout time (11 AM, or the agreed late checkout), unless the clean is already done.
+    const still=o=>!!o&&o.d===T&&cairo()<outAt(o);
+    if(v){const o=(u.turns.find(y=>y.out&&y.out.d===T)||{}).out||{d:v.last},in_=!v.on&&still(o);(in_?inside:host).push(on({...base,...(in_?{until:T}:{}),v,t:null,st:stateOf(u,null,v,cl.rows.filter(r=>r.unit===u.id&&r.status!=='To cancel'))}));return}
     const e=u.turns.find(t=>t.in&&t.in.d>T&&left(t)),t=e||u.turns.filter(t=>t.out&&t.out.d>T).sort((a,b)=>a.out.d<b.out.d?-1:1)[0];
     if(t){
       const st={...stateOf(u,t,null,cl.rows.filter(r=>r.clean===t.id&&r.status!=='To cancel'))};
-      if(e&&st.s==='need')st.chip=['Needs cleaning','red'];if(e&&st.s==='ok')st.chip=['Ready','ok'];
-      (e?host:inside).push(on({...base,t,nx:t.in&&t.in.d,ng:t.in&&t.in.g,since:e&&t.out?t.out.d:'',st}));
+      const free=e&&(st.s==='ok'||!still(e.out));
+      if(free&&st.s==='need')st.chip=['Needs cleaning','red'];if(free&&st.s==='ok')st.chip=['Ready','ok'];
+      (free?host:inside).push(on({...base,t,nx:t.in&&t.in.d,ng:t.in&&t.in.g,since:e&&t.out?t.out.d:'',st}));
     }else{
       // No clean to plan here, because the owner does it. The stays come from the apartment pages.
       const d=data&&data.units.find(x=>x.id===u.id),y=d&&d.stay;if(!y||y.today!==T)return;
@@ -525,8 +528,11 @@ function drawCleans(){
     laterBtn('apt','check-ins',later);if(more.apt)days(later);
   }else{
     const rank={need:0,set:1,plan:1,dust:2,skip:3,own:3,ok:4},out=x=>x.until||x.t.out.d;
-    L.host.forEach(x=>x.p=rank[x.st.s]);L.host.sort((a,b)=>place(a)-place(b)||byName(a,b));
-    if(L.host.length)put('Empty today',L.host,'empty');else box.append(el('p','sub','No empty apartments today.'));
+    L.host.forEach(x=>x.p=rank[x.st.s]);
+    // Empty apartments in two bars, so one with a guest coming is never read as free (Mahmoud).
+    const open=L.host.filter(x=>!x.nx).sort((a,b)=>place(a)-place(b)||byName(a,b)),wait=L.host.filter(x=>x.nx).sort((a,b)=>a.nx<b.nx?-1:a.nx>b.nx?1:byName(a,b));
+    put('No upcoming booking',open,'empty');put('Empty until next guest',wait,'wait');
+    if(!L.host.length)box.append(el('p','sub','No empty apartments today.'));
     put('Guest inside',L.inside.sort((a,b)=>out(a)<out(b)?-1:out(a)>out(b)?1:byName(a,b)),'in');
     put('Cleans with no check-in',L.other,'other');
   }
@@ -554,11 +560,11 @@ function dash(box,L,week){
     box.append(dc);
   }
   // Only apartments with no guest and no booking at all, so one with a guest coming is never counted here as well (Mahmoud).
-  const e=L.host.filter(x=>x.v),ready=e.filter(x=>/^(ok|dust|skip)$/.test(x.st.s)).length,no=e.filter(x=>x.st.s==='need').length,set=e.length-ready-no;
-  box.append(el('h2','hd','Free for a new booking'));const ec=el('section','card list');
-  if(!e.length)ec.append(el('p','con','Every apartment has a guest or a booking'));
+  const em=L.host.filter(x=>!x.nx),e=em.filter(x=>x.st.s!=='own'),own=em.length-e.length,ready=e.filter(x=>/^(ok|dust|skip)$/.test(x.st.s)).length,no=e.filter(x=>x.st.s==='need').length,set=e.length-ready-no;
+  box.append(el('h2','hd','No upcoming booking'));const ec=el('section','card list');
+  if(!em.length)ec.append(el('p','con','Every apartment has a guest or a booking'));
   else{const b=el('button','dl');b.type='button';
-    [[ready,'ready to book','ok'],[set,'clean scheduled','am'],[no,no===1?'needs cleaning':'need cleaning','red']].forEach(([k,t,cls])=>{if(k){const g=tag(k+' '+t,cls);g.style.margin='0';b.append(g)}});b.onclick=()=>{part='host';drawCleans();scrollTo(0,0)};ec.append(b)}
+    [[ready,'ready to book','ok'],[set,'clean scheduled','am'],[no,no===1?'needs cleaning':'need cleaning','red'],[own,own===1?'owner cleans':'owners clean','gr']].forEach(([k,t,cls])=>{if(k){const g=tag(k+' '+t,cls);g.style.margin='0';b.append(g)}});b.onclick=()=>{part='host';drawCleans();scrollTo(0,0)};ec.append(b)}
   box.append(ec);
 }
 // Only what needs a decision: late, a clean at the wrong time, a message not sent, and nobody set for the coming two days.
