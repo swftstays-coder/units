@@ -69,10 +69,10 @@ details>div{padding:0 14px 14px}details p+p,.acts+p{margin-top:10px}
 #toast{position:fixed;z-index:2;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:528px;margin:auto;padding:14px 16px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:600;text-align:center}#toast button{min-height:44px;margin:-10px -6px -10px 10px;padding:0 12px;border:0;background:none;color:inherit;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .bad{border-color:var(--err);color:var(--err)}.btn:disabled{opacity:.5}.sh{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:46px;padding:8px 14px;border:0;background:none;font:inherit;color:inherit;text-align:start}.sh::after{content:"";flex:none;width:9px;height:9px;margin:-5px 4px 0 12px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}.sh[aria-expanded=true]::after{transform:rotate(225deg);margin-top:5px}
 #tabs button{font-size:14px;line-height:1.2}.sh{scroll-margin-top:calc(120px + env(safe-area-inset-top,0px))}
-.pct{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.pct b{font-size:17px}.meter{display:flex;gap:2px;height:12px;margin:10px 0 12px;border-radius:6px;overflow:hidden;background:var(--soft)}.meter i.g{background:light-dark(#2e8b45,#5cc274)}.meter i.a{background:light-dark(#e0a12e,#ffc46b)}.meter i.r{background:light-dark(#d5473c,#ff9d94)}
+.pct{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px}.pct b{font-size:17px}.meter{display:flex;gap:2px;height:12px;margin:10px 0 12px;border-radius:6px;overflow:hidden;background:var(--soft)}.meter i.g{background:light-dark(#2e8b45,#5cc274)}.meter i.a{background:light-dark(#e0a12e,#ffc46b)}.meter i.r{background:light-dark(#d5473c,#ff9d94)}
 .sums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.sums div{padding:10px 12px;border-radius:10px;font-size:14px;font-weight:600}.sums b{display:block;font-size:26px;line-height:1.15}.sums .g,.sq.g{color:var(--g);background:var(--okb)}.sums .a,.sq.a{color:var(--am);background:var(--amb)}.sums .r,.sq.r{color:var(--err);background:var(--errb)}
-.dl{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 14px;border:0;background:none;text-align:start}.dl+.dl{border-top:1px solid var(--line)}.dl:focus-visible{outline-offset:-3px}.dl>span:first-child:not(.tag){flex:0 0 96px;font-weight:600}.sqs{display:flex;flex-wrap:wrap;gap:5px}.sq{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:7px;font-size:15px;font-weight:700}
-.wt{display:block;border-inline-start:4px solid var(--err)}.dl.wt b,.dl.wt small{display:block}.wt small{font-size:14px;color:var(--mut)}#cleans .hd{margin:22px 0 0;font-size:17px}#cleans .hd+.card{margin-top:8px}
+.dl{display:flex;flex-wrap:wrap;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 14px;border:0;background:none;text-align:start}.dl+.dl{border-top:1px solid var(--line)}.dl:focus-visible{outline-offset:-3px}.dl>span:first-child:not(.tag){flex:0 0 96px;font-weight:600}.sqs{display:flex;flex-wrap:wrap;gap:5px}.sq{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:7px;font-size:15px;font-weight:700}
+.dl>.sqs{flex:1}.wt{display:block;border-inline-start:4px solid var(--err)}.dl.wt b,.dl.wt small{display:block}.wt small{font-size:14px;color:var(--mut)}#cleans .hd{margin:22px 0 0;font-size:17px}#cleans .hd+.card{margin-top:8px}
 .con{padding:12px 14px}.con+.con,.con+.edit,.edit+.con{border-top:1px solid var(--line)}.con a[href^="tel"]{color:inherit}.list .edit{margin:0;padding:14px;border:0}
 .bar .tag{margin:0 -4px 0 auto;padding:2px 7px;flex:none;font-size:12.5px}#cleans .bar{margin:0;font-size:16px;line-height:1.3;color:#fff;background:#24793a}#cleans .bar.late{background:#b3261e}.bar .sh:focus-visible{outline-color:#fff;outline-offset:-4px}#cleans .list{margin-top:18px}
 .list{padding:0;overflow:hidden}.day+.card{margin-top:8px}.ln+.ln{border-top:1px solid var(--line)}
@@ -537,7 +537,7 @@ function dash(box,L,week){
   const T=cl.today,list=L.apt.filter(x=>x.t.in.d<=week),kind=x=>/^(ok|skip)$/.test(x.st.s)?'g':x.st.s==='need'?'r':'a',n={g:0,a:0,r:0},NAME={g:'Cleaned',a:'Scheduled',r:'No cleaner'},SIGN={g:'✓',a:'•',r:'?'};
   list.forEach(x=>n[kind(x)]++);const all=list.length;
   const go=(d,x)=>{part='apt';ed=ct=null;asked=[];if(d)shut[d]=false;openK=x?x.k:'';keep=x?{k:x.k,p:x.p,f:x.f}:null;drawCleans();const q=x?[...document.querySelectorAll('#cleans .row')].find(b=>b.dataset.k===x.k):document.querySelector('#cleans [data-g="'+d+'"]');if(q){q.scrollIntoView();q.focus({preventScroll:true})}else scrollTo(0,0)};
-  const c=el('section','card'),h=el('div','pct');h.append(el('b','','Next 7 days'),el('span','sub',all?n.g+' of '+all+' cleaned, '+Math.round(n.g/all*100)+'%':'No check-ins'));c.append(h);
+  const c=el('section','card'),h=el('div','pct');h.append(el('b','','Guests arriving, next 7 days'),el('span','sub',all?n.g+' of '+all+' cleaned, '+Math.round(n.g/all*100)+'%':'No check-ins'));c.append(h);
   if(all){const m=el('div','meter');['g','a','r'].forEach(k=>{if(n[k]){const i=el('i',k);i.style.flex=n[k];m.append(i)}});c.append(m)}
   const sums=el('div','sums');['g','a','r'].forEach(k=>{const d=el('div',k);d.append(el('b','',String(n[k])),NAME[k]);sums.append(d)});c.append(sums);box.append(c);
 
@@ -553,9 +553,13 @@ function dash(box,L,week){
       const nm=d===T?'Today':d===addDays(T,1)?'Tomorrow':dayName(d);b.append(el('span','',nm),q);b.onclick=()=>{const f=l.find(x=>x.p!=='late');f?go('d'+d):go('late')};dc.append(b)});
     box.append(dc);
   }
-  const e=L.host.filter(x=>x.st.s!=='own'),ready=e.filter(x=>/^(ok|dust|skip)$/.test(x.st.s)).length,no=e.filter(x=>x.st.s==='need').length,set=e.length-ready-no;
-  if(e.length){box.append(el('h2','hd','Empty today'));const ec=el('section','card list'),b=el('button','dl');b.type='button';
-    [[ready,'ready','ok'],[set,'scheduled','am'],[no,'to clean','red']].forEach(([k,t,cls])=>{if(k){const g=tag(k+' '+t,cls);g.style.margin='0';b.append(g)}});b.onclick=()=>{part='host';drawCleans();scrollTo(0,0)};ec.append(b);box.append(ec)}
+  // Only apartments with no guest and no booking at all, so one with a guest coming is never counted here as well (Mahmoud).
+  const e=L.host.filter(x=>x.v),ready=e.filter(x=>/^(ok|dust|skip)$/.test(x.st.s)).length,no=e.filter(x=>x.st.s==='need').length,set=e.length-ready-no;
+  box.append(el('h2','hd','Free for a new booking'));const ec=el('section','card list');
+  if(!e.length)ec.append(el('p','con','Every apartment has a guest or a booking'));
+  else{const b=el('button','dl');b.type='button';
+    [[ready,'ready to book','ok'],[set,'clean scheduled','am'],[no,no===1?'needs cleaning':'need cleaning','red']].forEach(([k,t,cls])=>{if(k){const g=tag(k+' '+t,cls);g.style.margin='0';b.append(g)}});b.onclick=()=>{part='host';drawCleans();scrollTo(0,0)};ec.append(b)}
+  box.append(ec);
 }
 // Only what needs a decision: late, a clean at the wrong time, a message not sent, and nobody set for the coming two days.
 function watch(l){
