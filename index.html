@@ -625,6 +625,8 @@ function openEd({id,u,t,g,vac}){
   const T=cl.today;let date=t&&t.out&&t.out.d>T?t.out.d:T;
   ed={id,u,t,vac,who:{},date,time:date===T?nextHour():'11:00',note:'',has:!!g};
   if(g){const all=cl.rows.filter(r=>r.clean===id&&/^(Assigned|Sent|Confirmed)$/.test(r.status));all.forEach(r=>ed.who[r.who]=r.cost);Object.assign(ed,{date:g[0].date,time:g[0].time,note:g[0].note,typed:true})}
+  // Same-day turnover: the clean can only be that day, so there is no day to choose (Mahmoud).
+  ed.fixed=!!(t&&t.in&&t.out&&t.in.d===t.out.d&&t.in.d>=T);if(ed.fixed)ed.date=t.in.d;
   ed.other=ed.date!==T;
   drawCleans();$('ed').scrollIntoView({block:'nearest'});
 }
@@ -638,9 +640,9 @@ function editor(){
   const names=[...cl.cleaners].sort((a,b)=>usual(b)-usual(a)).map(p=>[p.name,usual(p)]);Object.keys(ed.who).forEach(n=>{if(!names.some(x=>x[0]===n))names.push([n,false])});
   names.forEach(([n,us])=>{const on=n in ed.who,b=btn((on?'✓ ':'')+n+(us?' (usual)':''),on?'fill':'',()=>{if(on)delete ed.who[n];else ed.who[n]=0;split();if(!on&&ed.typed&&!ed.who[n])ed.who[n]=ed.u?ed.u.rate:0;redraw()});b.setAttribute('aria-pressed',on);b.dataset.f='c'+n;chips.append(b)});c.append(chips);
   // Day: today, or another date picked from the calendar. Only the lower part is redrawn on a change, so an open picker is not closed.
-  const foot=el('div'),two=el('div','two');c.append(el('p','lab','Day'));
-  [['Today',false],['Another date',true]].forEach(([n,o])=>{const b=btn(n,ed.other===o?'fill':'',()=>{if(ed.other===o)return;ed.other=o;const next=ed.t?.out?.d>cl.today?ed.t.out.d:addDays(cl.today,1);ed.date=o?next:cl.today;if(!ed.timed)ed.time=o?'11:00':nextHour();redraw()});b.setAttribute('aria-pressed',ed.other===o);b.dataset.f='d'+n;two.append(b)});c.append(two);
-  if(ed.other){const d=el('input');d.type='date';d.min=cl.today;d.value=ed.date;field('Date',d,'date').onchange=()=>{ed.date=d.value;low()}}
+  const foot=el('div'),two=el('div','two');c.append(el('p','lab','Day'));if(ed.fixed)c.append(el('p','',(ed.date===cl.today?'Today, ':'')+dayName(ed.date)),el('p','sub','Same-day checkout and check-in'));else{
+  [['Today',false],['Another date',true]].forEach(([n,o])=>{const b=btn(n,ed.other===o?'fill':'',()=>{if(ed.other===o)return;ed.other=o;const next=ed.t?.out?.d>cl.today?ed.t.out.d:addDays(cl.today,1);ed.date=o?next:cl.today;if(!ed.timed)ed.time=o?'11:00':nextHour();redraw()});b.setAttribute('aria-pressed',ed.other===o);b.dataset.f='d'+n;two.append(b)});c.append(two)}
+  if(ed.other&&!ed.fixed){const d=el('input');d.type='date';d.min=cl.today;d.value=ed.date;field('Date',d,'date').onchange=()=>{ed.date=d.value;low()}}
   const h=el('input');h.type='time';h.step=900;h.value=ed.time;field('Time',h,'time').onchange=()=>{ed.time=h.value;ed.timed=true;low()};
   function low(){
     foot.textContent='';const who=Object.keys(ed.who),ok=ed.u&&who.length&&ed.date&&ed.time;
