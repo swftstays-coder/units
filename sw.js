@@ -8,5 +8,5 @@ addEventListener('fetch',e=>{
   const key=e.request.mode==='navigate'?'./':e.request;
   const net=fetch(e.request).then(async r=>{if(r.ok){const c=await caches.open(C);await c.put(key,r.clone())}return r});
   e.waitUntil(net.catch(()=>{}));
-  e.respondWith((async()=>{const old=await caches.match(key);if(!old)return net;return Promise.race([net.catch(()=>old),new Promise(r=>setTimeout(()=>r(old),4000))])})());
+  e.respondWith((async()=>{const old=await caches.match(key);if(!old)return net;return Promise.race([net.catch(()=>old),new Promise(r=>setTimeout(()=>r(old),1000))])})());
 });
