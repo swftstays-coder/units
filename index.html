@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#101612);--ink:light-dark(#152019,#eef4ef);--mut:light-dark(#5a675f,#a3b1a8);--line:light-dark(#d5ddd7,#334038);--soft:light-dark(#eff4f0,#1c2620);--g:light-dark(#24793a,#5cc274);--on:light-dark(#fff,#0c1a10);--err:light-dark(#b3261e,#ff9d94)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101612);--ink:light-dark(#152019,#eef4ef);--mut:light-dark(#5a675f,#a3b1a8);--line:light-dark(#d5ddd7,#334038);--soft:light-dark(#eff4f0,#1c2620);--g:light-dark(#24793a,#5cc274);--on:light-dark(#fff,#0c1a10);--err:light-dark(#b3261e,#ff9d94);--errb:light-dark(#fde8e6,#43201d);--am:light-dark(#8a4b00,#ffc46b);--amb:light-dark(#fdf0d9,#3b2b12);--okb:light-dark(#e2f3e6,#17331f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Arabic",Arial,sans-serif;overflow-wrap:anywhere}
@@ -53,13 +53,24 @@ select{-webkit-appearance:none;appearance:none;padding-right:40px;background:var
 details.card{padding:0}summary{display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:0 14px;cursor:pointer;list-style:none;border-radius:12px}summary::-webkit-details-marker{display:none}
 summary::after{content:"";width:8px;height:8px;margin:-4px 4px 0 0;border:solid var(--g);border-width:0 2px 2px 0;transform:rotate(45deg)}details[open] summary::after{transform:rotate(225deg);margin-top:4px}
 details>div{padding:0 14px 14px}details p+p,.acts+p{margin-top:10px}
-.miss{color:var(--err);font-weight:600}
+.tag,p.miss{display:block;width:fit-content;max-width:100%;margin:6px 0 0;padding:3px 10px;border-radius:8px;font-size:14px;font-weight:600;line-height:1.4;white-space:normal}.tag.red,.miss{color:var(--err);background:var(--errb)}.tag.am{color:var(--am);background:var(--amb)}.tag.ok{color:var(--g);background:var(--okb)}.tag.gr{color:var(--mut);background:var(--soft)}.stay .tag.gr{background:var(--bg)}.pair .tag{margin:0;flex:none}
+#today button .tag{display:block;font-size:14px}#today button .tag.red{color:var(--err)}#today button .tag.am{color:var(--am)}#today button .tag.ok{color:var(--g)}
+#nav{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--soft)}#nav button{flex:1;min-height:44px;border:0;border-radius:9px;background:none;color:var(--mut);font-weight:600}#nav [aria-pressed=true]{background:var(--g);color:var(--on)}
+.sec{font-size:18px;margin:28px 0 0}.day{font-size:15px;margin:18px 0 0;color:var(--mut)}.card .name{font-size:18px;color:var(--ink);margin-bottom:4px}
+.man{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.man .pair{margin:0}.ok{color:var(--g);font-weight:600}
+.msg{margin-top:8px!important;padding:10px 12px;border-radius:10px;background:var(--soft)}.stay .msg{background:var(--bg)}
+.peek{display:block;min-height:44px;padding:0;border:0;background:none;color:var(--g);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.note{margin:12px 0 0;padding:12px 14px;border-radius:10px;border:1px solid var(--err);color:var(--err);font-weight:600}
+.edit{border-color:var(--g)}.edit input,.edit select{display:block;width:100%;min-height:48px;margin-top:6px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;font:inherit;font-weight:400}.lab{margin-top:14px!important;font-size:15px;font-weight:600}
+.bad{border-color:var(--err);color:var(--err)}.btn:disabled{opacity:.5}#cleans details .card{margin:10px 0 0}
 </style>
 </head>
 <body>
 <header><div><button id="home" aria-label="Back to the home page" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></button><h1>Swft Units</h1><span id="fresh" role="status"></span><button id="mode"></button></div></header>
 <main>
   <p id="warn" role="alert" hidden></p>
+  <div id="nav" hidden><button id="tabU" aria-pressed="true">Apartments</button><button id="tabC" aria-pressed="false">Cleans</button></div>
+  <div id="units">
   <img id="swfty" src="swfty.png" width="558" height="485" alt="Swfty, the Swft Stays mascot, holding a key">
   <div id="pick">
     <label for="area">Area</label><div class="sel"><select id="area"></select></div>
@@ -67,6 +78,8 @@ details>div{padding:0 14px 14px}details p+p,.acts+p{margin-top:10px}
   </div>
   <div id="today" hidden></div>
   <div id="unit" hidden></div>
+  </div>
+  <div id="cleans" hidden></div>
 </main>
 <script>
 const API='https://script.google.com/macros/s/AKfycbz-g85InTFdCz3iMBM-hsMXtBwZLZpCu2ziGebmunmC_1zeJ1OSpsmxqeATT-kfYl8/exec', EVERY=20000;
@@ -100,8 +113,11 @@ function phone(t){let d=t.replace(/\D/g,'');if(/^01\d{9}$/.test(d))d='2'+d;else 
 const blank=t=>!t||/^n\/?a$/i.test(t);
 
 /* ---------- Occupied or not ---------- */
-// t = arrival time from the registration form, f = registration done or pending.
-const eta=b=>b.t==='?'?'arrival time could not be read':b.t?'expected '+b.t:b.f==='pending'?'registration form not completed yet':b.f==='done'?'registered, no arrival time given':'no arrival time yet';
+// Short coloured flags: red = missing, amber = waiting or check, green = fine.
+const tag=(t,c)=>el('span','tag '+c,t);
+// t = arrival time from the Tally form, f = form done or pending.
+const eta=b=>b.t==='?'?['Arrival time not read','am']:b.t?['Arrives '+b.t,'ok']:b.f==='pending'?['Tally form not submitted yet','red']:['No arrival time','am'];
+const etaTag=b=>tag(...eta(b));
 function stay(s){
   if(s.now)return{busy:true,big:'Occupied until '+day(s.now.z),who:s.now.g};
   if(s.out)return{busy:true,big:'Checkout today',who:s.out.g+'. May still be inside.'};
@@ -116,12 +132,13 @@ function fill(sel,first,items,value){
   sel.value=value;sel.className=value?'on':'';
 }
 function draw(){
-  $('pick').hidden=!data;if(!data)return;
+  if(view!=='units')return;
+  $('pick').hidden=$('nav').hidden=!data;if(!data)return;
   if(area&&!inArea(area).length)area='';
   const u=data.units.find(x=>x.id===open);if(u)area=u.area;else open='';
   fill($('area'),'Choose area',[...new Set(data.units.map(x=>x.area))].sort().map(a=>[a,a]),area);
   fill($('lst'),area?'Choose apartment':'Choose area first',area?inArea(area).map(x=>[x.id,x.name]):[],open);
-  $('lst').disabled=!area;$('unit').hidden=$('fresh').hidden=!u;$('swfty').hidden=!!u;$('home').hidden=!u;drawToday(!u);if(u)drawUnit(u);
+  $('lst').disabled=!area;$('unit').hidden=$('fresh').hidden=!u;$('nav').hidden=!!u;$('swfty').hidden=!!u;$('home').hidden=!u;drawToday(!u);if(u)drawUnit(u);
 }
 function pickUnit(id){const u=data.units.find(x=>x.id===id);open=id;if(u)area=u.area;shown.clear();store.set('last',id);draw();scrollTo(0,0)}
 $('home').onclick=()=>{area='';pickUnit('');$('area').focus({preventScroll:true})};
@@ -137,8 +154,8 @@ function drawToday(show){
   const ins=data.units.filter(u=>u.stay.in),outs=data.units.filter(u=>u.stay.out),n=(k,t)=>k+' '+t+(k===1?'':'s');
   if(!ins.length&&!outs.length){box.append(el('p','','No check-ins or checkouts today'));return}
   const d=fold('today','Today: '+n(ins.length,'check-in')+', '+n(outs.length,'checkout'));
-  const list=(title,units,text)=>{if(!units.length)return;d.in.append(el('h3','',title));units.forEach(u=>{const b=el('button');b.append(el('b','',u.name),el('span','',text(u)));b.onclick=()=>pickUnit(u.id);d.in.append(b)})};
-  list('Check-ins',ins,u=>u.stay.in.g+', '+eta(u.stay.in));list('Checkouts',outs,u=>{const b=u.stay.in||u.stay.next;return u.stay.out.g+'\nUpcoming check-in: '+(b?dayName(b.a)+', '+b.g+', '+eta(b):'none yet')});box.append(d);
+  const list=(title,units,text)=>{if(!units.length)return;d.in.append(el('h3','',title));units.forEach(u=>{const b=el('button');b.append(el('b','',u.name),...text(u));b.onclick=()=>pickUnit(u.id);d.in.append(b)})};
+  list('Check-ins',ins,u=>[el('span','',u.stay.in.g),etaTag(u.stay.in)]);list('Checkouts',outs,u=>{const b=u.stay.in||u.stay.next;return[el('span','',u.stay.out.g+'\nUpcoming check-in: '+(b?dayName(b.a)+', '+b.g:'none yet')),...(b?[etaTag(b)]:[])]});box.append(d);
 }
 
 /* ---------- Unit details ---------- */
@@ -173,10 +190,10 @@ function copy(text,label){const b=el('button','btn','Copy');b.setAttribute('aria
 function link(text,href,c){const a=el('a','btn '+(c||''),text);a.href=href;if(/^https/.test(href)){a.target='_blank';a.rel='noopener noreferrer'}return a}
 function pair(label,value,what){const d=el('div','pair'),t=el('div');t.append(el('small','',label),el('b','',value));d.append(t,copy(value,what));return d}
 function coming(title,b){
-  const c=el('div','next'),t=b&&eta(b);c.append(el('small','',title));
+  const c=el('div','next');c.append(el('small','',title));
   if(!b){c.append(el('p','','No later booking yet'));return c}
-  c.append(el('b','',dayName(b.a)+(b.t&&b.t!=='?'?', around '+b.t:'')),el('p','',b.g));
-  if(!b.t||b.t==='?')c.append(el('p','sub',t[0].toUpperCase()+t.slice(1)));
+  c.append(el('b','',dayName(b.a)),el('p','',b.g));
+  c.append(etaTag(b));
   c.append(el('p','sub','Checkout '+dayName(b.z)));return c;
 }
 function drawUnit(u){
@@ -186,7 +203,7 @@ function drawUnit(u){
   h.append(el('span',s.busy?'busy':'sub','('+s.big[0].toLowerCase()+s.big.slice(1)+')'));p.append(h);if(s.who)p.append(el('p','',s.who));
   if(u.stay.in)p.append(coming('Check-in today',u.stay.in));
   p.append(coming('Upcoming check-in',u.stay.next));box.append(p);
-  if(u.noTop){box.append(miss('This unit has no row in TOP with its Listing_ID ('+u.id+').'));return}
+  if(u.noTop){box.append(miss('No row in TOP ('+u.id+')'));return}
 
   let c=card('Access method');const w=access(u.method,u.code);
   if(w.keys){c.append(el('p','code long','Key handover'));if(w.how)c.append(el('p','sub',w.how))}
@@ -222,9 +239,210 @@ function drawUnit(u){
   box.append(link('Send on WhatsApp','whatsapp://send?text='+encodeURIComponent(message(u)),'fill wide'));
 }
 
+/* ================= Cleans ================= */
+// Loaded only when this section is opened. Every change is saved to the Cleans tab in Ops Hub.
+let view='units', cl=null, ed=null, clBusy=false, clAt=0;
+const DAYS=['الأحد','الاتنين','التلات','الأربع','الخميس','الجمعة','السبت'], MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const arNum=t=>String(t).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const addDays=(d,n)=>{const x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
+const mins=t=>{const m=/^(\d{1,2}):(\d\d)\s*([ap]m)?$/i.exec(t||'');if(!m)return null;let h=+m[1]%(m[3]?12:24);if(/pm/i.test(m[3]||''))h+=12;return h*60+ +m[2]};
+const t12=t=>{const m=typeof t==='number'?t:mins(t);if(m==null)return'';const h=Math.floor(m/60)%24;return(h%12||12)+':'+('0'+m%60).slice(-2)+(h<12?' AM':' PM')};
+const arDay=d=>{const x=new Date(d+'T12:00:00');return DAYS[x.getDay()]+' '+arNum(x.getDate())+' '+MONTHS[x.getMonth()]};
+const arTime=t=>{const m=mins(t),h=Math.floor(m/60),n=m%60;return arNum(h%12||12)+(n?':'+arNum(('0'+n).slice(-2)):'')+' '+(h<12?'صباحًا':h<15?'ظهرًا':h<18?'عصرًا':'مساءً')};
+// First Arabic name in Master Listings. Numbers become Arabic digits unless they belong to a code such as A52.
+function arName(u){
+  const n=(u.ar||'').split(/[،,.]/)[0].replace(/\s+/g,' ').trim()||u.name;
+  const t=n.split(' ').map(w=>/[A-Za-z]/.test(w)?w:arNum(w)).join(' ');
+  return /شقة|فيلا/.test(t)?t:'شقة '+t;
+}
+const hello=()=>new Date().getHours()<12?'صباح الخير':'مساء الخير';
+const unitOf=r=>cl.units.find(u=>u.id===r.unit)||{id:r.unit,name:r.apt,ar:'',beds:1,rate:0,turns:[]};
+const turnOf=r=>unitOf(r).turns.find(t=>t.id===r.clean);
+const isExtra=id=>/^extra/.test(id);
+const changed=r=>r.status==='Assigned'&&r.told&&r.told!==r.date+' '+r.time;
+function text(rows){
+  if(rows.length===1){
+    const r=rows[0],n=arName(unitOf(r));
+    if(r.status==='To cancel')return hello()+'، تنضيف '+n+' يوم '+arDay(r.told.slice(0,10))+' اتلغى';
+    if(changed(r))return hello()+'، ميعاد تنضيف '+n+' اتغير وبقى يوم '+arDay(r.date)+' الساعة '+arTime(r.time);
+    return hello()+'، محتاجين ننضف '+n+' يوم '+arDay(r.date)+' الساعة '+arTime(r.time);
+  }
+  return hello()+'، محتاجين ننضف يوم '+arDay(rows[0].date)+':\n'+rows.map(r=>'- '+arName(unitOf(r))+' الساعة '+arTime(r.time)).join('\n');
+}
+// WhatsApp Business by default; the choice at the bottom of the page switches this phone to the normal app.
+function wa(tel,t){
+  const biz=store.get('wa')!=='normal',q='send?phone='+tel+'&text='+encodeURIComponent(t);
+  if(/Android/i.test(navigator.userAgent))return'intent://'+q+'#Intent;scheme=whatsapp;package=com.whatsapp'+(biz?'.w4b':'')+';end';
+  if(/iPhone|iPad|iPod/i.test(navigator.userAgent))return(biz?'whatsapp-smb://':'whatsapp://')+q;
+  return'https://wa.me/'+tel+'?text='+encodeURIComponent(t);
+}
+
+/* ---------- Warnings ---------- */
+const span=u=>(u.beds<=1?2:u.beds===2?3:4)*60;
+function warnings(u,t,date,time,who,cleanId){
+  const w=[],m=mins(time),end=m+span(u);if(!date||m==null)return w;
+  if(!t&&!isExtra(cleanId))w.push('Booking changed or cancelled');
+  if(t&&t.out){
+    if(date<t.out.d)w.push('Before checkout ('+dayName(t.out.d)+')');
+    else if(date===t.out.d&&m<660)w.push('Before 11:00 AM checkout');
+  }
+  if(t&&t.in){
+    const a=mins(t.in.t);
+    if(date>t.in.d)w.push('After next guest arrives ('+dayName(t.in.d)+')');
+    else if(date===t.in.d&&end>(a==null?900:a))w.push('Ends '+t12(end)+', '+(a==null?'check-in from 3:00 PM':'guest arrives '+t.in.t));
+  }
+  who.forEach(n=>cl.rows.forEach(r=>{
+    if(r.who!==n||r.clean===cleanId||r.date!==date||!/^(Assigned|Sent|Confirmed)$/.test(r.status))return;
+    const s=mins(r.time);if(s==null)return;
+    if(m<s+span(unitOf(r))+30&&s<end+30)w.push(n+' also at '+r.apt+', '+t12(s));
+  }));
+  return w;
+}
+
+/* ---------- Loading and saving ---------- */
+async function call(body){
+  const c=new AbortController(),w=setTimeout(()=>c.abort(),40000);
+  try{const r=await fetch(API,{method:'POST',body:JSON.stringify({k:KEY,...body}),signal:c.signal,credentials:'omit'});return await r.json()}finally{clearTimeout(w)}
+}
+function take(o){cl={today:o.today,units:o.units,cleaners:o.cleaners,rows:o.rows};clAt=Date.now()}
+async function loadCleans(quiet){
+  if(clBusy||!KEY||document.hidden||view!=='cleans'||(quiet&&ed))return;clBusy=true;if(!cl)drawCleans();
+  try{const o=await call({a:'cleans'});if(!o.ok)throw new Error('server');if(!(quiet&&ed)){take(o);clErr='';drawCleans()}}
+  catch(e){clErr=(e.message==='server'?'The cleans could not be read.':'No connection.')+(cl?' Showing what was read at '+clock(clAt)+'.':' Trying again by itself.');drawCleans()}
+  finally{clBusy=false}
+}
+let clErr='', saving=false;
+async function save(body,after){
+  if(saving)return;saving=true;clErr='';document.querySelectorAll('#cleans button').forEach(b=>b.disabled=true);
+  try{
+    const o=await call({a:'save',...body});
+    if(o.ok){take(o);if(after)after()}else clErr='Not saved. '+(o.why||'The sheet could not be reached. Try again.');
+  }catch{clErr='No connection, so it may not have been saved. Check the clean before trying again.'}
+  saving=false;drawCleans();if(clErr)$('cleans').scrollIntoView();
+}
+
+/* ---------- The section ---------- */
+const btn=(t,c,f)=>{const b=el('button','btn '+(c||''),t);b.type='button';b.onclick=f;return b};
+function drawCleans(){
+  const box=$('cleans');if(view!=='cleans')return;box.textContent='';
+  if(clErr){const p=el('p','note',clErr);p.setAttribute('role','alert');box.append(p)}
+  if(!cl){if(!clErr)box.append(el('p','sub','Loading the cleans…'));return}
+  const act=cl.rows.filter(r=>/^(Assigned|Sent|Confirmed)$/.test(r.status)), T=cl.today, has=new Set(cl.rows.map(r=>r.clean));
+  const todo=[];cl.units.forEach(u=>u.turns.forEach(t=>{if(!has.has(t.id))todo.push({u,t,by:t.in?t.in.d:t.out.d>T?t.out.d:addDays(T,99)})}));
+  todo.sort((a,b)=>a.by<b.by?-1:a.by>b.by?1:0);
+  const soon=todo.filter(x=>x.by<=addDays(T,7)), later=todo.filter(x=>x.by>addDays(T,7));
+
+  const stop=cl.rows.filter(r=>r.status==='To cancel');
+  if(stop.length){box.append(el('h2','sec','Tell them it is cancelled'));stop.forEach(r=>{const c=el('section','card');c.append(el('b','',r.who),el('p','',r.apt+', '+dayName(r.told.slice(0,10))));const a=el('div','acts');send(a,[r],'Send');a.append(btn('Told, remove','',()=>save({op:'status',rows:[r.id],to:'Removed'})));c.append(a);box.append(c)})}
+
+  const past=act.filter(r=>r.date<T);
+  if(past.length){box.append(el('h2','sec','Was it done?'));group(past).forEach(g=>box.append(cleanCard(g)))}
+
+  box.append(el('h2','sec','Needs a cleaner'+(soon.length?' ('+soon.length+')':'')));
+  if(!soon.length)box.append(el('p','sub','Everything in the next 7 days has a cleaner.'));
+  soon.forEach(x=>box.append(todoCard(x)));
+
+  const coming=group(act.filter(r=>r.date>=T));
+  box.append(el('h2','sec','Scheduled'));
+  if(!coming.length)box.append(el('p','sub','No cleans scheduled yet.'));
+  let d='';
+  coming.forEach(g=>{
+    if(g[0].date!==d){d=g[0].date;box.append(el('h3','day',(d===T?'Today, ':d===addDays(T,1)?'Tomorrow, ':'')+dayName(d)));
+      const by={};act.filter(r=>r.date===d&&r.status==='Assigned'&&!changed(r)).forEach(r=>(by[r.who]=by[r.who]||[]).push(r));
+      Object.values(by).filter(l=>l.length>1).forEach(l=>{l.sort((a,b)=>a.time<b.time?-1:1);const c=el('section','card stay');c.append(el('b','',l[0].who+' has '+l.length+' cleans'),el('p','sub','One message for all of them'));msg(c,l);const a=el('div','acts');send(a,l,'Send one message');a.append(btn('Mark all sent','',()=>save({op:'status',rows:l.map(r=>r.id),to:'Sent'})));c.append(a);box.append(c)})}
+    box.append(cleanCard(g));
+  });
+
+  if(ed&&ed.id==='extra')box.append(editor());else box.append(btn('Add an extra clean','wide',()=>openEd({id:'extra',u:null,t:null})));
+  if(later.length){const f=fold('later','Later, no cleaner yet ('+later.length+')');later.forEach(x=>f.in.append(todoCard(x)));box.append(f)}
+  const skip=cl.rows.filter(r=>r.status==='Not needed');
+  if(skip.length){const f=fold('skip','Marked as no clean needed ('+skip.length+')');skip.forEach(r=>{const p=el('div','pair');p.append(el('span','',r.apt+(r.gIn?', before '+r.gIn+' ('+day(r.in)+')':'')),btn('Undo','',()=>save({op:'status',rows:[r.id],to:'Removed'})));f.in.append(p)});box.append(f)}
+  const done=cl.rows.filter(r=>r.status==='Done').sort((a,b)=>a.date<b.date?1:-1);
+  if(done.length){
+    const f=fold('done','Done, and what is not paid yet'),sum={};done.filter(r=>!r.paid).forEach(r=>{const s=sum[r.who]=sum[r.who]||[0,0];s[0]++;s[1]+=r.cost});
+    Object.entries(sum).forEach(([n,s])=>f.in.append(el('p','',n+': '+s[0]+(s[0]===1?' clean, ':' cleans, ')+s[1].toLocaleString('en')+' EGP not paid')));
+    f.in.append(el('p','sub','Tick Paid in the Cleans tab in Ops Hub once you pay.'));
+    done.slice(0,40).forEach(r=>{const p=el('div','pair');p.append(el('span','',day(r.date)+' · '+r.apt+' · '+r.who+' · '+(r.cost?r.cost+' EGP':'no cost')+(r.paid?' · paid':'')));if(!r.paid)p.append(btn('Undo','',()=>save({op:'status',rows:[r.id],to:r.told?'Sent':'Assigned'})));f.in.append(p)});
+    box.append(f);
+  }
+  const f=fold('wa','WhatsApp app on this phone');f.in.append(el('p','','Send buttons open: '+(store.get('wa')==='normal'?'WhatsApp':'WhatsApp Business')),btn('Use '+(store.get('wa')==='normal'?'WhatsApp Business':'the normal WhatsApp'),'',()=>{store.set('wa',store.get('wa')==='normal'?'biz':'normal');drawCleans()}));box.append(f);
+}
+// Rows of the same clean (several cleaners) make one card, ordered by day and time.
+function group(rows){const m={};rows.forEach(r=>(m[r.clean+r.date+r.time]=m[r.clean+r.date+r.time]||[]).push(r));return Object.values(m).sort((a,b)=>a[0].date+a[0].time<b[0].date+b[0].time?-1:1)}
+function guests(c,t){
+  if(!t)return;
+  if(t.out)c.append(el('p','','Checkout '+dayName(t.out.d)+' · '+t.out.g));
+  c.append(el('p','',t.in?'Next guest '+dayName(t.in.d)+' · '+t.in.g:'No next guest yet'));if(t.in)c.append(etaTag(t.in));
+}
+function todoCard({u,t}){
+  if(ed&&ed.id===t.id)return editor();
+  const c=el('section','card'),h=el('h2','name',u.name);c.append(h);if(t.out&&t.in&&t.in.d<=t.out.d)c.append(t.in.d<t.out.d?tag('Bookings overlap','red'):tag('Same-day turnover','am'));guests(c,t);if(t.dis)c.append(el('p','sub','Dispatch has: '+t.dis));
+  const a=el('div','acts');a.append(btn('Set a cleaner','fill',()=>openEd({id:t.id,u,t})),btn('No clean needed','',()=>save({op:'skip',id:t.id,unit:u.id})));c.append(a);return c;
+}
+// Hidden until tapped; stays open when the list refreshes.
+function msg(c,rows){const id='m'+rows.map(r=>r.id),b=el('button','peek'),p=Object.assign(el('p','msg',text(rows)),{dir:'rtl',lang:'ar'});b.type='button';const set=()=>{p.hidden=!shown.has(id);b.textContent=p.hidden?'Show message':'Hide message';b.setAttribute('aria-expanded',!p.hidden)};b.onclick=()=>{shown.has(id)?shown.delete(id):shown.add(id);set()};set();c.append(b,p)}
+function send(a,rows,label){
+  const p=cl.cleaners.find(x=>x.name===rows[0].who);
+  if(p)a.append(link(label,wa(p.tel,text(rows)),'fill'));else a.append(el('p','miss','No number in TOP'));
+}
+function cleanCard(g){
+  const r0=g[0],u=unitOf(r0),t=turnOf(r0);if(ed&&ed.id===r0.clean)return editor();
+  const c=el('section','card');c.append(el('h2','name',r0.apt+(isExtra(r0.clean)?' (extra)':'')),el('b','',dayName(r0.date)+', '+t12(r0.time)));
+  guests(c,t);if(r0.note)c.append(el('p','sub','Note: '+r0.note));
+  if(r0.date>=cl.today)new Set(warnings(u,t,r0.date,r0.time,g.map(r=>r.who),r0.clean)).forEach(w=>c.append(el('p','miss',w)));
+  g.forEach(r=>{
+    const d=el('div','man'),ch=changed(r),st=ch?['Time changed, not told','red']:{Assigned:['Not sent yet','am'],Sent:['Sent','gr'],Confirmed:['Confirmed','ok']}[r.status];
+    const h=el('div','pair');h.append(el('b','',r.who),tag(...st));d.append(h);
+    const a=el('div','acts'),to=(s,x)=>()=>save({op:'status',rows:[r.id],to:s,...x});
+    if(r.date<cl.today||(r.date===cl.today&&r.status!=='Assigned'))a.append(btn('Done','fill',to('Done')));
+    if(r.date>=cl.today){
+      if(r.status==='Assigned'){msg(d,[r]);send(a,[r],'Send on WhatsApp');a.append(btn('Mark as sent','',to('Sent')))}
+      if(r.status==='Sent'){a.append(btn('Confirmed','fill',to('Confirmed')));send(a,[r],'Send again');a.lastChild.classList.remove('fill');a.append(btn('Not sent','',to('Assigned')))}
+      if(r.status==='Confirmed')a.append(btn('Undo','',to('Sent')));
+    }
+    d.append(a);c.append(d);
+  });
+  const a=el('div','acts');a.append(btn('Edit or cancel','',()=>openEd({id:r0.clean,u,t,g})));c.append(a);return c;
+}
+
+/* ---------- Setting or changing a clean ---------- */
+function openEd({id,u,t,g}){
+  const T=cl.today;let date=t&&t.out&&t.out.d>T?t.out.d:T;
+  ed={id,u,t,who:{},date,time:'11:00',note:'',has:!!g};
+  if(g){const all=cl.rows.filter(r=>r.clean===id&&/^(Assigned|Sent|Confirmed)$/.test(r.status));all.forEach(r=>ed.who[r.who]=r.cost);Object.assign(ed,{date:g[0].date,time:g[0].time,note:g[0].note,typed:true})}
+  drawCleans();$('ed').scrollIntoView({block:'nearest'});
+}
+function split(){const n=Object.keys(ed.who);if(ed.typed||!ed.u)return;n.forEach(x=>ed.who[x]=Math.round(ed.u.rate/n.length))}
+function editor(){
+  const c=el('section','card edit');c.id='ed';const redraw=()=>{const f=document.activeElement?.dataset?.f,n=editor();$('ed').replaceWith(n);if(f)n.querySelector('[data-f="'+f+'"]')?.focus()};
+  const field=(l,i,f)=>{const w=el('label','',l);i.dataset.f=f;w.append(i);c.append(w);return i};
+  if(ed.id==='extra'){
+    c.append(el('h2','name','Extra clean'));const s=field('Apartment',el('select'),'unit');fill(s,'Choose apartment',cl.units.map(u=>[u.id,u.name]).sort((a,b)=>a[1]<b[1]?-1:1),ed.u?ed.u.id:'');s.onchange=()=>{ed.u=cl.units.find(u=>u.id===s.value)||null;split();redraw()};
+  }else{c.append(el('h2','name',ed.u.name));guests(c,ed.t);if(ed.t?.dis)c.append(el('p','sub','Dispatch has: '+ed.t.dis))}
+  c.append(el('p','lab','Cleaner (you can choose more than one)'));
+  const chips=el('div','acts'),usual=p=>ed.u&&p.units.includes(ed.u.id);
+  const names=[...cl.cleaners].sort((a,b)=>usual(b)-usual(a)).map(p=>[p.name,usual(p)]);Object.keys(ed.who).forEach(n=>{if(!names.some(x=>x[0]===n))names.push([n,false])});
+  names.forEach(([n,us])=>{const on=n in ed.who,b=btn((on?'✓ ':'')+n+(us?' (usual)':''),on?'fill':'',()=>{if(on)delete ed.who[n];else ed.who[n]=0;split();if(!on&&ed.typed&&!ed.who[n])ed.who[n]=ed.u?ed.u.rate:0;redraw()});b.setAttribute('aria-pressed',on);b.dataset.f='c'+n;chips.append(b)});c.append(chips);
+  const d=el('input');d.type='date';d.min=cl.today;d.value=ed.date;field('Day',d,'date').onchange=()=>{ed.date=d.value;redraw()};
+  const h=el('input');h.type='time';h.step=900;h.value=ed.time;field('Time',h,'time').onchange=()=>{ed.time=h.value;redraw()};
+  Object.keys(ed.who).forEach(n=>{const i=el('input');i.type='number';i.inputMode='numeric';i.min=0;i.value=ed.who[n]||'';field('Cost for '+n+' (EGP)',i,'k'+n).oninput=()=>{ed.typed=true;ed.who[n]=+i.value||0}});
+  const nt=el('input');nt.maxLength=200;nt.value=ed.note;field('Note for the team (not sent to the cleaner)',nt,'note').oninput=()=>{ed.note=nt.value};
+  const who=Object.keys(ed.who);if(ed.u)new Set(warnings(ed.u,ed.t,ed.date,ed.time,who,ed.id)).forEach(w=>c.append(el('p','miss',w)));
+  const a=el('div','acts'),ok=btn('Save','fill',()=>save({op:'assign',id:ed.id,unit:ed.u.id,date:ed.date,time:ed.time,note:ed.note,who:who.map(n=>({n,cost:ed.who[n]}))},()=>{ed=null}));ok.disabled=!ed.u||!who.length||!ed.date||!ed.time;
+  a.append(ok,btn('Close','',()=>{ed=null;drawCleans()}));
+  if(ed.has)a.append(btn('Cancel this clean','bad',()=>{if(confirm('Cancel this clean at '+ed.u.name+'?'))save({op:'assign',id:ed.id,unit:ed.u.id,who:[]},()=>{ed=null})}));
+  c.append(a);return c;
+}
+function show(v){
+  view=v;ed=null;$('tabU').setAttribute('aria-pressed',v==='units');$('tabC').setAttribute('aria-pressed',v==='cleans');$('cleans').hidden=v!=='cleans';$('units').hidden=v!=='units';
+  if(v==='cleans'){$('home').hidden=true;drawCleans();loadCleans()}else draw();scrollTo(0,0);
+}
+$('tabU').onclick=()=>show('units');$('tabC').onclick=()=>show('cleans');
+setInterval(()=>loadCleans(true),60000);
+
 /* ---------- Live refresh ---------- */
 function say(t){$('warn').textContent=t;$('warn').hidden=!t}
-function stop(t){data=null;open='';$('fresh').hidden=$('swfty').hidden=false;$('home').hidden=$('today').hidden=true;$('pick').hidden=$('unit').hidden=true;$('fresh').textContent='';say(t)}
+function stop(t){data=null;open='';view='units';$('units').hidden=false;$('cleans').hidden=$('nav').hidden=true;$('fresh').hidden=$('swfty').hidden=false;$('home').hidden=$('today').hidden=true;$('pick').hidden=$('unit').hidden=true;$('fresh').textContent='';say(t)}
 async function load(){
   if(busy||!KEY||document.hidden)return;busy=true;
   if(!data)$('fresh').textContent='Loading…';
@@ -244,7 +462,7 @@ async function load(){
 }
 if(!KEY)stop('Open this page from your personal link.');
 else{draw();if(data)$('fresh').textContent='Updating…';load();setInterval(load,EVERY)}
-document.addEventListener('visibilitychange',load);addEventListener('online',load);
+document.addEventListener('visibilitychange',()=>{load();loadCleans(true)});addEventListener('online',load);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
 </script>
 </body>
