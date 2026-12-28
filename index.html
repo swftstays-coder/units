@@ -117,7 +117,7 @@ const blank=t=>!t||/^n\/?a$/i.test(t);
 // Short coloured flags: red = missing, amber = waiting or check, green = fine.
 const tag=(t,c)=>el('span','tag '+c,t);
 // t = arrival time from the Tally form, f = form done or pending.
-const eta=b=>b.t==='?'?['Arrival time not read','am']:b.t?['Arrives '+b.t,'ok']:b.f==='pending'?['Tally form not submitted yet','red']:['No arrival time','am'];
+const eta=b=>b.t==='?'?['Arrival time not read','am']:b.t?['Arrives '+b.t,'ok']:b.f==='pending'?['Tally form not submitted yet','red']:['Arrival time not submitted yet','am'];
 const etaTag=b=>tag(...eta(b));
 function stay(s){
   if(s.now)return{busy:true,big:'Occupied until '+day(s.now.z),who:s.now.g};
@@ -332,12 +332,12 @@ function drawCleans(){
   const free=[], plan=[], auto=[];
   cl.units.forEach(u=>u.turns.forEach(t=>{if(!has.has(t.id))(!t.plan?free:t.plan.done?auto:plan).push({u,t,by:t.in?t.in.d:t.out.d>T?t.out.d:addDays(T,99)})}));
   free.sort((a,b)=>a.by<b.by?-1:a.by>b.by?1:0);
-  // One list for Pending: cleans set here and cleans Dispatch planned. at = its day and time, bad = needs a look now.
+  // One list for Pending: cleans set here and cleans already in Apartment Readiness (Ops Hub). at = its day and time, bad = needs a look now.
   const wait=group(act).map(g=>({d:g[0].date,at:g[0].date+g[0].time,bad:flag(turnOf(g[0]),g[0].date),card:()=>cleanCard(g)}))
     .concat(plan.map(x=>({d:x.t.plan.date||x.by,at:(x.t.plan.date||x.by)+x.t.plan.time,bad:flag(x.t,x.t.plan.date),dis:1,card:()=>planCard(x)}))).sort((a,b)=>a.at<b.at?-1:a.at>b.at?1:0);
   const soon=free.filter(x=>x.by<=week), later=free.filter(x=>x.by>week), near=wait.filter(x=>!x.dis||x.d<=week), far=wait.filter(x=>x.dis&&x.d>week);
 
-  if(cl.noPlan)box.append(el('p','note',"Dispatch's plan could not be read, so its cleans show as Unscheduled. Check Ops Hub before setting a cleaner."));
+  if(cl.noPlan)box.append(el('p','note',"Apartment Readiness in Ops Hub could not be read, so cleans planned there show as Unscheduled. Check it before setting a cleaner."));
   const stop=cl.rows.filter(r=>r.status==='To cancel');
   if(stop.length){box.append(el('h2','sec','Tell them it is cancelled'));stop.forEach(r=>{const c=el('section','card');c.append(el('b','',r.who),el('p','',r.apt+', '+dayName(r.told.slice(0,10))));const a=el('div','acts');send(a,[r],'Send');a.append(btn('Told, remove','',()=>save({op:'status',rows:[r.id],to:'Removed'})));c.append(a);box.append(c)})}
 
@@ -367,7 +367,7 @@ function drawCleans(){
   if(part==='done'){
     if(!closed.length&&!auto.length)box.append(el('p','sub','Nothing marked Done yet.'));
     const list=closed.map(r=>({d:r.date,r})).concat(auto.map(x=>({d:x.t.plan.date||x.by,x}))).sort((a,b)=>a.d<b.d?1:-1).slice(0,60);
-    if(list.length){const c=el('section','card');list.forEach(({d,r,x})=>{const p=el('div','pair'),w=el('div'),dis=x||r.note===BYD;w.append(el('b','',x?x.u.name:r.apt),el('small','',day(d)+' · '+(x?x.t.plan.who:r.who)+(dis?' · by Dispatch':' · '+(r.cost?r.cost+' EGP':'no cost')+(r.paid?' · paid':''))));p.append(w);
+    if(list.length){const c=el('section','card');list.forEach(({d,r,x})=>{const p=el('div','pair'),w=el('div'),dis=x||r.note===BYD;w.append(el('b','',x?x.u.name:r.apt),el('small','',day(d)+' · '+(x?x.t.plan.who:r.who)+(dis?' · from Ops Hub':' · '+(r.cost?r.cost+' EGP':'no cost')+(r.paid?' · paid':''))));p.append(w);
       if(x)p.append(tag('Completed in Ops Hub','ok'));else if(!r.paid)p.append(btn('Undo','',()=>save({op:'status',rows:[r.id],to:dis?'Removed':r.told?'Sent':'Assigned'})));c.append(p)});box.append(c)}
     const sum={};closed.filter(r=>!r.paid&&r.note!==BYD).forEach(r=>{const s=sum[r.who]=sum[r.who]||[0,0];s[0]++;s[1]+=r.cost});
     if(Object.keys(sum).length){const f=fold('pay','Not paid yet');Object.entries(sum).forEach(([n,s])=>f.in.append(el('p','',n+': '+s[0]+(s[0]===1?' clean, ':' cleans, ')+s[1].toLocaleString('en')+' EGP')));f.in.append(el('p','sub','Tick Paid in the Cleans tab in Ops Hub once you pay.'));box.append(f)}
@@ -377,11 +377,11 @@ function drawCleans(){
   const f=fold('wa','WhatsApp app on this phone');f.in.append(el('p','','Send buttons open: '+(store.get('wa')==='normal'?'WhatsApp':'WhatsApp Business')),btn('Use '+(store.get('wa')==='normal'?'WhatsApp Business':'the normal WhatsApp'),'',()=>{store.set('wa',store.get('wa')==='normal'?'biz':'normal');drawCleans()}));box.append(f);
 }
 let part='free';
-const BYD='By Dispatch';
+const BYD='From Ops Hub';
 // Check-in opens at 3:00 PM Cairo time. After that, a clean nobody marked Done is late.
 const cairo=()=>mins(new Date().toLocaleTimeString('en-GB',{timeZone:'Africa/Cairo',hour:'2-digit',minute:'2-digit'}));
 const isLate=t=>!!(t&&t.in)&&(t.in.d<cl.today||(t.in.d===cl.today&&cairo()>=900));
-const flag=(t,d)=>isLate(t)?[t.in.d<cl.today?'Check-in day passed, not Done':'Past 3 PM, not Done','red']:d&&d<cl.today?['Clean day passed, not Done','am']:null;
+const flag=(t,d)=>isLate(t)?['Not done','red']:d&&d<cl.today?['Not done','am']:null;
 // Rows of the same clean (several cleaners) make one card, ordered by day and time.
 function group(rows){const m={};rows.forEach(r=>(m[r.clean+r.date+r.time]=m[r.clean+r.date+r.time]||[]).push(r));return Object.values(m).sort((a,b)=>a[0].date+a[0].time<b[0].date+b[0].time?-1:1)}
 function guests(c,t){
@@ -391,15 +391,15 @@ function guests(c,t){
 }
 function todoCard({u,t}){
   if(ed&&ed.id===t.id)return editor();
-  const c=el('section','card'),h=el('h2','name',u.name);c.append(h);if(t.out&&t.in&&t.in.d<=t.out.d)c.append(t.in.d<t.out.d?tag('Bookings overlap','red'):tag('Same-day turnover','am'));guests(c,t);if(isLate(t))c.append(tag(t.in.d<cl.today?'Check-in day passed, no cleaner':'Past 3 PM, no cleaner','red'));
+  const c=el('section','card'),h=el('h2','name',u.name);c.append(h);if(t.out&&t.in&&t.in.d<=t.out.d)c.append(t.in.d<t.out.d?tag('Bookings overlap','red'):tag('Same-day turnover','am'));guests(c,t);if(isLate(t))c.append(tag('No cleaner','red'));
   const a=el('div','acts');a.append(btn('Set a cleaner','fill',()=>openEd({id:t.id,u,t})),btn('No clean needed','',()=>save({op:'skip',id:t.id,unit:u.id})));c.append(a);return c;
 }
-// A clean Dispatch planned. Dispatch messages the cleaner, so there is no WhatsApp button here.
+// A clean planned in Apartment Readiness (Ops Hub). Dispatch fills that tab and messages the cleaner, so there is no WhatsApp button here.
 const planText=p=>p.who+(p.date?', '+dayName(p.date):'')+(p.time?', '+t12(p.time):'');
 function planCard({u,t}){
   if(ed&&ed.id===t.id)return editor();
   const c=el('section','card'),p=t.plan,b=flag(t,p.date),a=el('div','acts');c.append(el('h2','name',u.name));if(b)c.append(tag(...b));
-  const h=el('div','pair');h.append(el('b','',planText(p)),tag('By Dispatch','gr'));c.append(h);guests(c,t);if(p.date>=cl.today)warnings(u,t,p.date,p.time,[],t.id).forEach(w=>c.append(el('p','miss',w)));
+  const h=el('div','pair');h.append(el('b','',planText(p)),tag('From Ops Hub','gr'));c.append(h);guests(c,t);if(p.date>=cl.today)warnings(u,t,p.date,p.time,[],t.id).forEach(w=>c.append(el('p','miss',w)));
   if(!p.date||p.date<=cl.today||isLate(t))a.append(btn('Done','fill',()=>save({op:'done',id:t.id,unit:u.id})));
   a.append(btn('Change','',()=>openEd({id:t.id,u,t})),btn('No clean needed','',()=>save({op:'skip',id:t.id,unit:u.id})));c.append(a);return c;
 }
@@ -442,7 +442,7 @@ function editor(){
   const field=(l,i,f)=>{const w=el('label','',l);i.dataset.f=f;w.append(i);c.append(w);return i};
   if(ed.id==='extra'){
     c.append(el('h2','name','Extra clean'));const s=field('Apartment',el('select'),'unit');fill(s,'Choose apartment',cl.units.map(u=>[u.id,u.name]).sort((a,b)=>a[1]<b[1]?-1:1),ed.u?ed.u.id:'');s.onchange=()=>{ed.u=cl.units.find(u=>u.id===s.value)||null;split();redraw()};
-  }else{c.append(el('h2','name',ed.u.name));guests(c,ed.t);if(ed.t?.plan)c.append(el('p','miss','Dispatch has '+planText(ed.t.plan)+'. Change it in Ops Hub too.'))}
+  }else{c.append(el('h2','name',ed.u.name));guests(c,ed.t);if(ed.t?.plan)c.append(el('p','miss','Ops Hub has '+planText(ed.t.plan)+'. Change it there too.'))}
   c.append(el('p','lab','Cleaner (you can choose more than one)'));
   const chips=el('div','acts'),usual=p=>ed.u&&p.units.includes(ed.u.id);
   const names=[...cl.cleaners].sort((a,b)=>usual(b)-usual(a)).map(p=>[p.name,usual(p)]);Object.keys(ed.who).forEach(n=>{if(!names.some(x=>x[0]===n))names.push([n,false])});
