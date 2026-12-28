@@ -33,7 +33,7 @@ select{width:100%;min-height:56px;padding:10px 12px;border:1px solid var(--line)
 .sel{position:relative}.sel::after{content:"";position:absolute;right:18px;top:50%;width:9px;height:9px;margin-top:-7px;border:solid var(--g);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);pointer-events:none}
 select{-webkit-appearance:none;appearance:none;padding-right:40px;background:var(--soft);text-overflow:ellipsis}select:disabled{opacity:.55}select.on{border-color:var(--g);box-shadow:inset 0 0 0 1px var(--g);font-weight:600}
 #swfty{display:block;width:190px;height:auto;margin:28px auto 20px}
-#today{margin-top:24px}#today>p{margin:0;text-align:center;color:var(--mut)}#today details>div{padding:0 10px 10px}.mv{border:1px solid var(--g);border-radius:12px;overflow:hidden}.mv+.mv{margin-top:20px}.mv h3{display:flex;justify-content:space-between;margin:0;padding:10px 14px;font-size:18px;line-height:1.3;background:var(--g);color:var(--on)}.mv.out{border-color:var(--mut)}.mv.out h3{background:var(--mut);color:var(--bg)}
+#today{margin-top:24px}#today>p{margin:0;text-align:center;color:var(--mut)}#today details>div{padding:0 10px 10px}.mv{border:1px solid #24793a;border-radius:12px;overflow:hidden}.mv+.mv{margin-top:20px}.mv h3{display:flex;justify-content:space-between;margin:0;padding:10px 14px;font-size:18px;line-height:1.3;background:#24793a;color:#fff}.mv.out{border-color:#5a675f}.mv.out h3{background:#5a675f}
 #today button{display:block;width:100%;min-height:48px;padding:10px 14px;background:none;border:0;border-top:1px solid var(--line);text-align:start}#today h3+button{border-top:0}#today button:focus-visible{outline-offset:-3px}#today button b{font-size:17px}#today button span{display:block;white-space:pre-line;font-size:14px;color:var(--mut)}
 .wide{width:100%;margin-top:12px;min-height:52px}
 #unit{margin-top:20px}
@@ -67,7 +67,8 @@ details>div{padding:0 14px 14px}details p+p,.acts+p{margin-top:10px}
 .edit{border-color:var(--g)}.edit input,.edit select{display:block;width:100%;min-height:48px;margin-top:6px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;font:inherit;font-weight:400}.lab{margin-top:14px!important;font-size:15px;font-weight:600}
 .edit input[type=date],.edit input[type=time]{-webkit-appearance:none;appearance:none;max-width:100%;text-align:start}.edit input::-webkit-date-and-time-value{text-align:start}.two{display:flex;gap:8px;margin-top:6px}.two .btn{flex:1}
 #toast{position:fixed;z-index:2;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:528px;margin:auto;padding:14px 16px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:600;text-align:center}
-.bad{border-color:var(--err);color:var(--err)}.btn:disabled{opacity:.5}.sh{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;padding:0;border:0;background:none;font:inherit;color:inherit;text-align:start}.sh::after{content:"";flex:none;width:9px;height:9px;margin:-5px 6px 0 12px;border:solid var(--g);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}.sh[aria-expanded=true]::after{transform:rotate(225deg);margin-top:5px}
+.bad{border-color:var(--err);color:var(--err)}.btn:disabled{opacity:.5}.sh{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:46px;padding:8px 14px;border:0;background:none;font:inherit;color:inherit;text-align:start}.sh::after{content:"";flex:none;width:9px;height:9px;margin:-5px 4px 0 12px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}.sh[aria-expanded=true]::after{transform:rotate(225deg);margin-top:5px}
+#cleans .bar{margin:0;font-size:17px;line-height:1.3;color:#fff;background:#24793a}#cleans .bar.late{background:#b3261e}.bar .sh:focus-visible{outline-color:#fff;outline-offset:-4px}#cleans .list{margin-top:18px}
 .list{padding:0;overflow:hidden}.day+.card{margin-top:8px}.ln+.ln{border-top:1px solid var(--line)}
 .row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 10px;width:100%;min-height:64px;padding:12px 14px;border:0;background:none;text-align:start}.row>b{flex:1;font-size:17px;line-height:1.3}.row:focus-visible{outline-offset:-3px}.row[aria-expanded=true]{background:var(--soft)}
 .row .tag{flex:none;margin:0;max-width:62%}
@@ -452,30 +453,31 @@ function drawCleans(){
 
   const T=cl.today,week=addDays(T,7),L=lines(),byName=(a,b)=>a.name<b.name?-1:a.name>b.name?1:0;
   // An open line keeps the place it had when it was opened, so it never jumps away under the finger.
-  const place=x=>keep&&keep.k===x.k?keep.p:x.p;
-  // With an id the title gets an arrow that closes and opens the group. It stays that way while the page is open.
-  const put=(title,list,id)=>{if(!list.length)return;
-    if(id){const h=el('h2','day'),b=el('button','sh',title);b.type='button';b.dataset.g=id;b.setAttribute('aria-expanded',!shut.has(id));b.onclick=()=>{shut.has(id)?shut.delete(id):shut.add(id);drawCleans();document.querySelector('#cleans [data-g='+id+']').focus({preventScroll:true})};h.append(b);box.append(h);if(shut.has(id))return}
-    else if(title)box.append(el('h2','day',title));const c=el('section','card list');list.forEach(x=>c.append(line(x)));box.append(c)};
+  const place=x=>keep&&keep.k===x.k?keep.p:x.p, last=x=>keep&&keep.k===x.k?keep.f||0:x.f;
+  // Every group has a colored bar with an arrow that closes and opens it. It stays that way while the page is open.
+  const put=(title,list,id,red)=>{if(!list.length)return;
+    const c=el('section','card list'),h=el('h2','bar'+(red?' late':'')),b=el('button','sh',title);b.type='button';b.dataset.g=id;b.setAttribute('aria-expanded',!shut.has(id));
+    b.onclick=()=>{const y=b.getBoundingClientRect().top;shut.has(id)?shut.delete(id):shut.add(id);drawCleans();const n=document.querySelector('#cleans [data-g="'+id+'"]');scrollBy(0,n.getBoundingClientRect().top-y);n.focus({preventScroll:true})};
+    h.append(b);c.append(h);if(!shut.has(id))list.forEach(x=>c.append(line(x)));box.append(c)};
   const laterBtn=(id,name,list)=>{if(list.length)box.append(btn(more[id]?'Hide later '+name:'Show later '+name,'wide',()=>{more[id]=!more[id];drawCleans()}))};
   if(part==='apt'){
-    L.apt.forEach(x=>{const s=x.st,fin=/^(ok|skip)$/.test(s.s);x.p=isLate(x.t)&&!fin?'late':x.t.in.d<=week||(!fin&&s.d&&s.d<=week)?'soon':'later'});
+    L.apt.forEach(x=>{const s=x.st,fin=/^(ok|skip)$/.test(s.s);x.f=fin?1:0;x.p=isLate(x.t)&&!fin?'late':x.t.in.d<=week||(!fin&&s.d&&s.d<=week)?'soon':'later'});
     const time=x=>{const m=mins(x.t.in.t);return m==null?1500:m};
-    L.apt.sort((a,b)=>a.t.in.d<b.t.in.d?-1:a.t.in.d>b.t.in.d?1:time(a)-time(b)||byName(a,b));
-    const days=l=>{let d='',g=[];const out=()=>{put('Check-in '+near(d)+(d<=addDays(T,1)?', '+dayName(d):''),g);g=[]};l.forEach(x=>{if(x.t.in.d!==d){if(g.length)out();d=x.t.in.d}g.push(x)});if(g.length)out()};
+    L.apt.sort((a,b)=>a.t.in.d<b.t.in.d?-1:a.t.in.d>b.t.in.d?1:last(a)-last(b)||time(a)-time(b)||byName(a,b));
+    const days=l=>{let d='',g=[];const out=()=>{put('Check-in '+near(d)+(d<=addDays(T,1)?', '+dayName(d):''),g,'d'+d);g=[]};l.forEach(x=>{if(x.t.in.d!==d){if(g.length)out();d=x.t.in.d}g.push(x)});if(g.length)out()};
     const at=p=>L.apt.filter(x=>place(x)===p),later=at('later');
-    put('Late, check these first',at('late'));
+    put('Late, check these first',at('late'),'late',true);
     if(!at('soon').length)box.append(el('p','sub','No check-ins in the next 7 days.'));
     days(at('soon'));
     laterBtn('apt','check-ins',later);if(more.apt)days(later);
-    put('Other cleans',L.other);
+    put('Other cleans',L.other,'other');
   }else{
     const rank={need:0,set:1,dust:2,skip:3,ok:4};
     const empty=L.host.filter(x=>x.v);empty.forEach(x=>x.p=rank[x.st.s]);empty.sort((a,b)=>place(a)-place(b)||byName(a,b));
     if(empty.length)put('Empty now, nobody booked',empty,'empty');else box.append(el('p','sub','Every empty apartment has a booking coming.'));
     const soon=L.host.filter(x=>!x.v).sort((a,b)=>a.t.out.d<b.t.out.d?-1:a.t.out.d>b.t.out.d?1:byName(a,b));soon.forEach(x=>x.p=x.t.out.d<=week||(x.st.s==='set'&&x.st.d<=week)?'soon':'later');
     put('Free soon, nobody booked after',soon.filter(x=>x.p==='soon'),'soon');
-    const later=soon.filter(x=>x.p==='later');laterBtn('host','checkouts',later);if(more.host)put('',later);
+    const later=soon.filter(x=>x.p==='later');laterBtn('host','checkouts',later);if(more.host)put('Free later',later,'free');
   }
 }
 // Small boxes instead of sentences: guest, arrival and cleaner each have their own color and icon. The full wording is inside the opened line.
@@ -510,7 +512,7 @@ function line(x){
   if(!bad&&!v&&!t&&!isExtra(x.o))add('red','Booking changed');
   h.append(el('b','',x.name),tag(...st.chip),a);
   h.onclick=()=>{
-    const y=h.getBoundingClientRect().top;ed=null;asked=[];keep=is?null:{k:x.k,p:x.p};openK=is?'':x.k;drawCleans();
+    const y=h.getBoundingClientRect().top;ed=null;asked=[];keep=is?null:{k:x.k,p:x.p,f:x.f};openK=is?'':x.k;drawCleans();
     const n=[...document.querySelectorAll('#cleans .row')].find(b=>b.dataset.k===x.k);if(n){scrollBy(0,n.getBoundingClientRect().top-y);n.focus({preventScroll:true})}
   };
   w.append(h);if(is)w.append(ed?editor():panel(x));return w;
