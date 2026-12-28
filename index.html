@@ -68,6 +68,12 @@ details>div{padding:0 14px 14px}details p+p,.acts+p{margin-top:10px}
 .edit input[type=date],.edit input[type=time]{-webkit-appearance:none;appearance:none;max-width:100%;text-align:start}.edit input::-webkit-date-and-time-value{text-align:start}.two{display:flex;gap:8px;margin-top:6px}.two .btn{flex:1}
 #toast{position:fixed;z-index:2;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:528px;margin:auto;padding:14px 16px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:600;text-align:center}#toast button{min-height:44px;margin:-10px -6px -10px 10px;padding:0 12px;border:0;background:none;color:inherit;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .bad{border-color:var(--err);color:var(--err)}.btn:disabled{opacity:.5}.sh{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:46px;padding:8px 14px;border:0;background:none;font:inherit;color:inherit;text-align:start}.sh::after{content:"";flex:none;width:9px;height:9px;margin:-5px 4px 0 12px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}.sh[aria-expanded=true]::after{transform:rotate(225deg);margin-top:5px}
+#tabs button{font-size:14px;line-height:1.2}.sh{scroll-margin-top:calc(120px + env(safe-area-inset-top,0px))}
+.pct{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.pct b{font-size:17px}.meter{display:flex;gap:2px;height:12px;margin:10px 0 12px;border-radius:6px;overflow:hidden;background:var(--soft)}.meter i.g{background:light-dark(#2e8b45,#5cc274)}.meter i.a{background:light-dark(#e0a12e,#ffc46b)}.meter i.r{background:light-dark(#d5473c,#ff9d94)}
+.sums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.sums div{padding:10px 12px;border-radius:10px;font-size:14px;font-weight:600}.sums b{display:block;font-size:26px;line-height:1.15}.sums .g,.sq.g{color:var(--g);background:var(--okb)}.sums .a,.sq.a{color:var(--am);background:var(--amb)}.sums .r,.sq.r{color:var(--err);background:var(--errb)}
+.dl{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 14px;border:0;background:none;text-align:start}.dl+.dl{border-top:1px solid var(--line)}.dl:focus-visible{outline-offset:-3px}.dl>span:first-child:not(.tag){flex:0 0 96px;font-weight:600}.sqs{display:flex;flex-wrap:wrap;gap:5px}.sq{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:7px;font-size:15px;font-weight:700}
+.wt{display:block;border-inline-start:4px solid var(--err)}.dl.wt b,.dl.wt small{display:block}.wt small{font-size:14px;color:var(--mut)}#cleans .hd{margin:22px 0 0;font-size:17px}#cleans .hd+.card{margin-top:8px}
+.con{padding:12px 14px}.con+.con,.con+.edit,.edit+.con{border-top:1px solid var(--line)}.con a[href^="tel"]{color:inherit}.list .edit{margin:0;padding:14px;border:0}
 .bar .tag{margin:0 -4px 0 auto;padding:2px 7px;flex:none;font-size:12.5px}#cleans .bar{margin:0;font-size:16px;line-height:1.3;color:#fff;background:#24793a}#cleans .bar.late{background:#b3261e}.bar .sh:focus-visible{outline-color:#fff;outline-offset:-4px}#cleans .list{margin-top:18px}
 .list{padding:0;overflow:hidden}.day+.card{margin-top:8px}.ln+.ln{border-top:1px solid var(--line)}
 .row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 10px;width:100%;min-height:64px;padding:12px 14px;border:0;background:none;text-align:start}.row>b{flex:1;font-size:17px;line-height:1.3}.row:focus-visible{outline-offset:-3px}.row[aria-expanded=true]{background:var(--soft)}
@@ -285,10 +291,10 @@ function text(rows){
 }
 // Always WhatsApp Business. On a computer the link opens WhatsApp's own page.
 function wa(tel,t){
-  const q='send?phone='+tel+'&text='+encodeURIComponent(t);
+  const q='send?phone='+tel+(t?'&text='+encodeURIComponent(t):'');
   if(/Android/i.test(navigator.userAgent))return'intent://'+q+'#Intent;scheme=whatsapp;package=com.whatsapp.w4b;end';
   if(/iPhone|iPad|iPod/i.test(navigator.userAgent))return'whatsapp-smb://'+q;
-  return'https://wa.me/'+tel+'?text='+encodeURIComponent(t);
+  return'https://wa.me/'+tel+(t?'?text='+encodeURIComponent(t):'');
 }
 
 /* ---------- Warnings ---------- */
@@ -303,7 +309,7 @@ function warnings(u,t,date,time,who,cleanId){
   if(t&&t.in){
     const a=mins(t.in.t);
     if(date>t.in.d)w.push('After next guest arrives ('+dayName(t.in.d)+')');
-    else if(date===t.in.d&&end>(a==null?900:a))w.push('Ends '+t12(end)+', '+(a==null?'check-in from 3:00 PM':'guest arrives '+t.in.t));
+    else if(date===t.in.d&&m>=(a==null?900:a))w.push(a==null?'Check-in opens at 3:00 PM':'Guest arrives '+t.in.t); // only the two times, never how long a clean takes (Mahmoud)
   }
   who.forEach(n=>cl.rows.forEach(r=>{
     if(r.who!==n||r.clean===cleanId||r.date!==date||!/^(Assigned|Sent|Confirmed)$/.test(r.status))return;
@@ -319,14 +325,14 @@ async function call(body,keep){
   // keepalive: a save still goes out when the phone switches to WhatsApp.
   try{const r=await fetch(API,{method:'POST',body:JSON.stringify({k:KEY,...body}),signal:c.signal,credentials:'omit',keepalive:!!keep});return await r.json()}finally{clearTimeout(w)}
 }
-function take(o){cl={today:o.today,noPlan:o.noPlan,noTicks:o.noTicks,vacant:o.vacant||[],units:o.units,cleaners:o.cleaners,rows:o.rows};clAt=Date.now();fresh=true;store.set('cleans',JSON.stringify({...cl,at:clAt}))}
+function take(o){cl={today:o.today,noPlan:o.noPlan,noTicks:o.noTicks,noContacts:o.noContacts,vacant:o.vacant||[],units:o.units,cleaners:o.cleaners,rows:o.rows};clAt=Date.now();fresh=true;store.set('cleans',JSON.stringify({...cl,at:clAt}))}
 let clErr='', fresh=false, pend=0, gen=0, base=null, queue=Promise.resolve();
 // The last copy shows at once while the new one loads. Only from the same day.
 try{const o=JSON.parse(store.get('cleans'));if(KEY&&o&&o.today===new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())){clAt=o.at;delete o.at;cl=o}}catch{}
 async function loadCleans(quiet,early){
-  if(clBusy||pend||!KEY||document.hidden||(view!=='cleans'&&!early)||(quiet&&ed))return;clBusy=true;const g=gen;if(!cl)drawCleans();
-  try{const o=await call({a:'cleans'});if(!o.ok)throw new Error('server');if(g===gen&&!ed){take(o);clErr='';drawCleans()}}
-  catch(e){if(g===gen&&!early){clErr=(e.message==='server'?'The cleans could not be read.':'No connection.')+(cl?' Showing what was read at '+clock(clAt)+'.':' Trying again by itself.');if(!ed)drawCleans()}}
+  if(clBusy||pend||!KEY||document.hidden||(view!=='cleans'&&!early)||(quiet&&form()))return;clBusy=true;const g=gen;if(!cl)drawCleans();
+  try{const o=await call({a:'cleans'});if(!o.ok)throw new Error('server');if(g===gen&&!form()){take(o);clErr='';drawCleans()}}
+  catch(e){if(g===gen&&!early){clErr=(e.message==='server'?'The cleans could not be read.':'No connection.')+(cl?' Showing what was read at '+clock(clAt)+'.':' Trying again by itself.');if(!form())drawCleans()}}
   finally{clBusy=false}
 }
 // Every tap shows at once (local) and is saved behind it, one after the other. What the sheet answers always wins.
@@ -343,12 +349,13 @@ async function push(body,link){
   catch{
     // The answer was lost, for example while WhatsApp was open. Look in the sheet before saying it failed.
     try{await new Promise(r=>setTimeout(r,2500));const o=await call({a:'cleans'});if(!o.ok)throw 0;base=o;if(!landed(body,o))why='Not saved. Try again.'}
-    catch{why='No connection, so it may not have been saved. Check the clean before trying again.'}
+    catch{why='No connection, so it may not have been saved. Check it here before trying again.'}
   }
   if(why){clErr=why+(link?' If you already sent the WhatsApp message, do not send it twice.':'');asked=[];$('toast').hidden=true}
-  if(!--pend){take(base);if(!ed||clErr)drawCleans();if(clErr&&view==='cleans')$('cleans').scrollIntoView()}
+  if(!--pend){take(base);if(!form()||clErr)drawCleans();if(clErr&&view==='cleans')$('cleans').scrollIntoView()}
 }
 function landed(b,o){
+  if(b.op==='contact')return b.del?!o.cleaners.some(c=>c.name===b.was):o.cleaners.some(c=>c.name===b.name&&'+'+c.tel===b.tel);
   if(b.op==='status')return b.rows.every(id=>{const r=o.rows.find(x=>x.id===id);return b.to==='Removed'?!r:!r||r.status===b.to});
   if(b.op==='ready')return o.vacant.some(v=>v.unit===b.unit&&v.on===o.today);
   if(b.op!=='assign')return o.rows.some(r=>r.clean===b.id&&r.status!=='To cancel');
@@ -404,9 +411,10 @@ function assign(link){
 // A tap opens it, and it stays open and in its place while things are saved.
 const btn=(t,c,f)=>{const b=el('button','btn '+(c||''),t);b.type='button';b.onclick=f;return b};
 const BYD='From Ops Hub', TICKED='Ticked as cleaned', DUST=3;
-let part='apt', openK='', keep=null, asked=[], more={apt:false}, shut={in:true};
+let part='dash', ct=null, openK='', keep=null, asked=[], more={apt:false}, shut={in:true};
 // Late, today and tomorrow start open, later days start closed (Mahmoud). A tap on a bar wins until the page is closed.
 const isShut=id=>id in shut?shut[id]:/^d\d/.test(id)&&id.slice(1)>addDays(cl.today,1);
+const form=()=>ed||ct; // something is being typed, so the screen is not redrawn
 const live=r=>/^(Assigned|Sent|Confirmed)$/.test(r.status);
 // Check-in opens at 3:00 PM Cairo time. After that, a clean nobody marked as cleaned is late.
 const cairo=()=>mins(new Date().toLocaleTimeString('en-GB',{timeZone:'Africa/Cairo',hour:'2-digit',minute:'2-digit'}));
@@ -477,8 +485,8 @@ function drawCleans(){
   if(stop.length){box.append(el('h2','sec','Tell them it is cancelled'));stop.forEach(r=>{const c=el('section','card');c.append(el('b','',r.who),el('p','',r.apt+', '+dayName(r.told.slice(0,10))));const a=el('div','acts');send(a,[r],'Send on WhatsApp');a.append(btn('Told, remove','',()=>setTo([r],'Removed')));c.append(a);if(isTmp(r))off(c);box.append(c)})}
 
   const bar=el('div');bar.id='tabs';
-  const tab=(id,name)=>{const b=el('button','',name);b.type='button';b.setAttribute('aria-pressed',part===id);b.onclick=()=>{part=id;ed=null;openK='';drawCleans();scrollTo(0,0)};bar.append(b)};
-  tab('apt','Apartment Readiness');tab('host','Vacant now');box.append(bar);
+  const tab=(id,name)=>{const b=el('button','',name);b.type='button';b.setAttribute('aria-pressed',part===id);b.onclick=()=>{part=id;ed=ct=null;openK='';drawCleans();scrollTo(0,0)};bar.append(b)};
+  tab('dash','Dashboard');tab('apt','Apartment Readiness');tab('host','Vacant now');tab('people','Contacts');box.append(bar);
 
   const T=cl.today,week=addDays(T,7),L=lines(),byName=(a,b)=>a.name<b.name?-1:a.name>b.name?1:0;
   // An open line keeps the place it had when it was opened, so it never jumps away under the finger.
@@ -490,10 +498,12 @@ function drawCleans(){
     b.onclick=()=>{const y=b.getBoundingClientRect().top;shut[id]=!isShut(id);drawCleans();const n=document.querySelector('#cleans [data-g="'+id+'"]');scrollBy(0,n.getBoundingClientRect().top-y);n.focus({preventScroll:true})};
     h.append(b);c.append(h);if(!isShut(id))list.forEach(x=>c.append(line(x)));box.append(c)};
   const laterBtn=(id,name,list)=>{if(list.length)box.append(btn((more[id]?'Hide ':'Show ')+name+' after '+dayName(week),'wide',()=>{more[id]=!more[id];drawCleans()}))};
+  L.apt.forEach(x=>{const s=x.st,fin=/^(ok|skip)$/.test(s.s);x.f=fin?1:0;x.p=isLate(x.t)&&!fin?'late':x.t.in.d<=week||(!fin&&s.d&&s.d<=week)?'soon':'later'});
+  const time=x=>{const m=mins(x.t.in.t);return m==null?1500:m};
+  L.apt.sort((a,b)=>a.t.in.d<b.t.in.d?-1:a.t.in.d>b.t.in.d?1:last(a)-last(b)||time(a)-time(b)||byName(a,b));
+  if(part==='dash'){dash(box,L,week);return}
+  if(part==='people'){contacts(box);return}
   if(part==='apt'){
-    L.apt.forEach(x=>{const s=x.st,fin=/^(ok|skip)$/.test(s.s);x.f=fin?1:0;x.p=isLate(x.t)&&!fin?'late':x.t.in.d<=week||(!fin&&s.d&&s.d<=week)?'soon':'later'});
-    const time=x=>{const m=mins(x.t.in.t);return m==null?1500:m};
-    L.apt.sort((a,b)=>a.t.in.d<b.t.in.d?-1:a.t.in.d>b.t.in.d?1:last(a)-last(b)||time(a)-time(b)||byName(a,b));
     const days=l=>{let d='',g=[];const out=()=>{put('Check-in '+near(d)+(d<=addDays(T,1)?', '+dayName(d):''),g,'d'+d);g=[]};l.forEach(x=>{if(x.t.in.d!==d){if(g.length)out();d=x.t.in.d}g.push(x)});if(g.length)out()};
     const at=p=>L.apt.filter(x=>place(x)===p),later=at('later');
     put('Late, check these first',at('late'),'late',true);
@@ -508,6 +518,87 @@ function drawCleans(){
     put('Cleans with no check-in',L.other,'other');
   }
 }
+/* ---------- Dashboard ---------- */
+// The next 7 days at a glance: what is cleaned, what is set and what nobody has. A tap goes to the day or the apartment.
+function dash(box,L,week){
+  const T=cl.today,list=L.apt.filter(x=>x.t.in.d<=week),kind=x=>/^(ok|skip)$/.test(x.st.s)?'g':x.st.s==='need'?'r':'a',n={g:0,a:0,r:0},NAME={g:'Cleaned',a:'Scheduled',r:'No cleaner'},SIGN={g:'✓',a:'•',r:'?'};
+  list.forEach(x=>n[kind(x)]++);const all=list.length;
+  const go=(d,x)=>{part='apt';ed=ct=null;asked=[];if(d)shut[d]=false;openK=x?x.k:'';keep=x?{k:x.k,p:x.p,f:x.f}:null;drawCleans();const q=x?[...document.querySelectorAll('#cleans .row')].find(b=>b.dataset.k===x.k):document.querySelector('#cleans [data-g="'+d+'"]');if(q){q.scrollIntoView();q.focus({preventScroll:true})}else scrollTo(0,0)};
+  const c=el('section','card'),h=el('div','pct');h.append(el('b','','Next 7 days'),el('span','sub',all?n.g+' of '+all+' cleaned, '+Math.round(n.g/all*100)+'%':'No check-ins'));c.append(h);
+  if(all){const m=el('div','meter');['g','a','r'].forEach(k=>{if(n[k]){const i=el('i',k);i.style.flex=n[k];m.append(i)}});c.append(m)}
+  const sums=el('div','sums');['g','a','r'].forEach(k=>{const d=el('div',k);d.append(el('b','',String(n[k])),NAME[k]);sums.append(d)});c.append(sums);box.append(c);
+
+  const w=watch(L.apt.filter(x=>x.t.in.d<=week));
+  box.append(el('h2','hd','Watch out'));const wc=el('section','card list');
+  w.forEach(o=>{const b=el('button','dl wt');b.type='button';b.append(el('b','',o.t),el('small','',o.s));b.onclick=()=>go(o.d,o.x);wc.append(b)});
+  if(!w.length)wc.append(el('p','con ok','Nothing to fix'));box.append(wc);
+
+  if(all){
+    box.append(el('h2','hd','Check-ins by day'));const dc=el('section','card list');
+    [...new Set(list.map(x=>x.t.in.d))].forEach(d=>{const l=list.filter(x=>x.t.in.d===d),b=el('button','dl'),q=el('span','sqs');b.type='button';
+      l.forEach(x=>{const k=kind(x),i=el('span','sq '+k,SIGN[k]);i.setAttribute('role','img');i.setAttribute('aria-label',x.name+': '+NAME[k]);q.append(i)});
+      const nm=d===T?'Today':d===addDays(T,1)?'Tomorrow':dayName(d);b.append(el('span','',nm),q);b.onclick=()=>{const f=l.find(x=>x.p!=='late');f?go('d'+d):go('late')};dc.append(b)});
+    box.append(dc);
+  }
+  const e=L.host.filter(x=>x.st.s!=='own'),ready=e.filter(x=>/^(ok|dust|skip)$/.test(x.st.s)).length,no=e.filter(x=>x.st.s==='need').length,set=e.length-ready-no;
+  if(e.length){box.append(el('h2','hd','Empty today'));const ec=el('section','card list'),b=el('button','dl');b.type='button';
+    [[ready,'ready','ok'],[set,'scheduled','am'],[no,'to clean','red']].forEach(([k,t,cls])=>{if(k){const g=tag(k+' '+t,cls);g.style.margin='0';b.append(g)}});b.onclick=()=>{part='host';drawCleans();scrollTo(0,0)};ec.append(b);box.append(ec)}
+}
+// Only what needs a decision: late, a clean at the wrong time, a message not sent, and nobody set for the coming two days.
+function watch(l){
+  const T=cl.today,soon=addDays(T,2),out=[],none={};
+  l.forEach(x=>{
+    const {t,st}=x,late=isLate(t),d=late?'late':'d'+t.in.d;if(/^(ok|skip)$/.test(st.s))return;
+    const add=s=>out.push({t:x.name+', '+near(t.in.d),s,d,x});
+    if(late)return add((st.s==='need'?'No cleaner set':'Clean not marked as done')+(eta(t.in)[1]==='ok'?', guest arrives '+t.in.t:', check-in day has started'));
+    if(t.out&&t.in.d<t.out.d)return add('Two bookings overlap');
+    if(st.s==='need'){if(t.in.d<=soon)(none[t.in.d]=none[t.in.d]||[]).push(x);return}
+    const w=timing(x)[0];
+    if(st.d&&st.d<T)add('Clean was '+near1(st.d)+', not marked as done');
+    else if(w)add('Clean '+near1(st.d)+(st.at?' '+hour(st.at):'')+'. '+w);
+    else if(st.d&&st.d<=soon&&/not sent/.test(st.chip[0]))add(st.chip[0]+' to '+st.by.join(' and '));
+  });
+  Object.keys(none).forEach(d=>{const n=none[d];out.push({t:'No cleaner, '+near(d),s:n.map(x=>x.name).join(', '),d:'d'+d,x:n.length===1?n[0]:null})});
+  return out;
+}
+
+/* ---------- Contacts ---------- */
+// Cleaners added here show at once when a clean is set, and WhatsApp Business opens on their number. TOP is never changed.
+const local=t=>/^201\d{9}$/.test(t)?'0'+t.slice(2):'+'+t;
+function waTel(v){
+  const s=v.replace(/[٠-٩]/g,x=>'٠١٢٣٤٥٦٧٨٩'.indexOf(x)).replace(/[^\d+]/g,''),eg=d=>/^01\d{9}$/.test(d)?'2'+d:/^1\d{9}$/.test(d)?'20'+d:/^201\d{9}$/.test(d)?d:'';
+  const d=/^(\+|00)/.test(s)?s.replace(/^(\+|00)/,'').replace(/\D/g,''):'';return eg(s.replace(/\D/g,''))||(/^20/.test(d)?eg(d):/^[1-9]\d{7,14}$/.test(d)?d:'');
+}
+function contacts(box){
+  if(cl.noContacts)box.append(el('p','note','Cleaner contacts in Ops Hub could not be read, so only the cleaners in TOP show here.'));
+  const c=el('section','card list');
+  if(ct&&!ct.was)c.append(contactForm());else{const d=el('div','con');d.append(btn('Add a cleaner','fill',()=>{ct={was:'',name:'',tel:''};drawCleans();$('ctn').focus()}));c.append(d)}
+  [...cl.cleaners].sort((a,b)=>a.name<b.name?-1:1).forEach(p=>{
+    if(ct&&ct.was===p.name){c.append(contactForm());return}
+    const d=el('div','con'),a=el('div','acts');d.append(el('b','name',p.name),el('p','',local(p.tel)));
+    a.append(link('WhatsApp',wa(p.tel),'fill'),btn('Edit','',()=>{ct={was:p.name,name:p.name,tel:local(p.tel)};drawCleans();$('ctn').focus()}));d.append(a);c.append(d)});
+  box.append(c);
+}
+function contactForm(){
+  const f=el('form','edit'),why=el('p','miss'),was=ct.was,me=cl.cleaners.find(p=>p.name===was);f.noValidate=true;why.hidden=true;why.setAttribute('role','alert');
+  const field=(l,k,id,o)=>{const w=el('label','lab',l),i=el('input');Object.assign(i,{id,value:ct[k],autocomplete:'off',...o});i.oninput=()=>{ct[k]=i.value;why.hidden=true};w.style.display='block';w.append(i);f.append(w)};
+  field('Name','name','ctn',{type:'text',maxLength:40});field('WhatsApp Business number','tel','ctt',{type:'tel',inputMode:'tel',placeholder:'01012345678'});
+  const say=t=>{why.textContent=t;why.hidden=false},same=(a,b)=>a.toLowerCase()===b.toLowerCase();
+  f.onsubmit=e=>{
+    e.preventDefault();const name=ct.name.replace(/[\s/]+/g,' ').trim(),tel=waTel(ct.tel);
+    if(!name)return say('Write the name');if(!tel)return say('Check the number. For a number outside Egypt, start with + and the country code');
+    const twin=cl.cleaners.find(p=>p!==me&&(same(p.name,name)||p.tel===tel));if(twin)return say(twin.tel===tel?'This number is already saved for '+twin.name:'There is already a cleaner called '+twin.name);
+    ct=null;if(me&&me.name===name&&me.tel===tel)return drawCleans();
+    save({op:'contact',was,name,tel:'+'+tel},()=>{const n={name,tel,units:me?me.units:[]};cl.cleaners=cl.cleaners.filter(p=>p.name!==was).concat(n);if(was&&was!==name)cl.rows.forEach(r=>{if(r.who===was&&/^(Assigned|Sent|Confirmed|To cancel)$/.test(r.status))r.who=name})});
+    toast(name+(was?': saved':' added. You can set cleans for them now'));
+  };
+  const a=el('div','acts'),ok=el('button','btn fill','Save');ok.type='submit';a.append(ok,btn('Close','',()=>{ct=null;drawCleans()}));
+  if(was)a.append(btn('Remove','bad',()=>{
+    const n=cl.rows.filter(r=>r.who===was&&r.date>=cl.today&&/^(Assigned|Sent|Confirmed|To cancel)$/.test(r.status)).length;if(n)return say(was+' still has '+n+(n===1?' clean':' cleans')+' set. Give '+(n===1?'it':'them')+' to someone else first');
+    if(!confirm('Remove '+was+' from the cleaners on this page?'))return;ct=null;save({op:'contact',was,del:true},()=>{cl.cleaners=cl.cleaners.filter(p=>p.name!==was)});toast(was+' removed')}));
+  f.append(why,a);return f;
+}
+
 // Small boxes instead of sentences: guest, arrival and cleaner each have their own color and icon. The full wording is inside the opened line.
 const ICON={guest:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21c0-4 3.6-6 8-6s8 2 8 6',time:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 7v5l3 2',who:'M19 4l-7 8M9 10l6 5-3 6-9-5 6-6Z'};
 function box1(kind,text,label){
@@ -522,7 +613,7 @@ function first(n){
   const w=n.split(' ')[0],all=new Set(cl.cleaners.map(c=>c.name).concat(cl.rows.map(r=>r.who),cl.units.flatMap(u=>u.turns.map(t=>t.plan?t.plan.who:''))));
   return w.length<3||[...all].some(o=>o!==n&&o.split(' ')[0]===w)?n:w;
 }
-const brief=w=>/^Ends /.test(w)?'Ends after arrival':/^Before /.test(w)?'Before checkout':/^After /.test(w)?'After arrival':/ also at /.test(w)?'Two cleans at once':'Booking changed';
+const brief=w=>/^(Guest arrives|Check-in opens)/.test(w)?'Clean after arrival':/^Before /.test(w)?'Before checkout':/^After /.test(w)?'After arrival':/ also at /.test(w)?'Two cleans at once':'Booking changed';
 function line(x){
   const {u,t,v,st}=x,is=openK===x.k,w=el('div','ln'),h=el('button','row'),a=el('span','bxs'),fin=/^(ok|skip|dust)$/.test(st.s);
   const add=(kind,s,l)=>a.append(box1(kind,s,l));
@@ -614,7 +705,7 @@ function group(rows){const m={};rows.forEach(r=>(m[r.clean]=m[r.clean]||[]).push
 function msg(c,rows){const id='m'+rows.map(r=>r.id),b=el('button','peek'),p=Object.assign(el('p','msg',text(rows)),{dir:'rtl',lang:'ar'});b.type='button';const set=()=>{p.hidden=!shown.has(id);b.textContent=p.hidden?'Show message':'Hide message';b.setAttribute('aria-expanded',!p.hidden)};b.onclick=()=>{shown.has(id)?shown.delete(id):shown.add(id);set()};set();c.append(b,p)}
 function send(a,rows,label){
   const p=cl.cleaners.find(x=>x.name===rows[0].who);
-  if(!p){a.append(el('p','miss','No number in TOP'));return}
+  if(!p){a.append(el('p','miss','No number in Contacts'));return}
   const w=link(label,wa(p.tel,text(rows)),'fill');
   // The question "Did you send it?" comes a moment later, so the link still opens.
   if(rows[0].status==='Assigned')w.onclick=()=>{asked=rows.map(ask);setTimeout(drawCleans)};
@@ -637,7 +728,7 @@ function split(){const n=Object.keys(ed.who);if(ed.typed||!ed.u)return;n.forEach
 function editor(){
   const c=el('section','card edit');c.id='ed';const redraw=()=>{const f=document.activeElement?.dataset?.f,n=editor();$('ed').replaceWith(n);if(f)n.querySelector('[data-f="'+f+'"]')?.focus()};
   const field=(l,i,f)=>{const w=el('label','',l);i.dataset.f=f;w.append(i);c.append(w);return i};
-  if(ed.t?.out)c.append(el('p','','Checkout '+near(ed.t.out.d)+' · '+ed.t.out.g));if(ed.t?.plan)c.append(el('p','miss','Ops Hub still has '+planText(ed.t.plan)+'. Change it there too.'));
+  if(ed.t?.out)c.append(el('p','','Checkout '+near(ed.t.out.d)+' · '+ed.t.out.g));if(ed.t?.in)c.append(el('p','','Check-in '+near(ed.t.in.d)+' · '+ed.t.in.g+(eta(ed.t.in)[1]==='ok'?', arrives '+ed.t.in.t:'')));if(ed.t?.in&&eta(ed.t.in)[1]!=='ok')c.append(etaTag(ed.t.in));if(ed.t?.plan)c.append(el('p','miss','Ops Hub still has '+planText(ed.t.plan)+'. Change it there too.'));
   c.append(el('p','lab','Cleaner (you can choose more than one)'));
   const chips=el('div','acts'),usual=p=>ed.u&&p.units.includes(ed.u.id);
   const names=[...cl.cleaners].sort((a,b)=>usual(b)-usual(a)).map(p=>[p.name,usual(p)]);Object.keys(ed.who).forEach(n=>{if(!names.some(x=>x[0]===n))names.push([n,false])});
@@ -661,7 +752,7 @@ function editor(){
   low();c.append(foot);return c;
 }
 function show(v){
-  view=v;ed=null;openK='';$('tabU').setAttribute('aria-pressed',v==='units');$('tabC').setAttribute('aria-pressed',v==='cleans');$('cleans').hidden=v!=='cleans';$('units').hidden=v!=='units';
+  view=v;ed=ct=null;openK='';$('tabU').setAttribute('aria-pressed',v==='units');$('tabC').setAttribute('aria-pressed',v==='cleans');$('cleans').hidden=v!=='cleans';$('units').hidden=v!=='units';
   if(v==='cleans'){$('home').hidden=true;drawCleans();if(!fresh||Date.now()-clAt>15000)loadCleans()}else{draw();load()}scrollTo(0,0);
 }
 $('tabU').onclick=()=>show('units');$('tabC').onclick=()=>show('cleans');
