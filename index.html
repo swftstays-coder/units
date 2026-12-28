@@ -66,7 +66,7 @@ details>div{padding:0 14px 14px}details p+p,.acts+p{margin-top:10px}
 .note{margin:12px 0 0;padding:12px 14px;border-radius:10px;border:1px solid var(--err);color:var(--err);font-weight:600}
 .edit{border-color:var(--g)}.edit input,.edit select{display:block;width:100%;min-height:48px;margin-top:6px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;font:inherit;font-weight:400}.lab{margin-top:14px!important;font-size:15px;font-weight:600}
 .edit input[type=date],.edit input[type=time]{-webkit-appearance:none;appearance:none;max-width:100%;text-align:start}.edit input::-webkit-date-and-time-value{text-align:start}.two{display:flex;gap:8px;margin-top:6px}.two .btn{flex:1}
-#toast{position:fixed;z-index:2;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:528px;margin:auto;padding:14px 16px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:600;text-align:center}
+#toast{position:fixed;z-index:2;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:528px;margin:auto;padding:14px 16px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:600;text-align:center}#toast button{min-height:44px;margin:-10px -6px -10px 10px;padding:0 12px;border:0;background:none;color:inherit;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .bad{border-color:var(--err);color:var(--err)}.btn:disabled{opacity:.5}.sh{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:46px;padding:8px 14px;border:0;background:none;font:inherit;color:inherit;text-align:start}.sh::after{content:"";flex:none;width:9px;height:9px;margin:-5px 4px 0 12px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}.sh[aria-expanded=true]::after{transform:rotate(225deg);margin-top:5px}
 #cleans .bar{margin:0;font-size:17px;line-height:1.3;color:#fff;background:#24793a}#cleans .bar.late{background:#b3261e}.bar .sh:focus-visible{outline-color:#fff;outline-offset:-4px}#cleans .list{margin-top:18px}
 .list{padding:0;overflow:hidden}.day+.card{margin-top:8px}.ln+.ln{border-top:1px solid var(--line)}
@@ -354,7 +354,21 @@ function landed(b,o){
   if(b.op!=='assign')return o.rows.some(r=>r.clean===b.id&&r.status!=='To cancel');
   return b.who.length?b.who.every(w=>o.rows.some(r=>r.unit===b.unit&&r.who===w.n&&r.date===b.date&&r.time===b.time)):!o.rows.some(r=>r.clean===b.id&&/^(Assigned|Sent|Confirmed)$/.test(r.status));
 }
-let toastT;function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,6000)}
+let toastT;function toast(t,back){
+  $('toast').textContent=t;if(back){const b=el('button','',"Undo");b.type='button';b.onclick=back;$('toast').append(b)}
+  $('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,back?10000:6000);
+}
+// After "Mark as cleaned" the line closes and moves to its new place at once. A wrong tap is taken back from the message at the bottom, even while it is still being saved.
+function finish(x,text,go){
+  const {u,t,st}=x,ids=st.rows.map(r=>r.id),clean=t?t.id:'vacant:'+u.id;
+  openK='';keep=null;ed=null;asked=[];go();
+  const back=()=>{
+    if(pend){toast(x.name+': undoing…');queue.then(()=>back());return}
+    const l=cl.rows.filter(r=>/^(Done|Not needed)$/.test(r.status)&&(ids.length?ids.includes(r.id):r.clean===clean));
+    if(l.length){undo(l);toast(x.name+': undone')}else $('toast').hidden=true;
+  };
+  toast(x.name+': '+text,back);
+}
 const tmp=()=>'tmp'+Math.random().toString(36).slice(2), isTmp=r=>/^tmp/.test(r.id);
 const row=(u,o)=>({date:cl.today,time:'',apt:u.name,who:'',status:'',cost:0,paid:false,note:'',told:'',gOut:'',out:'',gIn:'',in:'',by:'',unit:u.id,clean:'',id:tmp(),...o});
 const MOVED=/(?:^| · )Planned (\d{4}-\d\d-\d\d)$/;
@@ -551,21 +565,21 @@ function panel(x){
   if(t&&t.in&&eta(t.in)[1]!=='ok')c.append(etaTag(t.in));
   if(st.s==='need'){
     edit('Set a cleaner','fill');
-    if(v)a.append(btn('Mark as cleaned','',()=>ready(v)));
-    else{if(left(t))a.append(btn('Mark as cleaned','',()=>planDone(u,t)));a.append(btn('No clean needed','',()=>skip(u,t)))}
+    if(v)a.append(btn('Mark as cleaned','',()=>finish(x,'cleaned',()=>ready(v))));
+    else{if(left(t))a.append(btn('Mark as cleaned','',()=>finish(x,'cleaned',()=>planDone(u,t))));a.append(btn('No clean needed','',()=>finish(x,'no clean needed',()=>skip(u,t))))}
   }
   if(st.s==='plan'){
     timing(x).forEach(w=>{if(t.plan.date>=T)c.append(el('p','miss',w))});c.append(el('p','',planText(t.plan)),el('p','sub','Already planned in Ops Hub, so there is no message to send from here.'));
-    if(left(t))a.append(btn('Mark as cleaned','fill',()=>planDone(u,t)));
-    edit('Change');a.append(btn('No clean needed','',()=>skip(u,t)));
+    if(left(t))a.append(btn('Mark as cleaned','fill',()=>finish(x,'cleaned',()=>planDone(u,t))));
+    edit('Change');a.append(btn('No clean needed','',()=>finish(x,'no clean needed',()=>skip(u,t))));
   }
   if(st.s==='set'){
     timing(x).forEach(w=>c.append(el('p','miss',w)));
     st.rows.forEach(r=>c.append(person(r)));
-    if(!t||left(t))a.append(btn('Mark as cleaned','fill',()=>setTo(st.rows,'Done')));
+    if(!t||left(t))a.append(btn('Mark as cleaned','fill',()=>finish(x,'cleaned',()=>setTo(st.rows,'Done'))));
     const g=st.rows.filter(r=>r.clean===st.rows[0].clean);a.append(btn('Change','',()=>openEd({id:g[0].clean,u,t,g,vac:v?u.id:''})));
   }
-  if(st.s==='dust'){a.append(btn('Dusted today','fill',()=>ready(v)));edit('Set a cleaner')}
+  if(st.s==='dust'){a.append(btn('Dusted today','fill',()=>finish(x,'dusted',()=>ready(v))));edit('Set a cleaner')}
   if(st.s==='ok'||st.s==='skip'||st.s==='dust'){
     const who=st.who||names(st.rows.filter(r=>r.who));
     if(st.s!=='skip'&&(!v||who))c.append(el('p','','Cleaned'+(st.d?' '+near(st.d):'')+(who?' by '+who:'')));
