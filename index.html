@@ -79,7 +79,7 @@ details>div{padding:0 14px 14px}details p+p,.acts+p{margin-top:10px}
 .row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 10px;width:100%;min-height:64px;padding:12px 14px;border:0;background:none;text-align:start}.row>b{flex:1;font-size:17px;line-height:1.3}.row:focus-visible{outline-offset:-3px}.row[aria-expanded=true]{background:var(--soft)}
 .row .tag{flex:none;margin:0;max-width:62%}
 .bxs{flex:0 0 100%;display:flex;flex-wrap:wrap;gap:6px}.bx{display:inline-flex;align-items:center;gap:5px;max-width:100%;padding:3px 9px;border-radius:8px;font-size:14px;line-height:1.4;color:var(--mut);background:var(--soft)}.bx svg{flex:none;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.bx.guest{color:light-dark(#1d4f91,#a5caff);background:light-dark(#e3eefb,#1b2d45)}.bx.time{color:light-dark(#5b3a9e,#cdb5ff);background:light-dark(#efe8fb,#30264a)}.bx.who{color:light-dark(#0b5f63,#83dede);background:light-dark(#ddf3f3,#123637)}.bx.red{color:var(--err);background:var(--errb)}.bx.am{color:var(--am);background:var(--amb)}.row[aria-expanded=true] .bx.gr{background:var(--bg)}
+.bx.guest{color:light-dark(#1d4f91,#a5caff);background:light-dark(#e3eefb,#1b2d45)}.bx.time{color:light-dark(#5b3a9e,#cdb5ff);background:light-dark(#efe8fb,#30264a)}.bx.who{color:light-dark(#0b5f63,#83dede);background:light-dark(#ddf3f3,#123637)}.bx.ag,.tag.ag{color:light-dark(#8a2b6b,#ffb3e2);background:light-dark(#fbe6f4,#43203a)}.bx.red{color:var(--err);background:var(--errb)}.bx.am{color:var(--am);background:var(--amb)}.row[aria-expanded=true] .bx.gr{background:var(--bg)}
 .pan{display:flow-root;padding:0 14px 14px;background:var(--soft)}.pan .tag.gr,.pan .msg{background:var(--bg)}.pan .man:first-child{border-top:0;margin-top:0}.pan>p{margin:0}.pan>.miss{margin-top:6px}.pan .btn:not(.fill){background:var(--bg)}
 .ln .edit{margin:0;border:0;border-radius:0;border-top:1px solid var(--line)}
 </style>
@@ -297,6 +297,13 @@ function wa(tel,t){
   return'https://wa.me/'+tel+(t?'?text='+encodeURIComponent(t):'');
 }
 
+/* ---------- Agreed on Hospitable ---------- */
+// Times we confirmed to the guest in Hospitable: ag = "2:00 PM", "Midnight" or "Time not given". Shown only, never typed here. WhatsApp is not read.
+const agm=b=>b.ag==='Midnight'?1440:mins(b.ag);
+const agText=(b,name)=>name+(agm(b)==null?', time not given':' '+b.ag.replace(':00',''));
+const agreed=t=>[t&&t.out&&t.out.ag&&t.out.d>=cl.today&&agText(t.out,'Late checkout'),t&&t.in&&t.in.ag&&t.in.d>=cl.today&&agText(t.in,'Early check-in')].filter(Boolean);
+const agLines=(c,t)=>agreed(t).forEach(s=>c.append(tag(s+' · agreed on Hospitable','ag')));
+
 /* ---------- Warnings ---------- */
 const span=u=>(u.beds<=1?2:u.beds===2?3:4)*60;
 function warnings(u,t,date,time,who,cleanId){
@@ -304,12 +311,12 @@ function warnings(u,t,date,time,who,cleanId){
   if(!t&&!isExtra(cleanId))w.push('Booking changed or cancelled');
   if(t&&t.out){
     if(date<t.out.d)w.push('Before checkout ('+dayName(t.out.d)+')');
-    else if(date===t.out.d&&m<660)w.push('Before 11:00 AM checkout');
+    else if(date===t.out.d&&m<Math.max(660,agm(t.out)||0))w.push(agm(t.out)>660?'Before late checkout ('+t.out.ag+')':'Before 11:00 AM checkout');
   }
   if(t&&t.in){
-    const a=mins(t.in.t);
+    const f=mins(t.in.t),g=agm(t.in),early=g!=null&&(f==null||g<f),a=early?g:f;
     if(date>t.in.d)w.push('After next guest arrives ('+dayName(t.in.d)+')');
-    else if(date===t.in.d&&m>=(a==null?900:a))w.push(a==null?'Check-in opens at 3:00 PM':'Guest arrives '+t.in.t); // only the two times, never how long a clean takes (Mahmoud)
+    else if(date===t.in.d&&m>=(a==null?900:a))w.push(a==null?'Check-in opens at 3:00 PM':early?'Guest arrives '+t.in.ag+' (early check-in)':'Guest arrives '+t.in.t); // only the two times, never how long a clean takes (Mahmoud)
   }
   who.forEach(n=>cl.rows.forEach(r=>{
     if(r.who!==n||r.clean===cleanId||r.date!==date||!/^(Assigned|Sent|Confirmed)$/.test(r.status))return;
@@ -320,19 +327,21 @@ function warnings(u,t,date,time,who,cleanId){
 }
 
 /* ---------- Loading and saving ---------- */
+// A cancelled link stops the whole page and wipes the copy on this phone.
+function cut(){store.wipe();KEY='';cl=ed=ct=null;clErr='';$('cleans').textContent='';$('toast').hidden=true;stop('This link no longer works. Ask Mahmoud for a new one.')}
 async function call(body,keep){
   const c=new AbortController(),w=setTimeout(()=>c.abort(),40000);
   // keepalive: a save still goes out when the phone switches to WhatsApp.
-  try{const r=await fetch(API,{method:'POST',body:JSON.stringify({k:KEY,...body}),signal:c.signal,credentials:'omit',keepalive:!!keep});return await r.json()}finally{clearTimeout(w)}
+  try{const r=await fetch(API,{method:'POST',body:JSON.stringify({k:KEY,...body}),signal:c.signal,credentials:'omit',keepalive:!!keep}),o=await r.json();if(o.error==='key')cut();return o}finally{clearTimeout(w)}
 }
-function take(o){cl={today:o.today,noPlan:o.noPlan,noTicks:o.noTicks,noContacts:o.noContacts,vacant:o.vacant||[],units:o.units,cleaners:o.cleaners,rows:o.rows};clAt=Date.now();fresh=true;store.set('cleans',JSON.stringify({...cl,at:clAt}))}
+function take(o){cl={today:o.today,noPlan:o.noPlan,noTicks:o.noTicks,noContacts:o.noContacts,noAgreed:o.noAgreed,vacant:o.vacant||[],units:o.units,cleaners:o.cleaners,rows:o.rows};clAt=Date.now();fresh=true;store.set('cleans',JSON.stringify({...cl,at:clAt}))}
 let clErr='', fresh=false, pend=0, gen=0, base=null, queue=Promise.resolve();
 // The last copy shows at once while the new one loads. Only from the same day.
 try{const o=JSON.parse(store.get('cleans'));if(KEY&&o&&o.today===new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())){clAt=o.at;delete o.at;cl=o}}catch{}
 async function loadCleans(quiet,early){
   if(clBusy||pend||!KEY||document.hidden||(view!=='cleans'&&!early)||(quiet&&form()))return;clBusy=true;const g=gen;if(!cl)drawCleans();
   try{const o=await call({a:'cleans'});if(!o.ok)throw new Error('server');if(g===gen&&!form()){take(o);clErr='';drawCleans()}}
-  catch(e){if(g===gen&&!early){clErr=(e.message==='server'?'The cleans could not be read.':'No connection.')+(cl?' Showing what was read at '+clock(clAt)+'.':' Trying again by itself.');if(!form())drawCleans()}}
+  catch(e){if(KEY&&g===gen&&!early){clErr=(e.message==='server'?'The cleans could not be read.':'No connection.')+(cl?' Showing what was read at '+clock(clAt)+'.':' Trying again by itself.');if(!form())drawCleans()}}
   finally{clBusy=false}
 }
 // Every tap shows at once (local) and is saved behind it, one after the other. What the sheet answers always wins.
@@ -344,13 +353,14 @@ function save(body,local,link){
   queue=queue.then(()=>push(body,link));
 }
 async function push(body,link){
-  let why='';
+  let why='';if(!KEY){pend--;return}
   try{const o=await call({a:'save',...body},true);if(o.ok)base=o;else why='Not saved. '+(o.why||'The sheet could not be reached. Try again.')}
   catch{
     // The answer was lost, for example while WhatsApp was open. Look in the sheet before saying it failed.
     try{await new Promise(r=>setTimeout(r,2500));const o=await call({a:'cleans'});if(!o.ok)throw 0;base=o;if(!landed(body,o))why='Not saved. Try again.'}
     catch{why='No connection, so it may not have been saved. Check it here before trying again.'}
   }
+  if(!KEY){pend--;return}
   if(why){clErr=why+(link?' If you already sent the WhatsApp message, do not send it twice.':'');asked=[];$('toast').hidden=true}
   if(!--pend){take(base);if(!form()||clErr)drawCleans();if(clErr&&view==='cleans')$('cleans').scrollIntoView()}
 }
@@ -503,6 +513,7 @@ function drawCleans(){
   L.apt.sort((a,b)=>a.t.in.d<b.t.in.d?-1:a.t.in.d>b.t.in.d?1:last(a)-last(b)||time(a)-time(b)||byName(a,b));
   if(part==='dash'){dash(box,L,week);return}
   if(part==='people'){contacts(box);return}
+  box.append(cl.noAgreed?el('p','note','Hospitable chats have not been read since yesterday, so late checkouts and early check-ins may be missing here.'):el('p','sub','Late checkouts and early check-ins are read from Hospitable only, not WhatsApp.'));
   if(part==='apt'){
     const days=l=>{let d='',g=[];const out=()=>{put('Check-in '+near(d)+(d<=addDays(T,1)?', '+dayName(d):''),g,'d'+d);g=[]};l.forEach(x=>{if(x.t.in.d!==d){if(g.length)out();d=x.t.in.d}g.push(x)});if(g.length)out()};
     const at=p=>L.apt.filter(x=>place(x)===p),later=at('later');
@@ -600,7 +611,7 @@ function contactForm(){
 }
 
 // Small boxes instead of sentences: guest, arrival and cleaner each have their own color and icon. The full wording is inside the opened line.
-const ICON={guest:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21c0-4 3.6-6 8-6s8 2 8 6',time:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 7v5l3 2',who:'M19 4l-7 8M9 10l6 5-3 6-9-5 6-6Z'};
+const ICON={ag:'M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5ZM9 12l2.5 2.5L16 10',guest:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21c0-4 3.6-6 8-6s8 2 8 6',time:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 7v5l3 2',who:'M19 4l-7 8M9 10l6 5-3 6-9-5 6-6Z'};
 function box1(kind,text,label){
   const b=el('span','bx '+kind);
   if(ICON[kind]){const g=document.createElementNS('http://www.w3.org/2000/svg','svg'),p=document.createElementNS('http://www.w3.org/2000/svg','path');g.setAttribute('viewBox','0 0 24 24');g.setAttribute('role','img');g.setAttribute('aria-label',label);p.setAttribute('d',ICON[kind]);g.append(p);b.append(g)}
@@ -629,6 +640,7 @@ function line(x){
     if(e[1]==='ok')add('time','Arrives '+t.in.t.replace(':00',''),'Arrival');else if(!fin||t.in.d<=addDays(cl.today,1))add(e[1],t.in.t==='?'?'Arrival time not read':t.in.f==='pending'?'Tally not submitted':'Arrival time not submitted');
   }else if(t)add('gr','Leaves '+near(t.out.d));
   else if(isExtra(x.o))add('gr','Extra clean');
+  agreed(t).forEach(s=>add('ag',s,'Agreed on Hospitable'));
   if(x.h)add(x.nx?'guest':'gr',x.nx?'Next guest '+near1(x.nx):'No booking yet','Next guest');
   if(st.by)add('who',st.by.map(first).join(' + ')+(st.d?' · '+near1(st.d):'')+(st.at?' '+hour(st.at):''),'Cleaner');
   if(!fin&&t&&t.in&&t.out&&t.in.d<t.out.d)add('red','Bookings overlap');
@@ -654,6 +666,7 @@ function panel(x){
   const edit=(name,cls)=>a.append(btn(name,cls,()=>openEd(v?{id:'extra',u,t:null,vac:u.id}:{id:t.id,u,t})));
   if(busy)c.append(tag('Saving…','gr'));
   if(t&&t.out)c.append(el('p','','Checkout '+near(t.out.d)+' · '+t.out.g));
+  agLines(c,t);
   if(x.h&&x.nx)c.append(el('p','','Next guest '+near(x.nx)+' · '+x.ng));
   if(st.s==='own')c.append(el('p','sub','The owner takes care of the cleaning here.'));
   if(t&&t.in&&eta(t.in)[1]!=='ok')c.append(etaTag(t.in));
@@ -728,7 +741,7 @@ function split(){const n=Object.keys(ed.who);if(ed.typed||!ed.u)return;n.forEach
 function editor(){
   const c=el('section','card edit');c.id='ed';const redraw=()=>{const f=document.activeElement?.dataset?.f,n=editor();$('ed').replaceWith(n);if(f)n.querySelector('[data-f="'+f+'"]')?.focus()};
   const field=(l,i,f)=>{const w=el('label','',l);i.dataset.f=f;w.append(i);c.append(w);return i};
-  if(ed.t?.out)c.append(el('p','','Checkout '+near(ed.t.out.d)+' · '+ed.t.out.g));if(ed.t?.in)c.append(el('p','','Check-in '+near(ed.t.in.d)+' · '+ed.t.in.g+(eta(ed.t.in)[1]==='ok'?', arrives '+ed.t.in.t:'')));if(ed.t?.in&&eta(ed.t.in)[1]!=='ok')c.append(etaTag(ed.t.in));if(ed.t?.plan)c.append(el('p','miss','Ops Hub still has '+planText(ed.t.plan)+'. Change it there too.'));
+  if(ed.t?.out)c.append(el('p','','Checkout '+near(ed.t.out.d)+' · '+ed.t.out.g));if(ed.t?.in)c.append(el('p','','Check-in '+near(ed.t.in.d)+' · '+ed.t.in.g+(eta(ed.t.in)[1]==='ok'?', arrives '+ed.t.in.t:'')));if(ed.t?.in&&eta(ed.t.in)[1]!=='ok')c.append(etaTag(ed.t.in));agLines(c,ed.t);if(ed.t?.plan)c.append(el('p','miss','Ops Hub still has '+planText(ed.t.plan)+'. Change it there too.'));
   c.append(el('p','lab','Cleaner (you can choose more than one)'));
   const chips=el('div','acts'),usual=p=>ed.u&&p.units.includes(ed.u.id);
   const names=[...cl.cleaners].sort((a,b)=>usual(b)-usual(a)).map(p=>[p.name,usual(p)]);Object.keys(ed.who).forEach(n=>{if(!names.some(x=>x[0]===n))names.push([n,false])});
@@ -767,7 +780,7 @@ async function load(){
   const c=new AbortController(),w=setTimeout(()=>c.abort(),30000);
   try{
     const r=await fetch(API,{method:'POST',body:JSON.stringify({k:KEY}),signal:c.signal,credentials:'omit'}),o=await r.json();
-    if(o.error==='key'){store.wipe();KEY='';stop('This link no longer works. Ask Mahmoud for a new one.');return}
+    if(o.error==='key'){cut();return}
     if(!o.ok)throw new Error('server');
     const txt=JSON.stringify(o.units),first=!data;data={units:o.units,at:Date.now()};store.set('data',JSON.stringify(data));
     say('');$('fresh').textContent='Live · '+clock(data.at);
