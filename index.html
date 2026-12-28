@@ -399,7 +399,7 @@ const planText=p=>p.who+(p.date?', '+dayName(p.date):'')+(p.time?', '+t12(p.time
 function planCard({u,t}){
   if(ed&&ed.id===t.id)return editor();
   const c=el('section','card'),p=t.plan,b=flag(t,p.date),a=el('div','acts');c.append(el('h2','name',u.name));if(b)c.append(tag(...b));
-  const h=el('div','pair');h.append(el('b','',planText(p)),tag('By Dispatch','gr'));c.append(h);guests(c,t);
+  const h=el('div','pair');h.append(el('b','',planText(p)),tag('By Dispatch','gr'));c.append(h);guests(c,t);if(p.date>=cl.today)warnings(u,t,p.date,p.time,[],t.id).forEach(w=>c.append(el('p','miss',w)));
   if(!p.date||p.date<=cl.today||isLate(t))a.append(btn('Done','fill',()=>save({op:'done',id:t.id,unit:u.id})));
   a.append(btn('Change','',()=>openEd({id:t.id,u,t})),btn('No clean needed','',()=>save({op:'skip',id:t.id,unit:u.id})));c.append(a);return c;
 }
