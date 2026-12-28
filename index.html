@@ -386,7 +386,7 @@ function assign(link){
 }
 
 /* ---------- The section ---------- */
-// Two tabs, filled like the two sheets: Apartment Readiness = who is coming (one line per check-in), Vacant now = which apartments are empty tonight (one line per apartment, like Ready to host! in Ops Hub).
+// Two tabs, filled like the two sheets: Apartment Readiness = confirmed check-ins only, each with the clean it needs (Mahmoud's rule: nothing else goes there), Vacant now = which apartments are empty tonight (one line per apartment, like Ready to host! in Ops Hub).
 // A tap opens it, and it stays open and in its place while things are saved.
 const btn=(t,c,f)=>{const b=el('button','btn '+(c||''),t);b.type='button';b.onclick=f;return b};
 const BYD='From Ops Hub', TICKED='Ticked as cleaned', DUST=3;
@@ -441,7 +441,7 @@ function lines(){
       const d=data&&data.units.find(x=>x.id===u.id),y=d&&d.stay;if(!y||y.today!==T)return;
       const g=y.now||y.in;(g?inside:host).push({...base,t:null,own:true,until:g?g.z:'',nx:y.next&&y.next.a,ng:y.next&&y.next.g,st:{s:'own',rows:[],chip:['Owner cleans','gr']}});
     }
-    // A clean already set for a checkout further ahead goes to Other cleans, so this list keeps one line per apartment.
+    // A clean already set for a checkout further ahead has no check-in to prepare for, so it is listed on its own at the bottom of Vacant now.
     u.turns.filter(o=>!o.in&&o!==t&&o.out.d>T).forEach(o=>{const st=stateOf(u,o,null,cl.rows.filter(r=>r.clean===o.id&&r.status!=='To cancel'));if(st.s==='set')ahead.push(on({k:'h:'+o.id,u,t:o,name:u.name,st}))});
   });
   // Cleans that belong to no line: an extra clean during a stay, or one whose booking was cancelled.
@@ -483,12 +483,12 @@ function drawCleans(){
     if(!at('soon').length)box.append(el('p','sub','No check-ins in the next 7 days.'));
     days(at('soon'));
     laterBtn('apt','check-ins',later);if(more.apt)days(later);
-    put('Other cleans',L.other,'other');
   }else{
     const rank={need:0,set:1,plan:1,dust:2,skip:3,own:3,ok:4},out=x=>x.until||x.t.out.d;
     L.host.forEach(x=>x.p=rank[x.st.s]);L.host.sort((a,b)=>place(a)-place(b)||byName(a,b));
     if(L.host.length)put('Empty today',L.host,'empty');else box.append(el('p','sub','No empty apartments today.'));
     put('Guest inside',L.inside.sort((a,b)=>out(a)<out(b)?-1:out(a)>out(b)?1:byName(a,b)),'in');
+    put('Cleans with no check-in',L.other,'other');
   }
 }
 // Small boxes instead of sentences: guest, arrival and cleaner each have their own color and icon. The full wording is inside the opened line.
