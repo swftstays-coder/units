@@ -420,7 +420,7 @@ function stateOf(u,t,v,rows){
   return{s:'need',rows:[],chip:['Needs a cleaner','red']};
 }
 function lines(){
-  const T=cl.today,apt=[],host=[],inside=[],used=new Set(),on=x=>{x.st.rows.forEach(r=>used.add(r.id));return x};
+  const T=cl.today,apt=[],host=[],inside=[],ahead=[],used=new Set(),on=x=>{x.st.rows.forEach(r=>used.add(r.id));return x};
   cl.units.forEach(u=>{
     u.turns.forEach(t=>{
       if(!t.in)return;
@@ -441,14 +441,14 @@ function lines(){
       const d=data&&data.units.find(x=>x.id===u.id),y=d&&d.stay;if(!y||y.today!==T)return;
       const g=y.now||y.in;(g?inside:host).push({...base,t:null,own:true,until:g?g.z:'',nx:y.next&&y.next.a,ng:y.next&&y.next.g,st:{s:'own',rows:[],chip:['Owner cleans','gr']}});
     }
-    // A clean already set for a checkout further ahead keeps its own line.
-    u.turns.filter(o=>!o.in&&o!==t&&o.out.d>T).forEach(o=>{const st=stateOf(u,o,null,cl.rows.filter(r=>r.clean===o.id&&r.status!=='To cancel'));if(st.s==='set')inside.push(on({...base,k:'h:'+o.id,t:o,st}))});
+    // A clean already set for a checkout further ahead goes to Other cleans, so this list keeps one line per apartment.
+    u.turns.filter(o=>!o.in&&o!==t&&o.out.d>T).forEach(o=>{const st=stateOf(u,o,null,cl.rows.filter(r=>r.clean===o.id&&r.status!=='To cancel'));if(st.s==='set')ahead.push(on({k:'h:'+o.id,u,t:o,name:u.name,st}))});
   });
   // Cleans that belong to no line: an extra clean during a stay, or one whose booking was cancelled.
   const other=group(cl.rows.filter(r=>!used.has(r.id)&&(live(r)||(r.status==='Done'&&r.date===T&&r.note!==TICKED)))).map(g=>{
     const u=unitOf(g[0]),k='o:'+g[0].unit+(isExtra(g[0].clean)?g[0].date+g[0].time:g[0].clean);const st=stateOf(u,null,null,g);
     return{k,u,t:null,o:g[0].clean,name:g[0].apt,st}});
-  return{apt,host,inside,other};
+  return{apt,host,inside,other:ahead.concat(other)};
 }
 function drawCleans(){
   const box=$('cleans');if(view!=='cleans')return;box.textContent='';
