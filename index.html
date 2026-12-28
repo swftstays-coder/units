@@ -64,7 +64,7 @@ details>div{padding:0 14px 14px}details p+p,.acts+p{margin-top:10px}
 .peek{display:block;min-height:44px;padding:0;border:0;background:none;color:var(--g);font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .note{margin:12px 0 0;padding:12px 14px;border-radius:10px;border:1px solid var(--err);color:var(--err);font-weight:600}
 .edit{border-color:var(--g)}.edit input,.edit select{display:block;width:100%;min-height:48px;margin-top:6px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;font:inherit;font-weight:400}.lab{margin-top:14px!important;font-size:15px;font-weight:600}
-.bad{border-color:var(--err);color:var(--err)}.btn:disabled{opacity:.5}#cleans details .card{margin:10px 0 0}
+.bad{border-color:var(--err);color:var(--err)}.btn:disabled{opacity:.5}#cleans details .card{margin:10px 0 0}#cleans details .day{margin-top:18px}#cleans details .day:first-child{margin-top:0}#cleans details>summary{font-size:18px;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -87,7 +87,7 @@ details>div{padding:0 14px 14px}details p+p,.acts+p{margin-top:10px}
 const API='https://script.google.com/macros/s/AKfycbz-g85InTFdCz3iMBM-hsMXtBwZLZpCu2ziGebmunmC_1zeJ1OSpsmxqeATT-kfYl8/exec', EVERY=20000;
 const $=id=>document.getElementById(id), store={get(k){try{return localStorage.getItem('swu_'+k)}catch{return null}},set(k,v){try{localStorage.setItem('swu_'+k,v)}catch{}},wipe(){try{['key','data','last'].forEach(k=>localStorage.removeItem('swu_'+k))}catch{}}};
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-let KEY=(location.hash.match(/^#([0-9a-f]{32})$/)||[])[1]||store.get('key')||'', data=null, open=store.get('last')||'', area='', shown=new Set(), busy=false, last='';
+let KEY=(location.hash.match(/^#([0-9a-f]{32})$/)||[])[1]||store.get('key')||'', data=null, open=store.get('last')||'', area='', shown=new Set(['soon']), busy=false, last='';
 if(KEY&&KEY!==store.get('key')){store.wipe();store.set('key',KEY)}
 try{data=JSON.parse(store.get('data'))}catch{}
 
@@ -142,7 +142,7 @@ function draw(){
   fill($('lst'),area?'Choose apartment':'Choose area first',area?inArea(area).map(x=>[x.id,x.name]):[],open);
   $('lst').disabled=!area;$('unit').hidden=$('fresh').hidden=!u;$('nav').hidden=!!u;$('swfty').hidden=!!u;$('home').hidden=!u;drawToday(!u);if(u)drawUnit(u);
 }
-function pickUnit(id){const u=data.units.find(x=>x.id===id);open=id;if(u)area=u.area;shown.clear();store.set('last',id);draw();scrollTo(0,0)}
+function pickUnit(id){const u=data.units.find(x=>x.id===id);open=id;if(u)area=u.area;shown.clear();shown.add('soon');store.set('last',id);draw();scrollTo(0,0)}
 $('home').onclick=()=>{area='';pickUnit('');$('area').focus({preventScroll:true})};
 $('area').onchange=e=>{area=e.target.value;const l=area?inArea(area):[];pickUnit(l.length===1?l[0].id:'')};
 $('lst').onchange=e=>pickUnit(e.target.value);
@@ -271,11 +271,11 @@ function text(rows){
   }
   return hello()+'، محتاجين ننضف يوم '+arDay(rows[0].date)+':\n'+rows.map(r=>'- '+arName(unitOf(r))+' الساعة '+arTime(r.time)).join('\n');
 }
-// WhatsApp Business by default; the choice at the bottom of the page switches this phone to the normal app.
+// Always WhatsApp Business. On a computer the link opens WhatsApp's own page.
 function wa(tel,t){
-  const biz=store.get('wa')!=='normal',q='send?phone='+tel+'&text='+encodeURIComponent(t);
-  if(/Android/i.test(navigator.userAgent))return'intent://'+q+'#Intent;scheme=whatsapp;package=com.whatsapp'+(biz?'.w4b':'')+';end';
-  if(/iPhone|iPad|iPod/i.test(navigator.userAgent))return(biz?'whatsapp-smb://':'whatsapp://')+q;
+  const q='send?phone='+tel+'&text='+encodeURIComponent(t);
+  if(/Android/i.test(navigator.userAgent))return'intent://'+q+'#Intent;scheme=whatsapp;package=com.whatsapp.w4b;end';
+  if(/iPhone|iPad|iPod/i.test(navigator.userAgent))return'whatsapp-smb://'+q;
   return'https://wa.me/'+tel+'?text='+encodeURIComponent(t);
 }
 
@@ -338,7 +338,9 @@ function drawCleans(){
   // One list for Pending: cleans set here and cleans already in Apartment Readiness (Ops Hub). at = its day and time, bad = needs a look now.
   const wait=group(act).map(g=>({d:g[0].date,at:g[0].date+g[0].time,bad:flag(turnOf(g[0]),g[0].date),card:()=>cleanCard(g)}))
     .concat(plan.map(x=>({d:x.t.plan.date||x.by,at:(x.t.plan.date||x.by)+x.t.plan.time,bad:flag(x.t,x.t.plan.date),dis:1,card:()=>planCard(x)}))).sort((a,b)=>a.at<b.at?-1:a.at>b.at?1:0);
-  const soon=free.filter(x=>x.by<=week), later=free.filter(x=>x.by>week), near=wait.filter(x=>!x.dis||x.d<=week), far=wait.filter(x=>x.dis&&x.d>week);
+  const soon=free.filter(x=>x.by<=week), later=free.filter(x=>x.by>week), near=wait.filter(x=>x.bad||x.d<=week), far=wait.filter(x=>!x.bad&&x.d>week);
+  // The two blocks of Unscheduled and Pending. Open or closed is kept while the page is open.
+  const block=(id,name,list,none,put)=>{const f=fold(id,name);if(list.length)put(f.in);else f.in.append(el('p','sub',none));box.append(f)};
 
   if(cl.noPlan)box.append(el('p','note',"Apartment Readiness in Ops Hub could not be read, so cleans planned there show as Unscheduled. Check it before setting a cleaner."));
   if(cl.noTicks)box.append(el('p','note','Ready to host in Ops Hub could not be read, so new ticks there may be missing here.'));
@@ -353,23 +355,23 @@ function drawCleans(){
   if(part==='free'){
     soon.filter(x=>isLate(x.t)).forEach(x=>box.append(todoCard(x)));
     if(cl.vacant.length)box.append(vacantCard(act));
-    if(cl.vacant.length&&soon.length)box.append(el('h2','day','Before the next guest'));
-    if(!soon.length)box.append(el('p','sub','Everything in the next 7 days has a cleaner.'));
-    soon.filter(x=>!isLate(x.t)).forEach(x=>box.append(todoCard(x)));
+    block('soon','Upcoming 7 days',soon.filter(x=>!isLate(x.t)),'Everything in the next 7 days has a cleaner.',f=>soon.filter(x=>!isLate(x.t)).forEach(x=>f.append(todoCard(x))));
+    block('later','Later bookings',later,'No later bookings without a cleaner.',f=>later.forEach(x=>f.append(todoCard(x))));
     if(ed&&ed.id==='extra'&&!ed.vac)box.append(editor());else box.append(btn('Add an extra clean','wide',()=>openEd({id:'extra',u:null,t:null})));
-    if(later.length){const f=fold('later','After '+dayName(week)+' ('+later.length+')');later.forEach(x=>f.in.append(todoCard(x)));box.append(f)}
   }
   if(part==='wait'){
-    if(!wait.length)box.append(el('p','sub','No cleans waiting.'));
-    const bad=near.filter(x=>x.bad);if(bad.length){box.append(el('h2','day','Check these first'));bad.forEach(x=>box.append(x.card()))}
-    let d='';
-    near.filter(x=>!x.bad).forEach(x=>{
-      if(x.d!==d){d=x.d;box.append(el('h2','day',(d===T?'Today, ':d===addDays(T,1)?'Tomorrow, ':'')+dayName(d)));
-        const by={};act.filter(r=>r.date===d&&r.status==='Assigned'&&!changed(r)).forEach(r=>(by[r.who]=by[r.who]||[]).push(r));
-        Object.values(by).filter(l=>l.length>1).forEach(l=>{l.sort((a,b)=>a.time<b.time?-1:1);const c=el('section','card stay');c.append(el('b','',l[0].who+' has '+l.length+' cleans'),el('p','sub','One message for all of them'));msg(c,l);const a=el('div','acts');send(a,l,'Send one message');a.append(btn('Mark all sent','',()=>save({op:'status',rows:l.map(r=>r.id),to:'Sent'})));c.append(a);box.append(c)})}
-      box.append(x.card());
-    });
-    if(far.length){const f=fold('far','After '+dayName(week)+' ('+far.length+')');far.forEach(x=>f.in.append(x.card()));box.append(f)}
+    const days=(list,box)=>{
+      const bad=list.filter(x=>x.bad);if(bad.length){box.append(el('h2','day','Check these first'));bad.forEach(x=>box.append(x.card()))}
+      let d='';
+      list.filter(x=>!x.bad).forEach(x=>{
+        if(x.d!==d){d=x.d;box.append(el('h2','day',(d===T?'Today, ':d===addDays(T,1)?'Tomorrow, ':'')+dayName(d)));
+          const by={};act.filter(r=>r.date===d&&r.status==='Assigned'&&!changed(r)).forEach(r=>(by[r.who]=by[r.who]||[]).push(r));
+          Object.values(by).filter(l=>l.length>1).forEach(l=>{l.sort((a,b)=>a.time<b.time?-1:1);const c=el('section','card stay');c.append(el('b','',l[0].who+' has '+l.length+' cleans'),el('p','sub','One message for all of them'));msg(c,l);const a=el('div','acts');send(a,l,'Send one message');a.append(btn('Mark all sent','',()=>save({op:'status',rows:l.map(r=>r.id),to:'Sent'})));c.append(a);box.append(c)})}
+        box.append(x.card());
+      });
+    };
+    block('soon','Upcoming 7 days',near,'No cleans waiting in the next 7 days.',f=>days(near,f));
+    block('later','Later bookings',far,'No later cleans waiting.',f=>days(far,f));
   }
   if(part==='done'){
     if(!closed.length&&!auto.length)box.append(el('p','sub','Nothing marked Done yet.'));
@@ -381,7 +383,6 @@ function drawCleans(){
     const skip=cl.rows.filter(r=>r.status==='Not needed');
     if(skip.length){const f=fold('skip','Marked as no clean needed ('+skip.length+')');skip.forEach(r=>{const p=el('div','pair');p.append(el('span','',r.apt+(r.gIn?', before '+r.gIn+' ('+day(r.in)+')':'')),btn('Undo','',()=>save({op:'status',rows:[r.id],to:'Removed'})));f.in.append(p)});box.append(f)}
   }
-  const f=fold('wa','WhatsApp app on this phone');f.in.append(el('p','','Send buttons open: '+(store.get('wa')==='normal'?'WhatsApp':'WhatsApp Business')),btn('Use '+(store.get('wa')==='normal'?'WhatsApp Business':'the normal WhatsApp'),'',()=>{store.set('wa',store.get('wa')==='normal'?'biz':'normal');drawCleans()}));box.append(f);
 }
 let part='free';
 const BYD='From Ops Hub', TICKED='Ticked as cleaned';
