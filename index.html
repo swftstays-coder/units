@@ -386,11 +386,11 @@ function assign(link){
 }
 
 /* ---------- The section ---------- */
-// Two tabs, named and filled like the two sheets: Apartment Readiness = a guest is coming, Ready to host = nobody booked after.
-// One line per apartment. A tap opens it, and it stays open and in its place while things are saved.
+// Two tabs, filled like the two sheets: Apartment Readiness = who is coming (one line per check-in), Vacant now = which apartments are empty tonight (one line per apartment, like Ready to host! in Ops Hub).
+// A tap opens it, and it stays open and in its place while things are saved.
 const btn=(t,c,f)=>{const b=el('button','btn '+(c||''),t);b.type='button';b.onclick=f;return b};
 const BYD='From Ops Hub', TICKED='Ticked as cleaned', DUST=3;
-let part='apt', openK='', keep=null, asked=[], more={apt:false,host:false}, shut=new Set();
+let part='apt', openK='', keep=null, asked=[], more={apt:false}, shut=new Set(['in']);
 const live=r=>/^(Assigned|Sent|Confirmed)$/.test(r.status);
 // Check-in opens at 3:00 PM Cairo time. After that, a clean nobody marked as cleaned is late.
 const cairo=()=>mins(new Date().toLocaleTimeString('en-GB',{timeZone:'Africa/Cairo',hour:'2-digit',minute:'2-digit'}));
@@ -398,7 +398,7 @@ const isLate=t=>!!(t&&t.in)&&(t.in.d<cl.today||(t.in.d===cl.today&&cairo()>=900)
 const near=d=>d===cl.today?'today':d===addDays(cl.today,1)?'tomorrow':dayName(d);
 const names=l=>[...new Set(l.map(r=>r.who))].join(' and ');
 const planText=p=>p.who+(p.date?', '+dayName(p.date):'')+(p.time?', '+t12(p.time):'');
-const left=t=>!t.out||t.out.d<=cl.today;
+const left=t=>!t.out||t.out.d<=cl.today, left0=t=>!t||left(t);
 
 // What one line says: s = state, chip = its text and color, rows = the clean behind it, d = day of the clean.
 function stateOf(u,t,v,rows){
@@ -420,22 +420,35 @@ function stateOf(u,t,v,rows){
   return{s:'need',rows:[],chip:['Needs a cleaner','red']};
 }
 function lines(){
-  const T=cl.today,apt=[],host=[],used=new Set(),on=x=>{x.st.rows.forEach(r=>used.add(r.id));return x};
+  const T=cl.today,apt=[],host=[],inside=[],used=new Set(),on=x=>{x.st.rows.forEach(r=>used.add(r.id));return x};
   cl.units.forEach(u=>{
-    const v=cl.vacant.find(x=>x.unit===u.id);
-    if(v)host.push(on({k:'v:'+u.id,u,v,t:null,name:u.name,st:stateOf(u,null,v,cl.rows.filter(r=>r.unit===u.id&&r.status!=='To cancel'))}));
     u.turns.forEach(t=>{
-      if(!t.in&&(v||t.out.d<=T))return;
+      if(!t.in)return;
       const x=on({k:t.id,u,t,name:u.name,st:stateOf(u,t,null,cl.rows.filter(r=>r.clean===t.id&&r.status!=='To cancel'))});
-      if(t.in&&t.in.d<T&&/^(ok|skip)$/.test(x.st.s)&&openK!==x.k)return;
-      (t.in?apt:host).push(x);
+      if(t.in.d<T&&/^(ok|skip)$/.test(x.st.s)&&openK!==x.k)return;
+      apt.push(x);
     });
+    // The apartment itself. On check-in day it counts as taken, as in the sheet.
+    const v=cl.vacant.find(x=>x.unit===u.id),base={k:'h:'+u.id,h:true,u,name:u.name};
+    if(v){host.push(on({...base,v,t:null,st:stateOf(u,null,v,cl.rows.filter(r=>r.unit===u.id&&r.status!=='To cancel'))}));return}
+    const e=u.turns.find(t=>t.in&&t.in.d>T&&left(t)),t=e||u.turns.filter(t=>t.out&&t.out.d>T).sort((a,b)=>a.out.d<b.out.d?-1:1)[0];
+    if(t){
+      const st={...stateOf(u,t,null,cl.rows.filter(r=>r.clean===t.id&&r.status!=='To cancel'))};
+      if(e&&st.s==='need')st.chip=['Needs cleaning','red'];if(e&&st.s==='ok')st.chip=['Ready','ok'];
+      (e?host:inside).push(on({...base,t,nx:t.in&&t.in.d,ng:t.in&&t.in.g,since:e&&t.out?t.out.d:'',st}));
+    }else{
+      // No clean to plan here, because the owner does it. The stays come from the apartment pages.
+      const d=data&&data.units.find(x=>x.id===u.id),y=d&&d.stay;if(!y||y.today!==T)return;
+      const g=y.now||y.in;(g?inside:host).push({...base,t:null,own:true,until:g?g.z:'',nx:y.next&&y.next.a,ng:y.next&&y.next.g,st:{s:'own',rows:[],chip:['Owner cleans','gr']}});
+    }
+    // A clean already set for a checkout further ahead keeps its own line.
+    u.turns.filter(o=>!o.in&&o!==t&&o.out.d>T).forEach(o=>{const st=stateOf(u,o,null,cl.rows.filter(r=>r.clean===o.id&&r.status!=='To cancel'));if(st.s==='set')inside.push(on({...base,k:'h:'+o.id,t:o,st}))});
   });
   // Cleans that belong to no line: an extra clean during a stay, or one whose booking was cancelled.
   const other=group(cl.rows.filter(r=>!used.has(r.id)&&(live(r)||(r.status==='Done'&&r.date===T&&r.note!==TICKED)))).map(g=>{
     const u=unitOf(g[0]),k='o:'+g[0].unit+(isExtra(g[0].clean)?g[0].date+g[0].time:g[0].clean);const st=stateOf(u,null,null,g);
     return{k,u,t:null,o:g[0].clean,name:g[0].apt,st}});
-  return{apt,host,other};
+  return{apt,host,inside,other};
 }
 function drawCleans(){
   const box=$('cleans');if(view!=='cleans')return;box.textContent='';
@@ -449,7 +462,7 @@ function drawCleans(){
 
   const bar=el('div');bar.id='tabs';
   const tab=(id,name)=>{const b=el('button','',name);b.type='button';b.setAttribute('aria-pressed',part===id);b.onclick=()=>{part=id;ed=null;openK='';drawCleans();scrollTo(0,0)};bar.append(b)};
-  tab('apt','Apartment Readiness');tab('host','Ready to host');box.append(bar);
+  tab('apt','Apartment Readiness');tab('host','Vacant now');box.append(bar);
 
   const T=cl.today,week=addDays(T,7),L=lines(),byName=(a,b)=>a.name<b.name?-1:a.name>b.name?1:0;
   // An open line keeps the place it had when it was opened, so it never jumps away under the finger.
@@ -472,12 +485,10 @@ function drawCleans(){
     laterBtn('apt','check-ins',later);if(more.apt)days(later);
     put('Other cleans',L.other,'other');
   }else{
-    const rank={need:0,set:1,dust:2,skip:3,ok:4};
-    const empty=L.host.filter(x=>x.v);empty.forEach(x=>x.p=rank[x.st.s]);empty.sort((a,b)=>place(a)-place(b)||byName(a,b));
-    if(empty.length)put('Empty now, nobody booked',empty,'empty');else box.append(el('p','sub','Every empty apartment has a booking coming.'));
-    const soon=L.host.filter(x=>!x.v).sort((a,b)=>a.t.out.d<b.t.out.d?-1:a.t.out.d>b.t.out.d?1:byName(a,b));soon.forEach(x=>x.p=x.t.out.d<=week||(x.st.s==='set'&&x.st.d<=week)?'soon':'later');
-    put('Free soon, nobody booked after',soon.filter(x=>x.p==='soon'),'soon');
-    const later=soon.filter(x=>x.p==='later');laterBtn('host','checkouts',later);if(more.host)put('Free later',later,'free');
+    const rank={need:0,set:1,plan:1,dust:2,skip:3,own:3,ok:4},out=x=>x.until||x.t.out.d;
+    L.host.forEach(x=>x.p=rank[x.st.s]);L.host.sort((a,b)=>place(a)-place(b)||byName(a,b));
+    if(L.host.length)put('Empty today',L.host,'empty');else box.append(el('p','sub','No empty apartments today.'));
+    put('Guest inside',L.inside.sort((a,b)=>out(a)<out(b)?-1:out(a)>out(b)?1:byName(a,b)),'in');
   }
 }
 // Small boxes instead of sentences: guest, arrival and cleaner each have their own color and icon. The full wording is inside the opened line.
@@ -499,17 +510,23 @@ function line(x){
   const {u,t,v,st}=x,is=openK===x.k,w=el('div','ln'),h=el('button','row'),a=el('span','bxs'),fin=/^(ok|skip|dust)$/.test(st.s);
   const add=(kind,s,l)=>a.append(box1(kind,s,l));
   h.type='button';h.dataset.k=x.k;h.setAttribute('aria-expanded',is);
-  if(v)add('gr',v.on?'Cleaned '+near1(v.on):v.last?'Empty since '+near1(v.last):'Not cleaned yet');
+  if(x.h&&!v){
+    const o=x.until||(!left0(t)&&t.out.d);
+    if(o){if(u.turns.some(y=>y.in&&y.in.d===cl.today))add('gr','Arrives today');add('gr','Leaves '+near1(o))}
+    else if(st.s==='ok'&&st.d){add('gr','Cleaned '+near1(st.d));if(st.d<=addDays(cl.today,-DUST))add('am','Dusting is recommended')}
+    else if(x.since)add('gr','Empty since '+near1(x.since));
+  }else if(v)add('gr',v.on?'Cleaned '+near1(v.on):v.last?'Empty since '+near1(v.last):'Not cleaned yet');
   else if(t&&t.in){
     const e=eta(t.in);add('guest',t.in.g.split(/\s+/).slice(0,2).join(' '),'Guest');
     if(e[1]==='ok')add('time','Arrives '+t.in.t.replace(':00',''),'Arrival');else if(!fin||t.in.d<=addDays(cl.today,1))add(e[1],t.in.t==='?'?'Time not read':t.in.f==='pending'?'Tally not submitted':'Time not submitted');
   }else if(t)add('gr','Leaves '+near(t.out.d));
   else if(isExtra(x.o))add('gr','Extra clean');
+  if(x.h)add(x.nx?'guest':'gr',x.nx?'Next guest '+near1(x.nx):'No booking yet','Next guest');
   if(st.by)add('who',st.by.map(first).join(' + ')+(st.d?' · '+near1(st.d):'')+(st.at?' '+hour(st.at):''),'Cleaner');
   if(!fin&&t&&t.in&&t.out&&t.in.d<t.out.d)add('red','Bookings overlap');
   const bad=(st.s==='set'||(st.s==='plan'&&t.plan.date>=cl.today))&&timing(x)[0];
   if(bad)add('red',brief(bad));else if(st.s==='need'&&t&&t.in&&t.out&&t.in.d===t.out.d)add('am','Same-day checkout');
-  if(!bad&&!v&&!t&&!isExtra(x.o))add('red','Booking changed');
+  if(!bad&&!x.h&&!t&&!isExtra(x.o))add('red','Booking changed');
   h.append(el('b','',x.name),tag(...st.chip),a);
   h.onclick=()=>{
     const y=h.getBoundingClientRect().top;ed=null;asked=[];keep=is?null:{k:x.k,p:x.p,f:x.f};openK=is?'':x.k;drawCleans();
@@ -529,6 +546,8 @@ function panel(x){
   const edit=(name,cls)=>a.append(btn(name,cls,()=>openEd(v?{id:'extra',u,t:null,vac:u.id}:{id:t.id,u,t})));
   if(busy)c.append(tag('Saving…','gr'));
   if(t&&t.out)c.append(el('p','','Checkout '+near(t.out.d)+' · '+t.out.g));
+  if(x.h&&x.nx)c.append(el('p','','Next guest '+near(x.nx)+' · '+x.ng));
+  if(st.s==='own')c.append(el('p','sub','The owner takes care of the cleaning here.'));
   if(t&&t.in&&eta(t.in)[1]!=='ok')c.append(etaTag(t.in));
   if(st.s==='need'){
     edit('Set a cleaner','fill');
@@ -552,7 +571,7 @@ function panel(x){
     if(st.s!=='skip'&&(!v||who))c.append(el('p','','Cleaned'+(st.d?' '+near(st.d):'')+(who?' by '+who:'')));
     if(st.s==='ok'&&(v||(t&&t.ready&&!st.rows.some(r=>r.clean===t.id))))edit('Set a cleaner');
     if(st.rows.length)a.append(btn('Undo','',()=>undo(st.rows)));
-    else if(st.s!=='skip'&&!busy)c.append(el('p','sub',v||(t&&t.ready)?'Ticked in Ready to host. To undo it, untick it there.':'Completed in Ops Hub. To undo it, change it there.'));
+    else if(st.s!=='skip'&&!busy)c.append(el('p','sub',v||(t&&t.ready)?'Ticked in Ready to host in Ops Hub. To undo it, untick it there.':'Completed in Ops Hub. To undo it, change it there.'));
   }
   c.append(a);if(busy)off(c);return c;
 }
