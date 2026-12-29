@@ -343,7 +343,7 @@ async function call(body,keep){
   // keepalive: a save still goes out when the phone switches to WhatsApp.
   try{const r=await fetch(API,{method:'POST',body:JSON.stringify({k:KEY,s:S,...body}),signal:c.signal,credentials:'omit',keepalive:!!keep}),o=await r.json();if(ss===sess){if(o.error==='key')cut();else if(o.error==='pin'&&S)lock();else if(o.s)S=o.s}return o}finally{clearTimeout(w)}
 }
-function take(o){cl={today:o.today,noPlan:o.noPlan,noTicks:o.noTicks,noContacts:o.noContacts,noAgreed:o.noAgreed,vacant:o.vacant||[],units:o.units,cleaners:o.cleaners,rows:o.rows};clAt=Date.now();fresh=true}
+function take(o){cl={today:o.today,noPlan:o.noPlan,noTicks:o.noTicks,noContacts:o.noContacts,noAgreed:o.noAgreed,noFill:o.noFill,vacant:o.vacant||[],units:o.units,cleaners:o.cleaners,rows:o.rows};clAt=Date.now();fresh=true}
 let clErr='', fresh=false, pend=0, gen=0, base=null, queue=Promise.resolve();
 // After a lock: was the last change really saved?
 let waiting=[], unsure=[];
@@ -443,7 +443,6 @@ const cairo=()=>mins(new Date().toLocaleTimeString('en-GB',{timeZone:'Africa/Cai
 const isLate=t=>!!(t&&t.in)&&(t.in.d<cl.today||(t.in.d===cl.today&&cairo()>=900));
 const near=d=>d===cl.today?'today':d===addDays(cl.today,1)?'tomorrow':dayName(d);
 const names=l=>[...new Set(l.map(r=>r.who))].join(' and ');
-const planText=p=>p.who+(p.date?', '+dayName(p.date):'')+(p.time?', '+t12(p.time):'');
 const left=t=>!t.out||t.out.d<=cl.today, left0=t=>!t||left(t);
 
 // What one line says: s = state, chip = its text and color, rows = the clean behind it, d = day of the clean.
@@ -505,6 +504,7 @@ function drawCleans(){
   if(!cl){if(!clErr)box.append(el('p','sub','Loading the cleans…'));return}
   if(!fresh&&!clErr)box.append(el('p','sub','Updating…'));
   if(cl.noPlan)box.append(el('p','note','Apartment Readiness in Ops Hub could not be read, so cleans planned there show here as "Assign cleaner?". Check it before setting a cleaner.'));
+  if(cl.noFill)box.append(el('p','note','Saved here, but Ops Hub could not be filled. It is tried again by itself. If this stays, tell Claude.'));
   if(cl.noTicks)box.append(el('p','note','Ready to host in Ops Hub could not be read, so new ticks there may be missing here.'));
   const stop=cl.rows.filter(r=>r.status==='To cancel');
   if(stop.length){box.append(el('h2','sec','Tell them it is cancelled'));stop.forEach(r=>{const c=el('section','card');c.append(el('b','',r.who),el('p','',r.apt+', '+dayName(r.told.slice(0,10))));const a=el('div','acts');send(a,[r],'Send on WhatsApp');a.append(btn('Told, remove','',()=>setTo([r],'Removed')));c.append(a);if(isTmp(r))off(c);box.append(c)})}
@@ -774,7 +774,6 @@ function split(){const n=Object.keys(ed.who);if(ed.typed||!ed.u)return;n.forEach
 function editor(){
   const c=el('section','card edit');c.id='ed';const redraw=()=>{const f=document.activeElement?.dataset?.f,n=editor();$('ed').replaceWith(n);if(f)n.querySelector('[data-f="'+f+'"]')?.focus()};
   const field=(l,i,f)=>{const w=el('label','',l);i.dataset.f=f;w.append(i);c.append(w);return i};
-  if(ed.t?.plan)c.append(el('p','miss','Ops Hub still has '+planText(ed.t.plan)+'. Change it there too.'));
   c.append(el('p','lab','Cleaner (you can choose more than one)'));
   const chips=el('div','acts'),usual=p=>ed.u&&p.units.includes(ed.u.id);
   const names=[...cl.cleaners].sort((a,b)=>usual(b)-usual(a)).map(p=>[p.name,usual(p)]);Object.keys(ed.who).forEach(n=>{if(!names.some(x=>x[0]===n))names.push([n,false])});
