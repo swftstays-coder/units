@@ -104,7 +104,7 @@ details>div{padding:0 14px 14px}details p+p,.acts+p{margin-top:10px}
 <p id="toast" role="status" hidden></p>
 <script>
 const API='https://script.google.com/macros/s/AKfycbz-g85InTFdCz3iMBM-hsMXtBwZLZpCu2ziGebmunmC_1zeJ1OSpsmxqeATT-kfYl8/exec', EVERY=20000;
-const $=id=>document.getElementById(id), store={get(k){try{return localStorage.getItem('swu_'+k)}catch{return null}},set(k,v){try{localStorage.setItem('swu_'+k,v)}catch{}},wipe(){try{['key','data','last','cleans'].forEach(k=>localStorage.removeItem('swu_'+k))}catch{}}};
+const $=id=>document.getElementById(id), store={get(k){try{return localStorage.getItem('swu_'+k)}catch{return null}},set(k,v){try{localStorage.setItem('swu_'+k,v)}catch{}},wipe(){try{['key','data','last','cleans','only'].forEach(k=>localStorage.removeItem('swu_'+k))}catch{}}};
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 let KEY=(location.hash.match(/^#([0-9a-f]{32})$/)||[])[1]||store.get('key')||'', data=null, open=store.get('last')||'', area='', shown=new Set(['soon']), busy=false, last='';
 if(KEY&&KEY!==store.get('key')){store.wipe();store.set('key',KEY)}
@@ -343,7 +343,7 @@ try{const o=JSON.parse(store.get('cleans'));if(KEY&&o&&o.today===new Intl.DateTi
 async function loadCleans(quiet,early){
   if(clBusy||pend||!KEY||document.hidden||(view!=='cleans'&&!early)||(quiet&&form()))return;clBusy=true;const g=gen;if(!cl)drawCleans();
   try{const o=await call({a:'cleans'});if(!o.ok)throw new Error('server');if(g===gen&&!form()){take(o);clErr='';drawCleans()}}
-  catch(e){if(KEY&&g===gen&&!early){clErr=(e.message==='server'?'The cleans could not be read.':'No connection.')+(cl?' Showing what was read at '+clock(clAt)+'.':' Trying again by itself.');if(!form())drawCleans()}}
+  catch(e){if(KEY&&g===gen&&(!early||view==='cleans')){clErr=(e.message==='server'?'The cleans could not be read.':'No connection.')+(cl?' Showing what was read at '+clock(clAt)+'.':' Trying again by itself.');if(!form())drawCleans()}}
   finally{clBusy=false}
 }
 // Every tap shows at once (local) and is saved behind it, one after the other. What the sheet answers always wins.
@@ -477,7 +477,7 @@ function lines(){
       (free?host:inside).push(on({...base,t,nx:t.in&&t.in.d,ng:t.in&&t.in.g,since:e&&t.out?t.out.d:'',st}));
     }else{
       // No clean to plan here, because the owner does it. The stays come from the apartment pages.
-      const d=data&&data.units.find(x=>x.id===u.id),y=d&&d.stay;if(!y||y.today!==T)return;
+      const d=data&&data.units.find(x=>x.id===u.id),y=u.stay||(d&&d.stay);if(!y||y.today!==T)return;
       const g=y.now||y.in;(g?inside:host).push({...base,t:null,own:true,until:g?g.z:'',nx:y.next&&y.next.a,ng:y.next&&y.next.g,st:{s:'own',rows:[],chip:['Owner cleans','gr']}});
     }
     // A clean already set for a checkout further ahead has no check-in to prepare for, so it is listed on its own at the bottom of Vacant now.
@@ -797,14 +797,18 @@ setInterval(()=>loadCleans(true),60000);
 /* ---------- Live refresh ---------- */
 function say(t){$('warn').textContent=t;$('warn').hidden=!t}
 function stop(t){data=null;open='';view='units';$('units').hidden=false;$('cleans').hidden=$('nav').hidden=true;$('fresh').hidden=$('swfty').hidden=false;$('home').hidden=$('today').hidden=true;$('pick').hidden=$('unit').hidden=true;$('fresh').textContent='';say(t)}
+// A Cleans-only link: the script never sends it the apartments, so the page opens straight on Cleans.
+let only=store.get('only')==='1';
+function cleansOnly(){only=true;store.set('only','1');data=null;document.title=document.querySelector('h1').textContent='Swft Cleans';document.querySelector('meta[name=apple-mobile-web-app-title]')?.setAttribute('content','Swft Cleans');say('');$('fresh').textContent='';$('fresh').hidden=$('nav').hidden=true;show('cleans')}
 async function load(){
-  if(busy||!KEY||document.hidden||(view==='cleans'&&data))return;busy=true;
+  if(only||busy||!KEY||document.hidden||(view==='cleans'&&data))return;busy=true;
   if(!data)$('fresh').textContent='Loading…';
   const c=new AbortController(),w=setTimeout(()=>c.abort(),30000);
   try{
     const r=await fetch(API,{method:'POST',body:JSON.stringify({k:KEY}),signal:c.signal,credentials:'omit'}),o=await r.json();
     if(o.error==='key'){cut();return}
     if(!o.ok)throw new Error('server');
+    if(o.only){cleansOnly();return}
     const txt=JSON.stringify(o.units),first=!data;data={units:o.units,at:Date.now()};store.set('data',JSON.stringify(data));
     say('');$('fresh').textContent='Live · '+clock(data.at);
     if(txt!==last||first){last=txt;draw()}
@@ -815,6 +819,7 @@ async function load(){
   }finally{clearTimeout(w);busy=false}
 }
 if(!KEY)stop('Open this page from your personal link.');
+else if(only){cleansOnly()}
 else{draw();if(data)$('fresh').textContent='Updating…';load();loadCleans(false,true);setInterval(load,EVERY)}
 document.addEventListener('visibilitychange',()=>{load();loadCleans(true)});addEventListener('online',load);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
