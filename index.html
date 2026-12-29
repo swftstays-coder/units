@@ -108,7 +108,7 @@ const $=id=>document.getElementById(id), store={get(k){try{return localStorage.g
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 let KEY=(location.hash.match(/^#([0-9a-f]{32})$/)||[])[1]||store.get('key')||'', data=null, open=store.get('last')||'', area='', shown=new Set(['soon']), busy=false, last='';
 if(KEY&&KEY!==store.get('key')){store.wipe();store.set('key',KEY)}
-try{data=JSON.parse(store.get('data'))}catch{}
+try{data=JSON.parse(store.get('data'));if(!data||!Array.isArray(data.units))data=null}catch{}
 
 /* ---------- Light and dark ---------- */
 const root=document.documentElement, isDark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;
