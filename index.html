@@ -83,12 +83,16 @@ details>div{padding:0 14px 14px}details p+p,.acts+p{margin-top:10px}
 .why{color:var(--err);font-weight:600}.pan>.why+.why{margin-top:6px}.txt{min-height:44px;padding:0 0 0 16px;border:0;background:none;color:var(--g);font:inherit;font-size:14px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center}.snt{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;font-size:14px;color:var(--mut)}
 .pan{display:flow-root;padding:0 14px 14px;background:var(--soft)}.pan .tag.gr,.pan .msg{background:var(--bg)}.pan .man:first-child{border-top:0;margin-top:0}.pan>p{margin:0}.pan>.miss{margin-top:6px}.pan .btn:not(.fill){background:var(--bg)}
 .ln .edit{margin:0;border:0;border-radius:0;border-top:1px solid var(--line)}
+#pin{max-width:300px;margin:0 auto;text-align:center}#pin img{display:block;width:96px;height:auto;margin:12px auto 10px}#pin h2{margin:0;font-size:22px;line-height:1.25}#pinM{min-height:44px;margin:6px 0 0;font-size:15px;color:var(--mut)}#pinM.red{color:var(--err);font-weight:600}
+#dots{display:flex;justify-content:center;gap:14px;margin:10px 0 20px}#dots i{width:16px;height:16px;border:2px solid var(--g);border-radius:50%}#dots i.on{background:var(--g)}
+#keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}#keys button{min-height:58px;border:1px solid var(--line);border-radius:12px;background:var(--soft);font-size:24px;font-weight:600;touch-action:manipulation;user-select:none;-webkit-user-select:none}#keys button:active{background:var(--g);color:var(--on)}#keys button:disabled{opacity:.4}#keys .del{font-size:15px}#keys.off{visibility:hidden}
 </style>
 </head>
 <body>
 <header><div><button id="home" aria-label="Back to the home page" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></button><div id="ttl"><h1>Swft Units</h1><span id="fresh" role="status"></span></div><button id="mode" type="button" role="switch" aria-label="Dark mode"><span>☀︎ Bright</span><span>☾︎ Dark</span></button></div></header>
 <main>
   <p id="warn" role="alert" hidden></p>
+  <section id="pin" hidden><img src="swfty.png" width="558" height="485" alt=""><h2 id="pinH"></h2><p id="pinM" role="status"></p><div id="dots" role="img"><i></i><i></i><i></i><i></i><i></i><i></i></div><div id="keys"></div><button id="pinR" class="btn wide" type="button" hidden>Try again</button></section>
   <div id="nav" hidden><button id="tabU" aria-pressed="true">Swft Units</button><button id="tabC" aria-pressed="false">Cleans</button></div>
   <div id="units">
   <img id="swfty" src="swfty.png" width="558" height="485" alt="Swfty, the Swft Stays mascot, holding a key">
@@ -104,11 +108,14 @@ details>div{padding:0 14px 14px}details p+p,.acts+p{margin-top:10px}
 <p id="toast" role="status" hidden></p>
 <script>
 const API='https://script.google.com/macros/s/AKfycbz-g85InTFdCz3iMBM-hsMXtBwZLZpCu2ziGebmunmC_1zeJ1OSpsmxqeATT-kfYl8/exec', EVERY=20000;
-const $=id=>document.getElementById(id), store={get(k){try{return localStorage.getItem('swu_'+k)}catch{return null}},set(k,v){try{localStorage.setItem('swu_'+k,v)}catch{}},wipe(){try{['key','data','last','cleans','only'].forEach(k=>localStorage.removeItem('swu_'+k))}catch{}}};
+const $=id=>document.getElementById(id), store={get(k){try{return localStorage.getItem('swu_'+k)}catch{return null}},set(k,v){try{localStorage.setItem('swu_'+k,v)}catch{}},wipe(){try{['key','data','last','cleans','only','pin'].forEach(k=>localStorage.removeItem('swu_'+k))}catch{}}};
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 let KEY=(location.hash.match(/^#([0-9a-f]{32})$/)||[])[1]||store.get('key')||'', data=null, open=store.get('last')||'', area='', shown=new Set(['soon']), busy=false, last='';
 if(KEY&&KEY!==store.get('key')){store.wipe();store.set('key',KEY)}
-try{data=JSON.parse(store.get('data'));if(!data||!Array.isArray(data.units))data=null}catch{}
+// Nothing from the sheets is kept on the phone, so nothing can be seen without the PIN. Copies of older versions are removed.
+try{['data','cleans'].forEach(k=>localStorage.removeItem('swu_'+k))}catch{}
+// S = the pass a correct PIN gives. It lives only while the page is open. sess changes with every lock.
+let S='', sess=0;
 
 /* ---------- Light and dark ---------- */
 const root=document.documentElement, isDark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;
@@ -153,7 +160,7 @@ function fill(sel,first,items,value){
   sel.value=value;sel.className=value?'on':'';
 }
 function draw(){
-  if(view!=='units')return;
+  if(view!=='units'||!S)return;
   $('pick').hidden=$('nav').hidden=!data;if(!data)return;
   if(area&&!inArea(area).length)area='';
   const u=data.units.find(x=>x.id===open);if(u)area=u.area;else open='';
@@ -330,39 +337,42 @@ function warnings(u,t,date,time,who,cleanId){
 
 /* ---------- Loading and saving ---------- */
 // A cancelled link stops the whole page and wipes the copy on this phone.
-function cut(){store.wipe();KEY='';cl=ed=ct=null;clErr='';$('cleans').textContent='';$('toast').hidden=true;stop('This link no longer works. Ask Mahmoud for a new one.')}
+function cut(){lock();store.wipe();KEY='';cl=ed=ct=null;clErr='';$('cleans').textContent='';$('toast').hidden=true;stop('This link no longer works. Ask Mahmoud for a new one.')}
 async function call(body,keep){
-  const c=new AbortController(),w=setTimeout(()=>c.abort(),40000);
+  const c=new AbortController(),w=setTimeout(()=>c.abort(),40000),ss=sess;
   // keepalive: a save still goes out when the phone switches to WhatsApp.
-  try{const r=await fetch(API,{method:'POST',body:JSON.stringify({k:KEY,...body}),signal:c.signal,credentials:'omit',keepalive:!!keep}),o=await r.json();if(o.error==='key')cut();return o}finally{clearTimeout(w)}
+  try{const r=await fetch(API,{method:'POST',body:JSON.stringify({k:KEY,s:S,...body}),signal:c.signal,credentials:'omit',keepalive:!!keep}),o=await r.json();if(ss===sess){if(o.error==='key')cut();else if(o.error==='pin'&&S)lock();else if(o.s)S=o.s}return o}finally{clearTimeout(w)}
 }
-function take(o){cl={today:o.today,noPlan:o.noPlan,noTicks:o.noTicks,noContacts:o.noContacts,noAgreed:o.noAgreed,vacant:o.vacant||[],units:o.units,cleaners:o.cleaners,rows:o.rows};clAt=Date.now();fresh=true;store.set('cleans',JSON.stringify({...cl,at:clAt}))}
+function take(o){cl={today:o.today,noPlan:o.noPlan,noTicks:o.noTicks,noContacts:o.noContacts,noAgreed:o.noAgreed,vacant:o.vacant||[],units:o.units,cleaners:o.cleaners,rows:o.rows};clAt=Date.now();fresh=true}
 let clErr='', fresh=false, pend=0, gen=0, base=null, queue=Promise.resolve();
-// The last copy shows at once while the new one loads. Only from the same day.
-try{const o=JSON.parse(store.get('cleans'));if(KEY&&o&&o.today===new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())){clAt=o.at;delete o.at;cl=o}}catch{}
+// After a lock: was the last change really saved?
+let waiting=[], unsure=[];
+function unsaved(o){if(!unsure.length)return;const bad=unsure.some(b=>!landed(b,o));unsure=[];if(bad){clErr='Your last change was not saved before the page locked. Check it here and do it again.'}}
 async function loadCleans(quiet,early){
-  if(clBusy||pend||!KEY||document.hidden||(view!=='cleans'&&!early)||(quiet&&form()))return;clBusy=true;const g=gen;if(!cl)drawCleans();
-  try{const o=await call({a:'cleans'});if(!o.ok)throw new Error('server');if(g===gen&&!form()){take(o);clErr='';drawCleans()}}
-  catch(e){if(KEY&&g===gen&&(!early||view==='cleans')){clErr=(e.message==='server'?'The cleans could not be read.':'No connection.')+(cl?' Showing what was read at '+clock(clAt)+'.':' Trying again by itself.');if(!form())drawCleans()}}
+  if(clBusy||pend||!S||document.hidden||(view!=='cleans'&&!early)||(quiet&&form()))return;clBusy=true;const g=gen;if(!cl)drawCleans();
+  try{const o=await call({a:'cleans'});if(!o.ok)throw new Error('server');if(g===gen&&!form()){take(o);clErr='';unsaved(o);drawCleans()}}
+  catch(e){if(S&&g===gen&&(!early||view==='cleans')){clErr=(e.message==='server'?'The cleans could not be read.':'No connection.')+(cl?' Showing what was read at '+clock(clAt)+'.':' Trying again by itself.');if(!form())drawCleans()}}
   finally{clBusy=false}
 }
 // Every tap shows at once (local) and is saved behind it, one after the other. What the sheet answers always wins.
 function save(body,local,link){
+  if(!S)return;const ss=sess;waiting.push(body);
   if(!pend++)base=JSON.parse(JSON.stringify(cl));
   gen++;clErr='';if(local)local();
   // After a tap on a WhatsApp link the page is redrawn a moment later, so the link still opens.
   if(link)setTimeout(drawCleans);else drawCleans();
-  queue=queue.then(()=>push(body,link));
+  queue=queue.then(()=>push(body,link,ss));
 }
-async function push(body,link){
-  let why='';if(!KEY){pend--;return}
+async function push(body,link,ss){
+  // The page was locked meanwhile: what was saved is checked after the next PIN.
+  let why='';if(ss!==sess)return;
   try{const o=await call({a:'save',...body},true);if(o.ok)base=o;else why='Not saved. '+(o.why||'The sheet could not be reached. Try again.')}
   catch{
     // The answer was lost, for example while WhatsApp was open. Look in the sheet before saying it failed.
     try{await new Promise(r=>setTimeout(r,2500));const o=await call({a:'cleans'});if(!o.ok)throw 0;base=o;if(!landed(body,o))why='Not saved. Try again.'}
     catch{why='No connection, so it may not have been saved. Check it here before trying again.'}
   }
-  if(!KEY){pend--;return}
+  if(ss!==sess)return;waiting=waiting.filter(b=>b!==body);
   if(why){clErr=why+(link?' If you already sent the WhatsApp message, do not send it twice.':'');asked=[];$('toast').hidden=true}
   if(!--pend){take(base);if(!form()||clErr)drawCleans();if(clErr&&view==='cleans')$('cleans').scrollIntoView()}
 }
@@ -490,7 +500,7 @@ function lines(){
   return{apt,host,inside,other:ahead.concat(other)};
 }
 function drawCleans(){
-  const box=$('cleans');if(view!=='cleans')return;box.textContent='';
+  const box=$('cleans');if(view!=='cleans'||!S)return;box.textContent='';
   if(clErr){const p=el('p','note',clErr);p.setAttribute('role','alert');box.append(p)}
   if(!cl){if(!clErr)box.append(el('p','sub','Loading the cleans…'));return}
   if(!fresh&&!clErr)box.append(el('p','sub','Updating…'));
@@ -796,32 +806,82 @@ setInterval(()=>loadCleans(true),60000);
 
 /* ---------- Live refresh ---------- */
 function say(t){$('warn').textContent=t;$('warn').hidden=!t}
-function stop(t){data=null;open='';view='units';$('units').hidden=false;$('cleans').hidden=$('nav').hidden=true;$('fresh').hidden=$('swfty').hidden=false;$('home').hidden=$('today').hidden=true;$('pick').hidden=$('unit').hidden=true;$('fresh').textContent='';say(t)}
+function stop(t){$('pin').hidden=true;data=null;open='';view='units';$('units').hidden=false;$('cleans').hidden=$('nav').hidden=true;$('fresh').hidden=$('swfty').hidden=false;$('home').hidden=$('today').hidden=true;$('pick').hidden=$('unit').hidden=true;$('fresh').textContent='';say(t)}
 // A Cleans-only link: the script never sends it the apartments, so the page opens straight on Cleans.
 let only=store.get('only')==='1';
-function cleansOnly(){only=true;store.set('only','1');data=null;document.title=document.querySelector('h1').textContent='Swft Cleans';document.querySelector('meta[name=apple-mobile-web-app-title]')?.setAttribute('content','Swft Cleans');say('');$('fresh').textContent='';$('fresh').hidden=$('nav').hidden=true;show('cleans')}
+function cleansOnly(){only=true;store.set('only','1');data=null;document.title=document.querySelector('h1').textContent='Swft Cleans';document.querySelector('meta[name=apple-mobile-web-app-title]')?.setAttribute('content','Swft Cleans');say('');$('fresh').textContent='';$('fresh').hidden=$('nav').hidden=true;if(S)show('cleans')}
 async function load(){
-  if(only||busy||!KEY||document.hidden||(view==='cleans'&&data))return;busy=true;
+  if(only||busy||!S||document.hidden||(view==='cleans'&&data))return;busy=true;
   if(!data)$('fresh').textContent='Loading…';
-  const c=new AbortController(),w=setTimeout(()=>c.abort(),30000);
+  const ss=sess;
   try{
-    const r=await fetch(API,{method:'POST',body:JSON.stringify({k:KEY}),signal:c.signal,credentials:'omit'}),o=await r.json();
-    if(o.error==='key'){cut();return}
+    const o=await call({});if(ss!==sess)return;
     if(!o.ok)throw new Error('server');
     if(o.only){cleansOnly();return}
-    const txt=JSON.stringify(o.units),first=!data;data={units:o.units,at:Date.now()};store.set('data',JSON.stringify(data));
-    say('');$('fresh').textContent='Live · '+clock(data.at);
-    if(txt!==last||first){last=txt;draw()}
+    got(o.units);
   }catch(e){
+    if(ss!==sess)return;
     const why=e.message==='server'?'The sheet could not be read.':'No connection.';
-    if(data){$('fresh').textContent='Saved copy';say(why+' Showing the copy from '+when(data.at)+'. Codes may have changed since.')}
+    if(data){$('fresh').textContent='Not updated';say(why+' Showing the copy from '+when(data.at)+'. Codes may have changed since.')}
     else{$('fresh').textContent='';say(why+' Trying again by itself.')}
-  }finally{clearTimeout(w);busy=false}
+  }finally{busy=false}
+}
+function got(units){const txt=JSON.stringify(units),first=!data;data={units,at:Date.now()};say('');$('fresh').textContent='Live · '+clock(data.at);if(txt!==last||first){last=txt;draw()}}
+
+/* ---------- PIN ---------- */
+// Asked on every opening and after 5 minutes away. The script checks it, so the page has nothing to show before it is right.
+const AWAY=300000;
+let pin='', pin1='', step=store.get('pin')==='1'?'enter':'check', pinBusy=false, awayAt=0, awayT;
+function lock(){
+  S='';sess++;gen++;data=cl=base=ed=ct=keep=null;last=openK=clErr='';fresh=clBusy=busy=false;asked=[];pend=0;unsure=unsure.concat(waiting);waiting=[];
+  ['cleans','unit','today','area','lst'].forEach(i=>{$(i).textContent='';delete $(i).dataset.k});
+  ['units','cleans','nav','home','fresh','toast'].forEach(i=>$(i).hidden=true);$('fresh').textContent='';say('');
+  pin=pin1='';if(step!=='check')step='enter';askPin();
+}
+function askPin(m,red){
+  $('pin').hidden=false;$('pinR').hidden=true;
+  $('pinH').textContent=step==='choose'?'Choose your PIN':step==='again'?'Type it again':'Enter your PIN';
+  $('pinM').textContent=m||(step==='check'?'Checking your link…':step==='choose'?'6 digits. You type it every time you open the page.':step==='again'?'The same 6 digits, to be sure.':'');$('pinM').className=red?'red':'';
+  $('keys').className=step==='check'?'off':'';dots();
+}
+function dots(){[...$('dots').children].forEach((d,i)=>d.className=i<pin.length?'on':'');$('dots').setAttribute('aria-label',pin.length+' of 6 digits typed');[...$('keys').children].forEach(b=>b.disabled=pinBusy)}
+function digit(d){if(pinBusy||step==='check'||$('pin').hidden)return;pin=d==='del'?pin.slice(0,-1):(pin+d).slice(0,6);dots();if(pin.length===6&&d!=='del')setTimeout(sendPin,120)}
+[1,2,3,4,5,6,7,8,9,'',0,'del'].forEach(d=>{const b=el(d===''?'span':'button',d==='del'?'del':'',d==='del'?'Delete':d);if(d!==''){b.type='button';b.onclick=()=>digit(d)}$('keys').append(b)});
+addEventListener('keydown',e=>{if($('pin').hidden||e.metaKey||e.ctrlKey||e.altKey)return;if(/^\d$/.test(e.key))digit(+e.key);else if(e.key==='Backspace')digit('del')});
+$('pinR').onclick=()=>{$('pinR').hidden=true;sendPin()};
+async function sendPin(){
+  if(pinBusy||S||!KEY)return;
+  if(step==='choose'){
+    if(/^(\d)\1+$/.test(pin)||'01234567890'.includes(pin)||'09876543210'.includes(pin)){pin='';askPin('Too easy to guess. Choose another one.',true);return}
+    pin1=pin;pin='';step='again';askPin();return}
+  if(step==='again'&&pin!==pin1){pin=pin1='';step='choose';askPin('The two were not the same. Start again.',true);return}
+  const body=step==='check'?{a:'pin'}:{a:step==='again'?'setpin':'pin',pin};
+  pinBusy=true;askPin(step==='check'?'':'Checking…');let o;
+  try{o=await call(body)}catch{o={error:'net'}}
+  pinBusy=false;if(!KEY)return;
+  if(o.ok&&S){unlock(o);return}
+  const was=step;pin='';
+  if(o.error==='choose'){step='choose';pin1='';store.set('pin','');askPin(was==='enter'?'Your PIN was reset. Choose a new one.':'');return}
+  if(o.error==='net'||o.error==='busy'||o.error==='fail'||o.ok){if(was==='again'){step='choose';pin1=''}
+    askPin(o.error==='net'?'No connection. The PIN is checked online.':'It could not be checked right now. Try again.',true);if(was==='check')$('pinR').hidden=false;return}
+  if(o.error==='weak'){step='choose';pin1='';askPin('Too easy to guess. Choose another one.',true);return}
+  step='enter';pin1='';
+  if(o.error==='has')askPin('This link already has a PIN. Enter it.',true);
+  else if(o.error==='wrong')askPin('Wrong PIN. '+(o.left===1?'1 try':o.left+' tries')+' left.',true);
+  else if(o.error==='wait')askPin('Too many wrong tries. Try again in '+(o.min===1?'1 minute.':o.min+' minutes.'),true);
+  else askPin();
+}
+function unlock(o){
+  step='enter';pin=pin1='';store.set('pin','1');$('pin').hidden=true;
+  if(o.only){if(o.cleans){take(o.cleans);unsaved(o.cleans)}cleansOnly();return}
+  $('fresh').hidden=false;if(o.units)got(o.units);show(view);if(view==='units')loadCleans(false,true);
 }
 if(!KEY)stop('Open this page from your personal link.');
-else if(only){cleansOnly()}
-else{draw();if(data)$('fresh').textContent='Updating…';load();loadCleans(false,true);setInterval(load,EVERY)}
-document.addEventListener('visibilitychange',()=>{load();loadCleans(true)});addEventListener('online',load);
+else{if(only)cleansOnly();lock();if(step==='check')sendPin();setInterval(load,EVERY)}
+document.addEventListener('visibilitychange',()=>{
+  clearTimeout(awayT);
+  if(document.hidden){awayAt=Date.now();awayT=setTimeout(()=>{if(S)lock()},AWAY);return}
+  if(S&&awayAt&&Date.now()-awayAt>=AWAY)lock();awayAt=0;load();loadCleans(true)});addEventListener('online',load);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
 </script>
 </body>
