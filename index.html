@@ -464,7 +464,7 @@ const left=t=>!t.out||t.out.d<=cl.today, left0=t=>!t||left(t);
 // What one line says: s = state, chip = its text and color, rows = the clean behind it, d = day of the clean.
 function stateOf(u,t,v,rows){
   const T=cl.today,byDay=(a,b)=>a.date+a.time<b.date+b.time?-1:1,late=isLate(t);
-  const set=l=>{l.sort(byDay);const d=l[0].date,no=late||d<T,un=l.filter(r=>r.status==='Assigned');return{s:'set',rows:l,d,at:l[0].time,by:[...new Set(l.map(r=>r.who))],chip:no?['Not done','red']:un.length?[un.some(changed)?'New time not sent':'Message not sent','red']:['Scheduled','am']}};
+  const set=l=>{l.sort(byDay);const d=l[0].date,no=late||d<T,un=l.filter(r=>r.status==='Assigned');return{s:'set',rows:l,d,at:l[0].time,by:[...new Set(l.map(r=>r.who))],chip:no?['Not done','red']:un.length?[un.some(changed)?'New time not sent':'Cleaner wasn\'t informed','red']:['Scheduled','am']}};
   const on=rows.filter(live);if(on.length)return set(on);
   if(v){
     if(v.on){const dust=v.on<=addDays(T,-DUST);return{s:dust?'dust':'ok',d:v.on,rows:rows.filter(r=>r.status==='Done'&&r.date===v.on),chip:dust?['Dusting is recommended','am']:['Ready','ok']}}
@@ -676,7 +676,7 @@ function watch(l){
     const w=timing(x)[0];
     if(st.d&&st.d<T)add('Clean was '+near1(st.d)+', not marked as done');
     else if(w)add(w.s);
-    else if(st.d&&st.d<=soon&&/not sent/.test(st.chip[0]))add(st.chip[0]+' to '+st.by.join(' and '));
+    else if(st.d&&st.d<=soon&&/not sent|informed/.test(st.chip[0]))add(st.chip[0]+': '+st.by.join(' and '));
   });
   Object.keys(none).forEach(d=>{const n=none[d];out.push({t:'No cleaner, '+near(d),s:n.map(x=>x.name).join(', '),d:'d'+d,x:n.length===1?n[0]:null})});
   return out;
@@ -745,7 +745,7 @@ function rows3(h,x,full,bad){
   // Who cleans.
   const same=t&&t.in&&t.out&&t.in.d===t.out.d&&t.in.d>=T;
   if(done&&x.h){if(st.d)tr(h,'Cleaned'+(st.rows.some(r=>r.who)||st.who?' by':''),st.rows.filter(r=>r.who).map(r=>r.who).filter((n,i,l)=>l.indexOf(n)===i).map(n=>full?n:first(n)).join(' + ')||(st.who?(full?st.who:first(st.who)):''),Near(st.d),{notes:[st.s==='ok'&&st.d<=addDays(T,-DUST)&&['Dusting is recommended','am']]})}
-  else if(st.by)tr(h,'Cleaner',st.by.map(n=>full?n:first(n)).join(' + '),(st.d?Near(st.d):'')+(st.at?(st.d?', ':'')+hour(st.at):''),{red:bad||/^Not done|not sent/.test(st.chip[0]),notes:[isExtra(x.o||'')&&['Extra clean']]});
+  else if(st.by)tr(h,'Cleaner',st.by.map(n=>full?n:first(n)).join(' + '),(st.d?Near(st.d):'')+(st.at?(st.d?', ':'')+hour(st.at):''),{red:bad||/^Not done|not sent|informed/.test(st.chip[0]),notes:[isExtra(x.o||'')&&['Extra clean']]});
   else if(st.s==='need')tr(h,'Cleaner','No one yet',same?Near(t.in.d):'',{red:true,notes:[same&&['Same-day checkout']]});
   // Who arrives.
   if(t&&t.in){
