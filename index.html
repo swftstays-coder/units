@@ -26,7 +26,7 @@ header button{width:44px;height:44px;margin-right:-10px;background:none;border:0
 header :focus-visible{outline-color:#fff}
 #fresh{display:block;font-size:14px;line-height:1.3}
 header #mode{display:flex;width:auto;height:44px;margin:0;padding:4px;gap:2px;border-radius:12px;background:#17532a;font-size:14px;font-weight:600}#mode span{display:flex;align-items:center;padding:0 10px;border-radius:9px;color:#fff}#mode .on{background:#fff;color:#1d6330}
-main{max-width:560px;margin:auto;padding:12px 16px calc(40px + env(safe-area-inset-bottom,0px))}
+main{max-width:560px;margin:auto;padding:12px 16px calc(88px + env(safe-area-inset-bottom,0px))}
 #warn{margin:0 0 12px;padding:12px 14px;border-radius:10px;border:1px solid var(--err);color:var(--err);font-weight:600}
 label{display:block;font-size:15px;font-weight:600;margin:16px 0 6px}
 select{width:100%;min-height:56px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font:inherit;color:inherit}
@@ -66,7 +66,8 @@ details>div{padding:0 14px 14px}details p+p,.acts+p{margin-top:10px}
 .note{margin:12px 0 0;padding:12px 14px;border-radius:10px;border:1px solid var(--err);color:var(--err);font-weight:600}
 .edit{border-color:var(--g)}.edit input,.edit select{display:block;width:100%;min-height:48px;margin-top:6px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;font:inherit;font-weight:400}.lab{margin-top:14px!important;font-size:15px;font-weight:600}
 .edit input[type=date],.edit input[type=time]{-webkit-appearance:none;appearance:none;max-width:100%;text-align:start}.edit input::-webkit-date-and-time-value{text-align:start}.two{display:flex;gap:8px;margin-top:6px}.two .btn{flex:1}
-#toast{position:fixed;z-index:2;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:528px;margin:auto;padding:14px 16px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:600;text-align:center}#toast button{min-height:44px;margin:-10px -6px -10px 10px;padding:0 12px;border:0;background:none;color:inherit;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+#pill{position:fixed;z-index:2;right:max(16px,calc(50vw - 264px));bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:8px;min-height:50px;padding:0 18px;border:0;border-radius:25px;background:var(--g);color:var(--on);font-weight:600;box-shadow:0 2px 10px #0006}#pill[hidden]{display:none}
+#toast{position:fixed;z-index:4;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:528px;margin:auto;padding:14px 16px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:600;text-align:center}#toast button{min-height:44px;margin:-10px -6px -10px 10px;padding:0 12px;border:0;background:none;color:inherit;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .bad{border-color:var(--err);color:var(--err)}.btn:disabled{opacity:.5}.sh{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:46px;padding:8px 14px;border:0;background:none;font:inherit;color:inherit;text-align:start}.sh::after{content:"";flex:none;width:9px;height:9px;margin:-5px 4px 0 12px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}.sh[aria-expanded=true]::after{transform:rotate(225deg);margin-top:5px}
 #tabs button{font-size:14px;line-height:1.2}.sh{scroll-margin-top:calc(176px + env(safe-area-inset-top,0px))}
 .pct{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px}.pct b{font-size:17px}.meter{display:flex;gap:2px;height:12px;margin:10px 0 12px;border-radius:6px;overflow:hidden;background:var(--soft)}.meter i.g{background:light-dark(#2e8b45,#5cc274)}.meter i.a{background:light-dark(#e0a12e,#ffc46b)}.meter i.r{background:light-dark(#d5473c,#ff9d94)}
@@ -86,14 +87,17 @@ details>div{padding:0 14px 14px}details p+p,.acts+p{margin-top:10px}
 #pin{max-width:300px;margin:0 auto;text-align:center}#pin img{display:block;width:96px;height:auto;margin:12px auto 10px}#pin h2{margin:0;font-size:22px;line-height:1.25}#pinM{min-height:44px;margin:6px 0 0;font-size:15px;color:var(--mut)}#pinM.red{color:var(--err);font-weight:600}
 #dots{display:flex;justify-content:center;gap:14px;margin:10px 0 20px}#dots i{width:16px;height:16px;border:2px solid var(--g);border-radius:50%}#dots i.on{background:var(--g)}
 #keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}#keys button{min-height:58px;border:1px solid var(--line);border-radius:12px;background:var(--soft);font-size:24px;font-weight:600;touch-action:manipulation;user-select:none;-webkit-user-select:none}#keys button:active{background:var(--g);color:var(--on)}#keys button:disabled{opacity:.4}#keys .del{font-size:15px}#keys.off{visibility:hidden}
-.cal{--nw:96px;position:relative;margin-top:12px;overflow:auto;max-height:calc(100dvh - 290px);min-height:260px;border:1px solid var(--line);border-radius:12px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-.cr{display:flex;height:42px;border-bottom:1px solid var(--line)}.cn{position:sticky;left:0;z-index:2;flex:0 0 var(--nw);display:flex;align-items:center;padding:0 6px 0 10px;background:var(--bg);border-right:1px solid var(--line);font-size:13px;font-weight:600;line-height:1.2}
-.ch{position:sticky;top:0;z-index:3;height:56px;background:var(--bg)}.cd{flex:0 0 46px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-right:1px solid var(--line);line-height:1.15}.cd small{font-size:11px;color:var(--mut)}.cd b{font-size:16px}.cd.we{background:var(--soft)}.cd.now{background:var(--g);color:var(--on)}.cd.now small{color:inherit}
-.ca{height:26px;background:var(--soft);border-bottom:1px solid var(--line)}.ca span{position:sticky;left:0;display:inline-block;padding:3px 10px;font-size:13px;font-weight:600;color:var(--mut)}
-.ct{position:relative;flex:1;background:linear-gradient(to right,transparent var(--now),var(--okb) var(--now),var(--okb) calc(var(--now) + 46px),transparent calc(var(--now) + 46px)),repeating-linear-gradient(to right,transparent 0 45px,var(--line) 45px 46px)}
-.cb,.cx{position:absolute;top:5px;height:31px;overflow:hidden;font-size:13px;white-space:nowrap}.cb{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:0 4px 0 8px;border:0;border-radius:8px;background:#24793a;color:#fff;font-weight:600;text-align:start}.cb>span{overflow:hidden;text-overflow:ellipsis}.cb.cutl{border-radius:0 8px 8px 0}.cb.raw{background:#5a675f}.cb.on{outline:3px solid var(--ink);outline-offset:-1px;z-index:1}
-.cx{padding:6px 8px;border:1px solid var(--line);border-radius:8px;color:var(--mut);background:repeating-linear-gradient(135deg,var(--soft) 0 6px,var(--bg) 6px 12px)}
-.mk{flex:none;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;font-size:13px;font-weight:700;font-style:normal;line-height:1}.mk.no{background:#b3261e;color:#fff}.mk.set{background:#ffc46b;color:#3a2600;font-size:18px}.mk.ok{background:#fff;color:#1d6330;box-shadow:inset 0 0 0 1px #1d6330}.mk.lr{background:#5a675f}.mk.lb,.mk.lx,.mk.lr{width:22px;height:14px;border-radius:4px}.mk.lb{background:#24793a}.mk.lx{border:1px solid var(--line);background:repeating-linear-gradient(135deg,var(--soft) 0 4px,var(--bg) 4px 8px)}
+.cal,.calh{--cb:light-dark(#fff,#13161c);--cl:light-dark(#e6e7ea,#414347);--ci:light-dark(#191b1f,#f3f4f6);--cm:light-dark(#53575b,#d3d6da);--cp:light-dark(#f4f5f6,#1e2128)}
+.calh{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:12px;padding:2px 6px;border:1px solid var(--cl);border-bottom:0;border-radius:12px 12px 0 0;background:var(--cb);color:var(--ci);font-size:15px}.calh b{min-width:124px;text-align:center}.calh button{min-width:40px;min-height:44px;padding:0 6px;border:0;border-radius:8px;background:none;color:inherit;font-size:26px;line-height:1}.calh button:disabled{opacity:.3}.calh .td{padding:0 10px;font-size:15px;font-weight:600}
+.cal{--nw:96px;--sh:polygon(14px 0,calc(100% - 3px) 0,calc(100% - .5px) 3px,calc(100% - 10px) calc(100% - 2px),calc(100% - 14px) 100%,3px 100%,.5px calc(100% - 3px),10px 2px);position:relative;overflow:auto;max-height:calc(100dvh - 300px);min-height:260px;border:1px solid var(--cl);border-radius:0 0 12px 12px;background:var(--cb);color:var(--ci);overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.cr{display:flex;height:48px;border-bottom:1px solid var(--cl)}.cr:last-child{border-bottom:0}.cn{position:sticky;left:0;z-index:2;flex:0 0 var(--nw);display:flex;align-items:center;padding:0 6px 0 10px;background:var(--cb);border-right:1px solid var(--cl);font-size:13px;font-weight:500;line-height:1.2}
+.ch{position:sticky;top:0;z-index:3;height:60px;background:var(--cb)}.ch .cn{align-items:flex-end;padding-bottom:9px;color:var(--cm);font-weight:400}.cd{position:relative;flex:0 0 54px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:5px;line-height:1.2}.cd small{font-size:12px;color:var(--cm)}.cd b{font-size:15px;font-weight:700}.cd em{position:absolute;left:6px;top:2px;font-style:normal;font-size:12px;font-weight:600;white-space:nowrap}.cd span{display:flex;flex-direction:column;align-items:center;width:42px;padding:1px 0 2px}.cd.now span{width:100%;border-radius:6px 6px 6px 0;background:#6abf9c}.cd.now small,.cd.now b{color:#191b1f}.cd.old b{color:var(--cm)}
+.ct{position:relative;flex:1;background:linear-gradient(to right,transparent var(--now),#6abf9c var(--now) calc(var(--now) + 2px),transparent calc(var(--now) + 2px)),repeating-linear-gradient(to right,transparent 0 53px,var(--cl) 53px 54px),linear-gradient(to right,var(--cp) var(--now),transparent var(--now))}
+.cb,.cx{position:absolute;top:8px;height:32px;display:flex;align-items:center;gap:6px;padding:0 15px 0 17px;border:0;clip-path:var(--sh);font-size:14px;font-weight:500;white-space:nowrap;text-align:start;color:#fff}.cb.tiny{padding:0 11px 0 14px;gap:3px;font-size:13px}.cb>span,.cx>span{position:sticky;left:calc(var(--nw) + 14px);min-width:0;overflow:hidden;text-overflow:ellipsis}.cb>.sp{flex:1}.cb>svg{flex:none;width:17px;height:17px;fill:currentColor}.cb>.bk{position:static;flex:none;font-weight:800;font-size:15px;overflow:visible}.av{flex:none;display:flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#ffffff33;font-size:10px;font-style:normal;font-weight:700}
+.air{background:#2c8279}.bdc{background:light-dark(#003580,#1a4a9e)}.oth{background:#6b4e9b}.cx{background:light-dark(#c4c8ce,#52565c);color:light-dark(#191b1f,#fff)}
+.cb.past{background:var(--cl);color:var(--cm)}.cb.past::before{content:"";position:absolute;inset:1px;z-index:-1;clip-path:var(--sh);background:var(--cb)}.cb.past{isolation:isolate}.cb.past .av{background:var(--cl)}
+.cb.on{box-shadow:inset 0 3px 0 #ffc46b,inset 0 -3px 0 #ffc46b}.cb:focus-visible{outline:0;box-shadow:inset 0 0 0 3px #ffc46b}
+.mk{flex:none;display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;font-size:12px;font-weight:700;font-style:normal;line-height:1}.mk.no{background:#b3261e;color:#fff;box-shadow:0 0 0 1px #fff}.mk.set{background:#ffc46b;color:#3a2600;font-size:17px}.mk.ok{background:#fff;color:#1d6330;box-shadow:inset 0 0 0 1px #1d6330}.mk.air,.mk.bdc,.mk.oth,.mk.lx{width:22px;height:14px;border-radius:4px}.mk.lx{background:light-dark(#c4c8ce,#52565c)}
 .leg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:13px;color:var(--mut)}.leg span{display:inline-flex;align-items:center;gap:6px}.cp{position:sticky;bottom:12px;z-index:3;background:var(--bg);border-color:var(--g)}.cp .tr{margin-top:4px}.cp .pct{align-items:center}
 .man.edit{border-color:var(--line)}
 </style>
@@ -115,6 +119,7 @@ details>div{padding:0 14px 14px}details p+p,.acts+p{margin-top:10px}
   </div>
   <div id="cleans" hidden></div>
 </main>
+<button id="pill" type="button" hidden></button>
 <p id="toast" role="status" hidden></p>
 <script>
 const API='https://script.google.com/macros/s/AKfycbz-g85InTFdCz3iMBM-hsMXtBwZLZpCu2ziGebmunmC_1zeJ1OSpsmxqeATT-kfYl8/exec', EVERY=20000;
@@ -153,8 +158,8 @@ const blank=t=>!t||/^n\/?a$/i.test(t);
 /* ---------- Occupied or not ---------- */
 // Short coloured flags: red = missing, amber = waiting or check, green = fine.
 const tag=(t,c)=>el('span','tag '+c,t);
-// t = arrival time from the Tally form, f = form done or pending.
-const eta=b=>b.t==='?'?['Arrival time not read','am']:b.t?['Arrives '+b.t,'ok']:b.f==='pending'?['Tally form not submitted yet','red']:['Arrival time not submitted yet','am'];
+// t = arrival time from the Tally form, f = form done or pending, air = the new form, where the time is the landing at Cairo Airport.
+const eta=b=>b.t==='?'?['Arrival time not read','am']:b.t?[(b.air?'Lands at Cairo Airport ':'Arrives ')+b.t,'ok']:b.f==='pending'?['Tally form not submitted yet','red']:['Arrival time not submitted yet','am'];
 const etaTag=b=>tag(...eta(b));
 function stay(s){
   if(s.now)return{busy:true,big:'Occupied until '+day(s.now.z),who:s.now.g};
@@ -325,17 +330,17 @@ const span=u=>(u.beds<=1?2:u.beds===2?3:4)*60;
 const gname=n=>{const w=n.trim().split(/\s+/);return w[0].replace(/\W/g,'').length<3&&/^[\x00-\x7F]+$/.test(w[0])&&w[1]?w[0]+' '+w[1]:w[0]};
 const hourOf=m=>m===1440?'midnight':t12(m).replace(':00','');
 // Leaves: the time agreed on Hospitable, otherwise 11 AM. Arrives: the time typed here by the team, then the agreed time, then the one in the form.
-const outAt=b=>agm(b)==null?660:Math.max(660,agm(b)), inAt=b=>b.m||agm(b)==null?mins(b.t):agm(b);
+const outAt=b=>agm(b)==null?660:Math.max(660,agm(b)), inAt=b=>b.m||agm(b)==null?mins(b.t):agm(b), comes=b=>b.air&&agm(b)==null?' lands at ':' arrives at ';
 function warnings(u,t,date,time,who,cleanId){
   const w=[],m=mins(time),end=m+span(u),add=(k,s)=>w.push({k,s});if(!date||m==null)return w;
   if(!t&&!isExtra(cleanId))add('Booking changed','The booking for this clean was changed or cancelled.');
   const o=t&&t.out,n=t&&t.in,a=n&&inAt(n);
-  if(o&&n&&o.d===n.d&&a!=null&&a<outAt(o))add('Guests overlap',gname(n.g)+' arrives at '+hourOf(a)+', but '+gname(o.g)+' is inside until '+hourOf(outAt(o))+'.');
+  if(o&&n&&o.d===n.d&&a!=null&&a<outAt(o))add('Guests overlap',gname(n.g)+comes(n)+hourOf(a)+', but '+gname(o.g)+' is inside until '+hourOf(outAt(o))+'.');
   else{
     if(o&&date<o.d)add('Clean too early',gname(o.g)+' only leaves on '+dayName(o.d)+', so the clean must be later.');
     else if(o&&date===o.d&&m<outAt(o))add('Clean too early',gname(o.g)+' is inside until '+hourOf(outAt(o))+', so the clean must be later.');
     if(n&&date>n.d)add('Clean too late',gname(n.g)+' arrives on '+dayName(n.d)+', so the clean must be earlier.');
-    else if(n&&date===n.d&&m>=(a==null?900:a))add('Clean too late',a==null?'Check-in opens at 3 PM, so the clean must be earlier.':gname(n.g)+' arrives at '+hourOf(a)+', so the clean must be earlier.'); // only the two times, never how long a clean takes (Mahmoud)
+    else if(n&&date===n.d&&m>=(a==null?900:a))add('Clean too late',a==null?'Check-in opens at 3 PM, so the clean must be earlier.':gname(n.g)+comes(n)+hourOf(a)+', so the clean must be earlier.'); // only the two times, never how long a clean takes (Mahmoud)
   }
   who.forEach(n=>cl.rows.forEach(r=>{
     if(r.who!==n||r.clean===cleanId||r.date!==date||!/^(Assigned|Sent|Confirmed)$/.test(r.status))return;
@@ -353,7 +358,7 @@ async function call(body,keep){
   // keepalive: a save still goes out when the phone switches to WhatsApp.
   try{const r=await fetch(API,{method:'POST',body:JSON.stringify({k:KEY,s:S,...body}),signal:c.signal,credentials:'omit',keepalive:!!keep}),o=await r.json();if(ss===sess){if(o.error==='key')cut();else if(o.error==='pin'&&S)lock();else if(o.s)S=o.s}return o}finally{clearTimeout(w)}
 }
-function take(o){cl={today:o.today,noPlan:o.noPlan,noTicks:o.noTicks,noContacts:o.noContacts,noAgreed:o.noAgreed,noFill:o.noFill,cal:o.cal,vacant:o.vacant||[],units:o.units,cleaners:o.cleaners,rows:o.rows};clAt=Date.now();fresh=true}
+function take(o){cl={today:o.today,noTicks:o.noTicks,noContacts:o.noContacts,noAgreed:o.noAgreed,noFill:o.noFill,cal:o.cal,vacant:o.vacant||[],units:o.units,cleaners:o.cleaners,rows:o.rows};clAt=Date.now();fresh=true}
 let clErr='', fresh=false, pend=0, gen=0, base=null, queue=Promise.resolve();
 // After a lock: was the last change really saved?
 let waiting=[], unsure=[];
@@ -514,15 +519,14 @@ function drawCleans(){
   if(clErr){const p=el('p','note',clErr);p.setAttribute('role','alert');box.append(p)}
   if(!cl){if(!clErr)box.append(el('p','sub','Loading the cleans…'));return}
   if(!fresh&&!clErr)box.append(el('p','sub','Updating…'));
-  if(cl.noPlan)box.append(el('p','note','Apartment Readiness in Ops Hub could not be read, so cleans planned there show here as "Assign cleaner?". Check it before setting a cleaner.'));
   if(cl.noFill)box.append(el('p','note','Saved here, but Ops Hub could not be filled. It is tried again by itself. If this stays, tell Claude.'));
   if(cl.noTicks)box.append(el('p','note','Ready to host in Ops Hub could not be read, so new ticks there may be missing here.'));
   const stop=cl.rows.filter(r=>r.status==='To cancel');
   if(stop.length){box.append(el('h2','sec','Tell them it is cancelled'));stop.forEach(r=>{const c=el('section','card');c.append(el('b','',r.who),el('p','',r.apt+', '+dayName(r.told.slice(0,10))));const a=el('div','acts');send(a,[r],'Send on WhatsApp');a.append(btn('Told, remove','',()=>setTo([r],'Removed')));c.append(a);if(isTmp(r))off(c);box.append(c)})}
 
   // Always in reach at the top: the Hospitable calendar, and the way back.
-  const top=el('div'),cb=el('button','btn'+(calOpen?'':' fill'));top.id='top';cb.type='button';cb.id='calb';cb.innerHTML=calOpen?ICON.back:ICON.cal;cb.append(calOpen?'Back to cleans':'Calendar');
-  cb.onclick=()=>{calOpen=!calOpen;ed=ct=tm=null;calPick=null;drawCleans();scrollTo(0,0)};top.append(cb);box.append(top);
+  const top=el('div'),cb=el('button','btn'+(calOpen?'':' fill'));top.id='top';cb.type='button';cb.id='calb';cb.innerHTML=calOpen?ICON.back:ICON.cal;cb.append(calOpen?'Back to '+(calFrom.v==='units'?'Swft Units':'cleans'):'Calendar');
+  cb.onclick=()=>calOpen?closeCal():openCal();top.append(cb);box.append(top);
   if(calOpen){calendar(box);return}
   const bar=el('div');bar.id='tabs';
   const tab=(id,name)=>{const b=el('button','',name);b.type='button';b.setAttribute('aria-pressed',part===id);b.onclick=()=>{part=id;ed=ct=tm=null;openK='';drawCleans();scrollTo(0,0)};bar.append(b)};
@@ -563,10 +567,15 @@ function drawCleans(){
   }
 }
 /* ---------- Calendar ---------- */
-// The Hospitable calendar: one row per apartment, one column per day. A stay starts in the middle of the check-in day and ends in the middle of the checkout day, so a turnover shows as a gap.
-const ICON={cal:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 2v5M16 2v5"/></svg>',back:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg>'};
-let calOpen=false, calPick=null, calAt=null, calArea='';
-const CW=46, BACK=2, AHEAD=45, gap=(a,b)=>Math.round((new Date(b+'T12:00:00Z')-new Date(a+'T12:00:00Z'))/864e5);
+// The Hospitable calendar in Hospitable's own look (colors measured there 2 Jan 2027): one row per apartment, one column per day.
+const ICON={air:'<svg viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M10.5,14.18C9.59,13.05 9.06,12.06 8.88,11.21C8.7,10.52 8.77,9.98 9.08,9.57C9.4,9.09 9.88,8.86 10.5,8.86C11.12,8.86 11.6,9.09 11.92,9.57C12.23,9.98 12.3,10.52 12.12,11.21C11.92,12.08 11.39,13.07 10.5,14.18ZM16.95,14.94C16.82,15.77 16.25,16.46 15.47,16.8C13.96,17.45 12.46,16.41 11.18,15C13.3,12.36 13.69,10.31 12.78,8.98C12.25,8.22 11.48,7.85 10.5,7.85C8.52,7.85 7.44,9.51 7.86,11.44C8.11,12.48 8.77,13.67 9.82,15C9.16,15.72 8.54,16.23 7.99,16.55C7.56,16.78 7.15,16.92 6.76,16.96C4.96,17.22 3.55,15.49 4.2,13.7C4.28,13.47 4.46,13.05 4.77,12.4L4.78,12.36C5.76,10.24 6.96,7.84 8.33,5.17L8.36,5.08L8.75,4.33C9.06,3.79 9.18,3.54 9.66,3.24C9.89,3.1 10.18,3.03 10.5,3.03C11.14,3.03 11.64,3.4 11.85,3.7C11.96,3.86 12.08,4.07 12.24,4.33L12.62,5.06L12.67,5.17C14.04,7.84 15.23,10.24 16.21,12.36L16.23,12.38L16.59,13.19L16.8,13.7C16.96,14.11 17,14.52 16.95,14.94ZM17.77,13.35C17.64,12.96 17.43,12.5 17.16,11.95L17.16,11.94C15.9,9.27 14.72,6.86 13.6,4.71L13.53,4.6C12.73,2.97 12.16,2 10.5,2C8.86,2 8.17,3.13 7.45,4.6L7.4,4.71C6.28,6.86 5.1,9.27 3.84,11.94L3.84,11.97L3.47,12.79C3.32,13.12 3.25,13.3 3.23,13.35C2.33,15.83 4.2,18 6.46,18C6.48,18 6.55,18 6.64,17.98L6.88,17.98C8.06,17.84 9.27,17.1 10.5,15.77C11.73,17.1 12.94,17.84 14.12,17.98L14.36,17.98C14.45,18 14.52,18 14.54,18C16.8,18 18.67,15.83 17.77,13.35Z"/></svg>',cal:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 2v5M16 2v5"/></svg>',back:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg>'};
+let calOpen=false, calPick=null, calAt=null, calArea='', calFrom={v:'cleans',y:0};
+// On every page a small Calendar button stays at the bottom while scrolling. It hides while the large one at the top of Cleans is in view, while the calendar is open and while something is typed.
+function openCal(){const f={v:view,y:scrollY};if(view!=='cleans')show('cleans');calFrom=f;calOpen=true;ed=ct=tm=null;calPick=null;drawCleans();scrollTo(0,0);pill()}
+function closeCal(){const f=calFrom;calFrom={v:'cleans',y:0};calOpen=false;calPick=null;if(f.v==='units')show('units');else drawCleans();scrollTo(0,f.y);pill()}
+function pill(){const b=$('calb'),r=b&&view==='cleans'?b.getBoundingClientRect():null,seen=r&&r.height&&r.top>=50&&r.bottom<=innerHeight;$('pill').hidden=!S||calOpen||!!form()||!!seen||(view==='units'&&!data)}
+addEventListener('scroll',pill,{passive:true});addEventListener('resize',pill);setInterval(pill,500);
+const CW=54, BACK=3, AHEAD=57, gap=(a,b)=>Math.round((new Date(b+'T12:00:00Z')-new Date(a+'T12:00:00Z'))/864e5);
 // What is known here about the clean after a stay: ok = cleaned or not needed, set = a cleaner is set, no = nobody yet, '' = nothing to plan here.
 function after(u,s){
   if(u.own)return['','The owner cleans here'];
@@ -584,33 +593,45 @@ function calendar(box){
   if(!k)return;
   const of=id=>k.units.find(x=>x.id===id)||{s:[],x:[]},areas=[...new Set(cl.units.map(u=>u.area))].sort();if(!areas.includes(calArea))calArea='';
   const pick=el('div','sel'),sl=el('select');sl.setAttribute('aria-label','Area');fill(sl,'All areas',areas.map(a=>[a,a]),calArea);sl.onchange=()=>{calArea=sl.value;calPick=null;drawCleans()};pick.append(sl);pick.style.marginTop='12px';box.append(pick);
-  const leg=el('div','leg');[['lb','Booked'],['lx','Blocked'],['no','No cleaner yet'],['set','Cleaner set'],['ok','Cleaned'],...(k.at&&k.units.some(x=>x.s.some(y=>y[4]))?[['lr','Only in Raw Bookings']]:[])].forEach(([c,t])=>{const i=el('span');i.append(mark(c),t);leg.append(i)});box.append(leg);
+  const list=cl.units.filter(u=>!calArea||u.area===calArea).sort((a,b)=>a.name<b.name?-1:1);
+  const leg=el('div','leg');[['air','Airbnb'],['bdc','Booking.com'],...(k.units.some(x=>x.s.some(y=>chan(y)==='oth'))?[['oth','Other booking']]:[]),['lx','Blocked'],['no','No cleaner yet'],['set','Cleaner set'],['ok','Cleaned']].forEach(([c,t])=>{const i=el('span');i.append(mark(c),t);leg.append(i)});
   const sc=el('div','cal'),g=el('div','cg');sc.tabIndex=0;sc.setAttribute('role','region');sc.setAttribute('aria-label','Calendar, scroll sideways for more days');g.style.width='calc(var(--nw) + '+N*CW+'px)';
-  const hd=el('div','cr ch');hd.append(el('b','cn',''));
-  for(let i=0;i<N;i++){const d=addDays(from,i),x=new Date(d+'T12:00:00'),c=el('span','cd'+(d===T?' now':'')+(/^(5|6)$/.test(x.getDay())?' we':''));c.append(el('small','',d===T?'Today':x.toLocaleDateString('en-GB',{weekday:'short'})),el('b','',x.getDate()),el('small','',x.toLocaleDateString('en-GB',{month:'short'})));hd.append(c)}
-  g.append(hd);let was='';
-  cl.units.filter(u=>!calArea||u.area===calArea).sort((a,b)=>a.area<b.area?-1:a.area>b.area?1:a.name<b.name?-1:1).forEach(u=>{
-    if(u.area!==was&&!calArea){was=u.area;const a=el('div','ca');a.append(el('span','',u.area));g.append(a)}
+  // Month, arrows and Today, as in Hospitable. They only move the days into view.
+  const D=i=>addDays(from,i),month=d=>new Date(d+'T12:00:00').toLocaleDateString('en-GB',{month:'long',year:'numeric'}),starts=[0];for(let i=1;i<N;i++)if(D(i).slice(8)==='01')starts.push(i);
+  const nav=el('div','calh'),mo=el('b'),arrow=(t,l,f)=>{const b=el('button','',t);b.type='button';b.setAttribute('aria-label',l);b.onclick=f;return b},first1=()=>Math.round(sc.scrollLeft/CW),go=i=>sc.scrollTo({left:i*CW,behavior:'smooth'});
+  const pv=arrow('‹','Month before',()=>go([...starts].reverse().find(i=>i<first1())||0)),nx=arrow('›','Next month',()=>{const i=starts.find(i=>i>first1());if(i)go(i)}),td=arrow('Today','Go to today',()=>go(BACK-1));td.className='td';
+  const label=()=>{const i=Math.min(N-1,first1());mo.textContent=month(D(i));pv.disabled=sc.scrollLeft<2;nx.disabled=!starts.some(x=>x>i)||sc.scrollLeft>=sc.scrollWidth-sc.clientWidth-2};sc.onscroll=label;
+  nav.append(pv,mo,nx,td);
+  const hd=el('div','cr ch');hd.append(el('span','cn',list.length+(list.length===1?' property':' properties')));
+  for(let i=0;i<N;i++){const d=D(i),x=new Date(d+'T12:00:00'),c=el('div','cd'+(d===T?' now':d<T?' old':'')),q=el('span');if(starts.includes(i)&&!(i===0&&starts[1]<3))c.append(el('em','',month(d)));q.append(el('small','',x.toLocaleDateString('en-GB',{weekday:'short'})),el('b','',x.getDate()));if(d===T)c.setAttribute('aria-label','Today');c.append(q);hd.append(c)}
+  g.append(hd);
+  list.forEach(u=>{
     const o=of(u.id),row=el('div','cr'),tr0=el('div','ct');row.append(el('b','cn',u.name),tr0);tr0.style.setProperty('--now',(BACK*CW)+'px');
-    o.x.forEach(x=>{const a=Math.max(0,gap(from,x[0])+.5),z=Math.min(N,gap(from,x[1])+.5);if(z<=a)return;const b=el('span','cx');b.style.left=a*CW+'px';b.style.width=(z-a)*CW-2+'px';if((z-a)*CW>70)b.textContent='Blocked';b.title='Blocked in Hospitable';tr0.append(b)});
+    // A stay starts a quarter into the check-in day and ends a third into the checkout day, so two guests on one day fit into each other.
+    const spot=(b,a0,z0)=>{const a=Math.max(0,gap(from,a0)+.27),z=Math.min(N,gap(from,z0)+.33);if(z<=a)return 0;b.style.left=a*CW+'px';b.style.width=(z-a)*CW+'px';tr0.append(b);return(z-a)*CW};
+    o.x.forEach(x=>{const b=el('div','cx');if(spot(b,x[0],x[1])>80)b.append(el('span','','Blocked'));b.title='Blocked in Hospitable'});
     o.s.forEach(s=>{
-      const a=Math.max(0,gap(from,s[1])+.5),z=Math.min(N,gap(from,s[2])+.5);if(z<=a)return;
-      const id=u.id+s[1]+s[3],b=el('button','cb'+(calPick===id?' on':'')+(s[4]?' raw':'')+(gap(from,s[1])<0?' cutl':'')),end=gap(from,s[2])<N;b.type='button';b.style.left=a*CW+'px';b.style.width=(z-a)*CW-2+'px';
-      b.append(el('span','',gname(s[0])));const [st,say1]=after(u,s);if(end&&st)b.append(mark(st));
-      b.setAttribute('aria-label',u.name+', '+s[0]+', '+dayName(s[1])+' to '+dayName(s[2])+(say1?', '+say1:''));
-      b.onclick=()=>{calPick=calPick===id?null:id;drawCleans()};tr0.append(b);
+      const id=u.id+s[1]+s[3],ch=chan(s),b=el('button','cb '+ch+(s[2]<T?' past':'')+(calPick===id?' on':'')),w=spot(b,s[1],s[2]);if(!w)return;b.type='button';if(w<80)b.classList.add('tiny');
+      const [st,say1]=after(u,s);if(w>140)b.append(el('i','av',s[0].split(/\s+/).filter(Boolean).slice(0,2).map(p=>[...p][0]).join('').toUpperCase()));
+      b.append(el('span','',gname(s[0])),el('i','sp'));
+      if(w>100){if(ch==='air')b.insertAdjacentHTML('beforeend',ICON.air);if(ch==='bdc')b.append(el('span','bk','B.'))}
+      if(gap(from,s[2])<N&&st)b.append(mark(st));
+      b.setAttribute('aria-label',u.name+', '+s[0]+', '+CHAN[ch]+', '+dayName(s[1])+' to '+dayName(s[2])+(say1?', '+say1:''));
+      b.onclick=()=>{calPick=calPick===id?null:id;drawCleans()};
       if(calPick===id)g.pick={u,s,say:say1,st};
     });
     g.append(row);
   });
-  sc.append(g);box.append(sc);if(calAt){const [x,y]=calAt;sc.scrollLeft=x;sc.scrollTop=y}
+  sc.append(g);box.append(nav,sc,leg);if(calAt){const [x,y]=calAt;sc.scrollLeft=x;sc.scrollTop=y}else sc.scrollLeft=(BACK-1)*CW;label();
   const own=cl.units.filter(u=>of(u.id).none).map(u=>u.name);if(k.at&&own.length)box.append(el('p','sub','Not in Hospitable, so these show the bookings in Raw Bookings only: '+own.join(', ')));
   if(g.pick){
     const {u,s,say:w,st}=g.pick,c=el('section','card cp'),i=u.turns.find(t=>t.in&&(t.in.u===s[3]||(t.in.d===s[1]&&t.in.g===s[0])));
     const h=el('div','pct'),x=btn('Close','',()=>{calPick=null;drawCleans()});h.append(el('b','',u.name),x);c.append(h);
-    tr(c,'Guest',s[0]);tr(c,'Check-in','',dayAt(s[1],i&&s[1]>=T?inAt(i.in):null));tr(c,'Checkout','',Near(s[2]));if(w)tr(c,w,'','',{red:st==='no'});
+    tr(c,'Guest',s[0],CHAN[chan(s)]);tr(c,'Check-in','',dayAt(s[1],i&&s[1]>=T?inAt(i.in):null),{notes:[i&&i.in.air&&s[1]>=T&&inAt(i.in)===mins(i.in.t)&&['Landing time at Cairo Airport']]});tr(c,'Checkout','',Near(s[2]));if(w)tr(c,w,'','',{red:st==='no'});
     if(s[4])c.append(el('p','sub','Only in Raw Bookings, not a booking in Hospitable.'));box.append(c)}
 }
+// The booking site, from the reservation number.
+const CHAN={air:'Airbnb',bdc:'Booking.com',oth:'Other booking'},chan=s=>/^HM[A-Z0-9]{6,}$/.test(s[3])?'air':/^\d{9,}$/.test(s[3])?'bdc':'oth';
 const mark=c=>{const i=el('i','mk '+c,{no:'!',set:'•',ok:'✓'}[c]||'');i.setAttribute('aria-hidden','true');return i};
 
 /* ---------- Dashboard ---------- */
@@ -649,7 +670,7 @@ function watch(l){
   l.forEach(x=>{
     const {t,st}=x,late=isLate(t),d=late?'late':'d'+t.in.d;if(/^(ok|skip)$/.test(st.s))return;
     const add=s=>out.push({t:x.name+', '+near(t.in.d),s,d,x});
-    if(late)return add((st.s==='need'?'No cleaner set':'Clean not marked as done')+(eta(t.in)[1]==='ok'?', guest arrives '+t.in.t:', check-in day has started'));
+    if(late)return add((st.s==='need'?'No cleaner set':'Clean not marked as done')+(eta(t.in)[1]==='ok'?', guest '+(t.in.air?'lands ':'arrives ')+t.in.t:', check-in day has started'));
     if(t.out&&t.in.d<t.out.d)return add('Two bookings overlap');
     if(st.s==='need'){if(t.in.d<=soon)(none[t.in.d]=none[t.in.d]||[]).push(x);return}
     const w=timing(x)[0];
@@ -730,7 +751,7 @@ function rows3(h,x,full,bad){
   if(t&&t.in){
     const n=t.in,e=eta(n)[1],m=n.d>=T?inAt(n):mins(n.t),g=n.ag&&n.d>=T,form=mins(n.t);
     tr(h,n.d<T?'Guest checked in':'Guest checking in',nm(n.g),dayAt(n.d,m),{notes:[
-      n.m&&n.d>=T&&['Time set by '+n.m],!n.m&&g&&[agm(n)==null?'Early check-in agreed, time not given':form!=null&&form!==agm(n)?'Early check-in agreed, form says '+hourOf(form):'Early check-in'],
+      n.m&&n.d>=T&&['Time set by '+n.m],n.air&&m!=null&&m===form&&['Landing time at Cairo Airport'],!n.m&&g&&[agm(n)==null?'Early check-in agreed, time not given':form!=null&&form!==agm(n)?'Early check-in agreed, '+(n.air?'lands at ':'form says ')+hourOf(form):'Early check-in'],
       m==null&&(!fin||n.d<=addDays(T,1))&&[n.t==='?'?'Arrival time not read':n.f==='pending'?'Tally not submitted':'Arrival time not submitted',e]]});
   }else if(x.nx)tr(h,'Guest checking in',nm(x.ng),Near(x.nx));
   else if(x.h)none();
@@ -802,7 +823,7 @@ function arrival(u,n){
   if(!tm||tm.u!==n.u){d.append(btn(mins(n.t)==null?'Set arrival time':'Change arrival time','',()=>{const m=mins(n.t);tm={u:n.u,v:m==null?'':('0'+Math.floor(m/60)).slice(-2)+':'+('0'+m%60).slice(-2)};drawCleans();$('tmi').focus()}));return d}
   const f=el('form'),w=el('label','lab','Arrival time of '+gname(n.g)+', '+near(n.d)),i=el('input'),a=el('div','acts'),ok=el('button','btn fill','Save');ok.type='submit';f.noValidate=true;
   Object.assign(i,{type:'time',id:'tmi',value:tm.v,step:300});i.oninput=()=>{tm.v=i.value;ok.disabled=!tm.v};ok.disabled=!tm.v;w.style.display='block';w.append(i);a.append(ok);
-  const go=time=>{tm=null;save({op:'arrive',u:n.u,time},()=>cl.units.forEach(y=>y.turns.forEach(t=>{if(t.in&&t.in.u===n.u){if(time)Object.assign(t.in,{t:t12(time),m:'you'});else Object.assign(t.in,{t:'',m:''})}})));toast(u.name+(time?': arrival time saved':': back to the guest\'s form'))};
+  const go=time=>{tm=null;save({op:'arrive',u:n.u,time},()=>cl.units.forEach(y=>y.turns.forEach(t=>{if(t.in&&t.in.u===n.u){if(time)Object.assign(t.in,{t:t12(time),m:'you',air:0});else Object.assign(t.in,{t:'',m:''})}})));toast(u.name+(time?': arrival time saved':': back to the guest\'s form'))};
   f.onsubmit=e=>{e.preventDefault();if(tm.v)go(tm.v)};
   if(n.m)a.append(btn('Use the guest\'s form','',()=>go('')));a.append(btn('Close','',()=>{tm=null;drawCleans()}));
   d.className='man edit';f.append(w,a);d.append(f);return d;
@@ -876,9 +897,10 @@ function editor(){
   low();c.append(foot);return c;
 }
 function show(v){
-  view=v;ed=ct=tm=null;openK='';calOpen=false;$('tabU').setAttribute('aria-pressed',v==='units');$('tabC').setAttribute('aria-pressed',v==='cleans');$('cleans').hidden=v!=='cleans';$('units').hidden=v!=='units';
+  view=v;ed=ct=tm=null;openK='';calOpen=false;calFrom={v:'cleans',y:0};$('tabU').setAttribute('aria-pressed',v==='units');$('tabC').setAttribute('aria-pressed',v==='cleans');$('cleans').hidden=v!=='cleans';$('units').hidden=v!=='units';
   if(v==='cleans'){$('home').hidden=true;drawCleans();if(!fresh||Date.now()-clAt>15000)loadCleans()}else{draw();load()}scrollTo(0,0);
 }
+$('pill').innerHTML=ICON.cal;$('pill').append('Calendar');$('pill').onclick=openCal;
 $('tabU').onclick=()=>show('units');$('tabC').onclick=()=>show('cleans');
 setInterval(()=>loadCleans(true),60000);
 
@@ -911,7 +933,7 @@ function got(units){const txt=JSON.stringify(units),first=!data;data={units,at:D
 const AWAY=300000;
 let pin='', pin1='', step=store.get('pin')==='1'?'enter':'check', pinBusy=false, awayAt=0, awayT;
 function lock(){
-  S='';sess++;gen++;data=cl=base=ed=ct=tm=keep=null;last=openK=clErr='';calOpen=false;calPick=calAt=null;fresh=clBusy=busy=false;asked=[];pend=0;unsure=unsure.concat(waiting);waiting=[];
+  S='';sess++;gen++;data=cl=base=ed=ct=tm=keep=null;last=openK=clErr='';calOpen=false;calPick=calAt=null;$('pill').hidden=true;fresh=clBusy=busy=false;asked=[];pend=0;unsure=unsure.concat(waiting);waiting=[];
   ['cleans','unit','today','area','lst'].forEach(i=>{$(i).textContent='';delete $(i).dataset.k});
   ['units','cleans','nav','home','fresh','toast'].forEach(i=>$(i).hidden=true);$('fresh').textContent='';say('');
   pin=pin1='';if(step!=='check')step='enter';askPin();
