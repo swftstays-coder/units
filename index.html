@@ -446,7 +446,7 @@ function assign(link){
 // A tap opens it, and it stays open and in its place while things are saved.
 const btn=(t,c,f)=>{const b=el('button','btn '+(c||''),t);b.type='button';b.onclick=f;return b};
 const BYD='From Ops Hub', TICKED='Ticked as cleaned', DUST=3;
-let part='dash', ct=null, tm=null, openK='', keep=null, asked=[], more={apt:false}, shut={in:true};
+let part='apt', ct=null, tm=null, openK='', keep=null, asked=[], more={apt:false}, shut={in:true};
 // Late, today and tomorrow start open, later days start closed (Mahmoud). A tap on a bar wins until the page is closed.
 const isShut=id=>id in shut?shut[id]:/^d\d/.test(id)&&id.slice(1)>addDays(cl.today,1);
 const form=()=>ed||ct||tm; // something is being typed, so the screen is not redrawn
@@ -528,7 +528,7 @@ function drawCleans(){
   if(calOpen){calendar(box);return}
   const bar=el('div');bar.id='tabs';
   const tab=(id,name)=>{const b=el('button','',name);b.type='button';b.setAttribute('aria-pressed',part===id);b.onclick=()=>{part=id;ed=ct=tm=null;openK='';drawCleans();scrollTo(0,0)};bar.append(b)};
-  tab('dash','Dashboard');tab('apt','Apartment Readiness');tab('host','Vacant now');tab('people','Contacts');top.append(bar);
+  tab('apt','Apartment Readiness');tab('host','Vacant now');tab('people','Contacts');tab('dash','Dashboard');top.append(bar);
 
   const T=cl.today,week=addDays(T,7),L=lines(),byName=(a,b)=>a.name<b.name?-1:a.name>b.name?1:0;
   // An open line keeps the place it had when it was opened, so it never jumps away under the finger.
