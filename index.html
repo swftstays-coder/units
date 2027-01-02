@@ -567,7 +567,8 @@ function drawCleans(){
     const at=p=>L.apt.filter(x=>place(x)===p),later=at('later');
     put('Late, check these first',at('late'),'late',true);
     if(!at('soon').length)box.append(el('p','sub','No check-ins in the next 7 days.'));
-    days(at('soon'));
+    // One time only, for the evening of 2 Jan 2027 (Mahmoud): that day's bar is hidden. No rule, can be deleted. A late clean of that day still shows at the top.
+    days(at('soon').filter(x=>x.t.in.d!=='2027-01-02'));
     laterBtn('apt','check-ins',later);if(more.apt)days(later);
   }else{
     const rank={need:0,set:1,plan:1,dust:2,skip:3,own:3,ok:4},out=x=>x.until||x.t.out.d;
