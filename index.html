@@ -584,11 +584,12 @@ function after(u,s){
   if(st.s==='ok')return['ok','Cleaned'+(st.rows.length&&names(st.rows.filter(r=>r.who))?' by '+names(st.rows.filter(r=>r.who)):'')];if(st.s==='skip')return['ok','No clean needed'];
   return st.by?['set','Cleaner: '+st.by.join(' + ')+(st.d?', '+near(st.d):'')+(st.at?', '+hour(st.at):'')]:['no','No cleaner yet'];
 }
+const readAt=k=>'Live from Hospitable, read at '+t12(k.at.slice(11));
 function calendar(box){
   const k=cl.cal,T=cl.today,from=addDays(T,-BACK),N=BACK+AHEAD+1;
   if(!k||!k.at)box.append(el('p','note','The Hospitable calendar could not be read, so this shows the bookings in Raw Bookings. Blocked dates are missing.'));
   else if(!k.ok)box.append(el('p','note','Hospitable was last read '+(k.at.slice(0,10)===T?'at '+hour(k.at.slice(11)):'on '+dayName(k.at.slice(0,10)))+'. Newer bookings may be missing.'));
-  else box.append(el('p','sub','Live from Hospitable, read at '+t12(k.at.slice(11))));
+  else{const p=el('p','sub',readAt(k));p.id='calr';box.append(p)}
   if(k&&k.lost.length)box.append(el('p','note','In Hospitable but not matched to an apartment: '+k.lost.join(', ')));
   if(!k)return;
   const of=id=>k.units.find(x=>x.id===id)||{s:[],x:[]},areas=[...new Set(cl.units.map(u=>u.area))].sort();if(!areas.includes(calArea))calArea='';
@@ -903,6 +904,17 @@ function show(v){
 $('pill').innerHTML=ICON.cal;$('pill').append('Calendar');$('pill').onclick=openCal;
 $('tabU').onclick=()=>show('units');$('tabC').onclick=()=>show('cleans');
 setInterval(()=>loadCleans(true),60000);
+// While the calendar is open it is asked for every 10 seconds. It is only drawn again when something really changed, so scrolling is never disturbed.
+let calBusy=false;
+async function loadCal(){
+  if(calBusy||clBusy||pend||!S||!cl||!calOpen||view!=='cleans'||document.hidden)return;calBusy=true;const g=gen,ss=sess,t=clAt;
+  try{
+    const o=await call({a:'cal'});if(!o.ok||!o.cal||!o.cal.at||g!==gen||ss!==sess||t!==clAt||!calOpen)return;
+    const sig=k=>k?JSON.stringify([k.ok,k.lost,k.units]):'',same=sig(cl.cal)===sig(o.cal);cl.cal=o.cal;
+    if(same){const p=$('calr');if(p)p.textContent=readAt(o.cal)}else{drawCleans();calBusy=false;loadCleans(true)}
+  }catch{}finally{calBusy=false}
+}
+setInterval(loadCal,10000);
 
 /* ---------- Live refresh ---------- */
 function say(t){$('warn').textContent=t;$('warn').hidden=!t}
