@@ -78,7 +78,7 @@ details>div{padding:0 14px 14px}details p+p,.acts+p{margin-top:10px}
 .list{padding:0;overflow:hidden}.day+.card{margin-top:8px}.ln+.ln{border-top:1px solid var(--line)}
 .row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 10px;width:100%;min-height:64px;padding:12px 14px;border:0;background:none;text-align:start}.row>b{flex:1;font-size:17px;line-height:1.3}.row:focus-visible{outline-offset:-3px}.row[aria-expanded=true]{background:var(--soft)}
 .row .tag{flex:none;margin:0;max-width:62%}
-.tr{flex:0 0 100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;font-size:15px;line-height:1.4}.tr>span:first-child{color:var(--mut);overflow-wrap:anywhere}.tr b{font-weight:600;color:var(--ink)}.tr.bad b{color:inherit}.tr>span:nth-child(2){text-align:end;font-variant-numeric:tabular-nums}.tr em{grid-column:1/-1;font-style:normal;font-size:14px;color:var(--mut)}.tr em.am{color:var(--am)}.tr em.can,.tr.bad em.can{margin-top:4px;padding:6px 10px;border-radius:8px;background:var(--amb);color:var(--am);font-weight:600}.tr em.red,.tr.bad,.tr.bad>span,.tr.bad em:not(.can){color:var(--err)}
+.tr{flex:0 0 100%;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 10px;font-size:15px;line-height:1.4}.tr>span:first-child{color:var(--mut);overflow-wrap:anywhere}.tr b{font-weight:600;color:var(--ink)}.tr.bad b{color:inherit}.tr>span:nth-child(2){margin-inline-start:auto;text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}.tr.two>span{flex:0 0 100%}.tr.two>span:nth-child(2){text-align:start}.tr i{font-style:normal;color:var(--mut)}.tr.bad i{color:inherit}.tr em{flex:0 0 100%;font-style:normal;font-size:14px;color:var(--mut)}.tr em.am{color:var(--am)}.tr em.can,.tr.bad em.can{margin-top:4px;padding:6px 10px;border-radius:8px;background:var(--amb);color:var(--am);font-weight:600}.tr em.red,.tr.bad,.tr.bad>span,.tr.bad em:not(.can){color:var(--err)}
 @media(max-width:359px){.tr{gap:0 6px;font-size:14px}}
 .why{color:var(--err);font-weight:600}.pan>.why+.why{margin-top:6px}.txt{min-height:44px;padding:0 0 0 16px;border:0;background:none;color:var(--g);font:inherit;font-size:14px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center}.snt{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;font-size:14px;color:var(--mut)}
 .pan{display:flow-root;padding:0 14px 14px;background:var(--soft)}.pan .tag.gr,.pan .msg{background:var(--bg)}.pan .man:first-child{border-top:0;margin-top:0}.pan>p{margin:0}.pan>.miss{margin-top:6px}.pan .btn:not(.fill){background:var(--bg)}
@@ -352,7 +352,7 @@ async function call(body,keep){
   // keepalive: a save still goes out when the phone switches to WhatsApp.
   try{const r=await fetch(API,{method:'POST',body:JSON.stringify({k:KEY,s:S,...body}),signal:c.signal,credentials:'omit',keepalive:!!keep}),o=await r.json();if(ss===sess){if(o.error==='key')cut();else if(o.error==='pin'&&S)lock();else if(o.s)S=o.s}return o}finally{clearTimeout(w)}
 }
-function take(o){cl={today:o.today,noTicks:o.noTicks,noContacts:o.noContacts,noAgreed:o.noAgreed,noFill:o.noFill,cal:o.cal,vacant:o.vacant||[],units:o.units,cleaners:o.cleaners,rows:o.rows};clAt=Date.now();fresh=true}
+function take(o){cl={today:o.today,noTicks:o.noTicks,noContacts:o.noContacts,noAgreed:o.noAgreed,noFill:o.noFill,cal:o.cal,odd:o.odd||[],vacant:o.vacant||[],units:o.units,cleaners:o.cleaners,rows:o.rows};clAt=Date.now();fresh=true}
 let clErr='', fresh=false, pend=0, gen=0, base=null, queue=Promise.resolve();
 // After a lock: was the last change really saved?
 let waiting=[], unsure=[];
@@ -533,6 +533,7 @@ function drawCleans(){
   if(!fresh&&!clErr)box.append(el('p','sub','Updating…'));
   if(cl.noFill)box.append(el('p','note','Saved here, but Ops Hub could not be filled. It is tried again by itself. If this stays, tell Claude.'));
   if(cl.noTicks)box.append(el('p','note','Ready to host in Ops Hub could not be read, so new ticks there may be missing here.'));
+  if(cl.odd.length){const c=el('section','card');c.append(el('b','','Check these notes in Hospitable'));cl.odd.forEach(([n,s])=>c.append(el('p','why',n+': '+s)));box.append(c)}
   const stop=cl.rows.filter(r=>r.status==='To cancel');
   if(stop.length){box.append(el('h2','sec','Tell them it is cancelled'));stop.forEach(r=>{const c=el('section','card');c.append(el('b','',r.who),el('p','',r.apt+', '+dayName(r.told.slice(0,10))));const a=el('div','acts');send(a,[r],'Send on WhatsApp');a.append(btn('Told, remove','',()=>setTo([r],'Removed')));c.append(a);if(isTmp(r))off(c);box.append(c)})}
 
@@ -642,8 +643,8 @@ function calendar(box){
   if(g.pick){
     const {u,s,say:w,st}=g.pick,c=el('section','card cp'),i=u.turns.find(t=>t.in&&(t.in.u===s[3]||(t.in.d===s[1]&&t.in.g===s[0])));
     const h=el('div','pct'),x=btn('Close','',()=>{calPick=null;drawCleans()});h.append(el('b','',u.name),x);c.append(h);
-    tr(c,'Guest',s[0],CHAN[chan(s)]);tr(c,'Check-in','',dayAt(s[1],i&&s[1]>=T?inAt(i.in):null),{notes:[i&&i.in.air&&s[1]>=T&&inAt(i.in)===mins(i.in.t)&&['Landing time at Cairo Airport']]});tr(c,'Checkout','',day(s[2]));if(w)tr(c,w,'','',{red:st==='no'});
-    if(s[4])c.append(el('p','sub','Only in Raw Bookings, not a booking in Hospitable.'));box.append(c)}
+    tr(c,'Guest',s[0],{2:'Offline booking',3:'Extension'}[s[4]]||CHAN[chan(s)]);tr(c,'Check-in','',dayAt(s[1],i&&s[1]>=T?inAt(i.in):null),{notes:[i&&i.in.air&&s[1]>=T&&inAt(i.in)===mins(i.in.t)&&['Landing time at Cairo Airport']]});tr(c,'Checkout','',day(s[2]));if(w)tr(c,w,'','',{red:st==='no'});
+    if(s[4])c.append(el('p','sub',s[4]===1?'Only in Raw Bookings, not a booking in Hospitable.':'From the note on the blocked nights in Hospitable.'));box.append(c)}
 }
 // The booking site, from the reservation number.
 const CHAN={air:'Airbnb',bdc:'Booking.com',oth:'Other booking'},chan=s=>/^HM[A-Z0-9]{6,}$/.test(s[3])?'air':/^\d{9,}$/.test(s[3])?'bdc':'oth';
@@ -735,10 +736,10 @@ function contactForm(){
 
 const hour=t=>t12(t).replace(':00','');
 const first=gname;
-// One apartment = one status and up to three rows in the order things happen: who leaves, who cleans, who arrives. Each row says who the name is (Mahmoud), day and time on the right.
+// One apartment = one status and up to three rows in the order things happen: who leaves, who cleans, who arrives. Each row says who the name is (Mahmoud), day and time right under it.
 // Red is only on the row that needs somebody.
 function tr(h,label,name,when,o={}){
-  const d=el('span','tr'+(o.red?' bad':''));const l=el('span','',label+(name?': ':''));if(name)l.append(el('b','',name));d.append(l,el('span','',when||''));
+  const d=el('span','tr'+(name&&when?' two':'')+(o.red?' bad':''));const l=el('span','',label+(name?': ':''));if(name)l.append(el('b','',name));const w=el('span');if(when){if(/\d [A-Z][a-z]{2}/.test(when))w.append(el('i','','Date: '));w.append(when)}d.append(l,w); // "Date" before every date (Mahmoud, 2 Jan)
   (o.notes||[]).filter(Boolean).forEach(([t,c])=>d.append(el('em',c||'',t)));h.append(d);
 }
 const dayAt=(d,m)=>day(d)+(m==null?'':', '+hourOf(m));
