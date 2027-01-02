@@ -60,9 +60,8 @@ details>div{padding:0 14px 14px}details p+p,.acts+p{margin-top:10px}
 #top{position:sticky;top:calc(60px + env(safe-area-inset-top,0px));z-index:2;margin:6px 0 0;padding-top:8px;background:var(--bg)}#calb{display:flex;width:100%;gap:8px}#tabs{display:flex;margin-top:4px;background:var(--bg);border-bottom:1px solid var(--line)}#ed,.row{scroll-margin-top:calc(176px + env(safe-area-inset-top,0px))}#tabs button{flex:1;min-width:0;min-height:48px;padding:4px 2px;border:0;border-bottom:3px solid transparent;background:none;color:var(--mut);font-weight:600}#tabs [aria-pressed=true]{color:var(--g);border-color:var(--g)}
 #nav{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--soft)}#nav button{flex:1;min-height:44px;border:0;border-radius:9px;background:none;color:var(--mut);font-weight:600}#nav [aria-pressed=true]{background:var(--g);color:var(--on)}
 .sec{font-size:18px;margin:28px 0 0}.day{font-size:17px;margin:24px 0 0;color:var(--ink)}.card .name{font-size:18px;color:var(--ink);margin-bottom:4px}
-.man{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.man>.snt:first-child{margin:-4px 0}.man .pair{margin:0}.ok{color:var(--g);font-weight:600}
+.man{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.man>.snt:first-child{margin:-4px 0}.snt .txt{padding:0 16px 0 0}.man .pair{margin:0}.ok{color:var(--g);font-weight:600}
 .msg{margin-top:8px!important;padding:10px 12px;border-radius:10px;background:var(--soft)}.stay .msg{background:var(--bg)}
-.peek{display:block;min-height:44px;padding:0;border:0;background:none;color:var(--g);font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .note{margin:12px 0 0;padding:12px 14px;border-radius:10px;border:1px solid var(--err);color:var(--err);font-weight:600}
 .edit{border-color:var(--g)}.edit input,.edit select{display:block;width:100%;min-height:48px;margin-top:6px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;font:inherit;font-weight:400}.lab{margin-top:14px!important;font-size:15px;font-weight:600}
 .edit input[type=date],.edit input[type=time]{-webkit-appearance:none;appearance:none;max-width:100%;text-align:start}.edit input::-webkit-date-and-time-value{text-align:start}.two{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.two .btn{flex:1}
@@ -383,7 +382,7 @@ async function push(body,link,ss){
     catch{why='No connection, so it may not have been saved. Check it here before trying again.'}
   }
   if(ss!==sess)return;waiting=waiting.filter(b=>b!==body);
-  if(why){clErr=why+(link?' If you already sent the WhatsApp message, do not send it twice.':'');asked=[];$('toast').hidden=true}
+  if(why){clErr=why+(link?' If you already sent the WhatsApp message, do not send it twice.':'');$('toast').hidden=true}
   if(!--pend){take(base);if(!form()||clErr)drawCleans();if(clErr&&view==='cleans')$('cleans').scrollIntoView()}
 }
 function landed(b,o){
@@ -401,7 +400,7 @@ let toastT;function toast(t,back){
 // After "Mark as cleaned" the line closes and moves to its new place at once. A wrong tap is taken back from the message at the bottom, even while it is still being saved.
 function finish(x,text,go){
   const {u,t,st}=x,ids=st.rows.map(r=>r.id),clean=t?t.id:'vacant:'+u.id;
-  openK='';keep=null;ed=null;asked=[];go();
+  openK='';keep=null;ed=null;go();
   const back=()=>{
     if(pend){toast(x.name+': undoing…');queue.then(()=>back());return}
     const l=cl.rows.filter(r=>/^(Done|Not needed)$/.test(r.status)&&(ids.length?ids.includes(r.id):r.clean===clean));
@@ -421,7 +420,7 @@ function setTo(rows,to){save({op:'status',rows:rows.map(r=>r.id),to},()=>rows.fo
   if(to==='Sent')r.told=r.date+' '+r.time;
 }))}
 // Undo: a tick disappears, a clean goes back to where it was.
-function undo(rows){const by={};rows.forEach(r=>{const to=r.status==='Not needed'||r.note===BYD||r.note===TICKED?'Removed':r.told?'Sent':'Assigned';(by[to]=by[to]||[]).push(r)});Object.entries(by).forEach(([to,l])=>setTo(l,to))}
+function undo(rows){const by={};rows.forEach(r=>{const to=r.status==='Not needed'||r.note===BYD||r.note===TICKED?'Removed':'Sent';(by[to]=by[to]||[]).push(r)});Object.entries(by).forEach(([to,l])=>setTo(l,to))}
 function skip(u,t){save({op:'skip',id:t.id,unit:u.id},()=>{cl.rows.push(row(u,{status:'Not needed',clean:t.id,gIn:t.in?t.in.g:'',in:t.in?t.in.d:''}))})}
 function planDone(u,t){save({op:'done',id:t.id,unit:u.id},()=>{const p=t.plan;cl.rows.push(row(u,{status:'Done',clean:t.id,who:p?p.who:'',note:p?BYD:TICKED,date:p&&p.date&&p.date<cl.today?p.date:cl.today}))})}
 function ready(v){save({op:'ready',unit:v.unit},()=>{Object.assign(cl.vacant.find(x=>x.unit===v.unit),{on:cl.today,tick:'tmp'})})}
@@ -433,10 +432,10 @@ function assign(link){
   const e=ed,rows=planned(),ids=rows.map(r=>r.id),was=cl.rows.filter(r=>r.clean===e.id&&/^(Assigned|Sent|Confirmed|To cancel)$/.test(r.status));
   save({op:'assign',id:e.id,unit:e.u.id,date:e.date,time:e.time,note:e.note,who:rows.map(r=>({n:r.who,cost:r.cost}))},()=>{
     const stop=was.filter(r=>!ids.includes(r.id)&&r.told).map(r=>({...r,status:'To cancel'}));
+    // Saving counts as sent, like in the script.
+    rows.forEach(r=>{if(r.status==='Assigned')Object.assign(r,{status:'Sent',told:r.date+' '+r.time})});
     cl.rows=cl.rows.filter(r=>!was.some(x=>x.id===r.id)).concat(stop,rows);ed=null;
     if(!rows.length){toast(e.u.name+': clean cancelled');return}
-    // The line stays open where it is, with the WhatsApp step in it.
-    asked=link?rows.filter(r=>r.status==='Assigned').map(ask):[];
     if(e.add){reveal(ids);toast(e.u.name+': clean added');setTimeout(()=>document.querySelector('#cleans .row[aria-expanded="true"]')?.scrollIntoView({block:'center'}),50)}
   },link);
 }
@@ -446,7 +445,7 @@ function assign(link){
 // A tap opens it, and it stays open and in its place while things are saved.
 const btn=(t,c,f)=>{const b=el('button','btn '+(c||''),t);b.type='button';b.onclick=f;return b};
 const BYD='From Ops Hub', TICKED='Ticked as cleaned', DUST=3;
-let part='apt', ct=null, tm=null, openK='', keep=null, asked=[], more={apt:false}, shut={in:true};
+let part='apt', ct=null, tm=null, openK='', keep=null, more={apt:false}, shut={in:true};
 // Late, today and tomorrow start open, later days start closed (Mahmoud). A tap on a bar wins until the page is closed.
 const isShut=id=>id in shut?shut[id]:/^d\d/.test(id)&&id.slice(1)>addDays(cl.today,1);
 const form=()=>ed||ct||tm; // something is being typed, so the screen is not redrawn
@@ -477,7 +476,7 @@ const left=t=>!t.out||t.out.d<=cl.today, left0=t=>!t||left(t);
 // What one line says: s = state, chip = its text and color, rows = the clean behind it, d = day of the clean.
 function stateOf(u,t,v,rows){
   const T=cl.today,byDay=(a,b)=>a.date+a.time<b.date+b.time?-1:1,late=isLate(t);
-  const set=l=>{l.sort(byDay);const d=l[0].date,no=late||d<T||l.some(r=>r.no),un=l.filter(r=>r.status==='Assigned');return{s:'set',rows:l,d,at:l[0].time,by:[...new Set(l.map(r=>r.who))],chip:no?['Not done','red']:un.length?[un.some(changed)?'New time not sent':'Cleaner wasn\'t informed','red']:['Scheduled','am']}};
+  const set=l=>{l.sort(byDay);const d=l[0].date,no=late||d<T||l.some(r=>r.no);return{s:'set',rows:l,d,at:l[0].time,by:[...new Set(l.map(r=>r.who))],chip:no?['Not done','red']:['Scheduled','am']}};
   const on=rows.filter(live);if(on.length)return set(on);
   if(v){
     if(v.on){const dust=v.on<=addDays(T,-DUST);return{s:dust?'dust':'ok',d:v.on,rows:rows.filter(r=>r.status==='Done'&&r.date===v.on),chip:dust?['Dusting is recommended','am']:['Ready','ok']}}
@@ -655,7 +654,7 @@ const mark=c=>{const i=el('i','mk '+c,{no:'!',set:'•',ok:'✓'}[c]||'');i.setA
 function dash(box,L,week){
   const T=cl.today,list=L.apt.filter(x=>x.t.in.d<=week),kind=x=>/^(ok|skip)$/.test(x.st.s)?'g':x.st.s==='need'?'r':'a',n={g:0,a:0,r:0},NAME={g:'Cleaned',a:'Scheduled',r:'No cleaner'},SIGN={g:'✓',a:'•'};
   list.forEach(x=>n[kind(x)]++);const all=list.length;
-  const go=(d,x)=>{part='apt';ed=ct=tm=null;asked=[];if(d)shut[d]=false;openK=x?x.k:'';keep=x?{k:x.k,p:x.p,f:x.f}:null;drawCleans();const q=x?[...document.querySelectorAll('#cleans .row')].find(b=>b.dataset.k===x.k):document.querySelector('#cleans [data-g="'+d+'"]');if(q){q.scrollIntoView();q.focus({preventScroll:true})}else scrollTo(0,0)};
+  const go=(d,x)=>{part='apt';ed=ct=tm=null;if(d)shut[d]=false;openK=x?x.k:'';keep=x?{k:x.k,p:x.p,f:x.f}:null;drawCleans();const q=x?[...document.querySelectorAll('#cleans .row')].find(b=>b.dataset.k===x.k):document.querySelector('#cleans [data-g="'+d+'"]');if(q){q.scrollIntoView();q.focus({preventScroll:true})}else scrollTo(0,0)};
   const c=el('section','card'),h=el('div','pct');h.append(el('b','','Guests arriving, next 7 days'),el('span','sub',all?n.g+' of '+all+' cleaned, '+Math.round(n.g/all*100)+'%':'No check-ins'));c.append(h);
   if(all){const m=el('div','meter');['g','a','r'].forEach(k=>{if(n[k]){const i=el('i',k);i.style.flex=n[k];m.append(i)}});c.append(m)}
   const sums=el('div','sums');['g','a','r'].forEach(k=>{const d=el('div',k);d.append(el('b','',String(n[k])),NAME[k]);sums.append(d)});c.append(sums);box.append(c);
@@ -680,7 +679,7 @@ function dash(box,L,week){
     [[ready,'ready to book','ok'],[set,'clean scheduled','am'],[no,no===1?'needs cleaning':'need cleaning','red'],[own,own===1?'owner cleans':'owners clean','gr']].forEach(([k,t,cls])=>{if(k){const g=tag(k+' '+t,cls);g.style.margin='0';b.append(g)}});b.onclick=()=>{part='host';drawCleans();scrollTo(0,0)};ec.append(b)}
   box.append(ec);
 }
-// Only what needs a decision: late, a clean at the wrong time, a message not sent, and nobody set for the coming two days.
+// Only what needs a decision: late, a clean at the wrong time, and nobody set for the coming two days.
 function watch(l){
   const T=cl.today,soon=addDays(T,2),out=[],none={};
   l.forEach(x=>{
@@ -692,7 +691,6 @@ function watch(l){
     const w=timing(x)[0];
     if(st.d&&st.d<T)add('Clean was '+day(st.d)+', not marked as done');
     else if(w)add(w.s);
-    else if(st.d&&st.d<=soon&&/not sent|informed/.test(st.chip[0]))add(st.chip[0]+': '+st.by.join(' and '));
   });
   Object.keys(none).forEach(d=>{const n=none[d];out.push({t:'No cleaner, '+day(d),s:n.map(x=>x.name).join(', '),d:'d'+d,x:n.length===1?n[0]:null})});
   return out;
@@ -755,7 +753,7 @@ function rows3(h,x,full,bad){
   // Who cleans.
   const same=t&&t.in&&t.out&&t.in.d===t.out.d&&t.in.d>=T;
   if(done&&x.h){if(st.d)tr(h,'Cleaned'+(st.rows.some(r=>r.who)||st.who?' by':''),st.rows.filter(r=>r.who).map(r=>r.who).filter((n,i,l)=>l.indexOf(n)===i).map(n=>full?n:first(n)).join(' + ')||(st.who?(full?st.who:first(st.who)):''),day(st.d),{notes:[st.s==='ok'&&st.d<=addDays(T,-DUST)&&['Dusting is recommended','am']]})}
-  else if(st.by)tr(h,'Cleaner',st.by.map(n=>full?n:first(n)).join(' + '),(st.d?day(st.d):'')+(st.at?(st.d?', ':'')+hour(st.at):''),{red:bad||/^Not done|not sent|informed/.test(st.chip[0]),notes:[isExtra(x.o||'')&&['Extra clean']]});
+  else if(st.by)tr(h,'Cleaner',st.by.map(n=>full?n:first(n)).join(' + '),(st.d?day(st.d):'')+(st.at?(st.d?', ':'')+hour(st.at):''),{red:bad||/^Not done/.test(st.chip[0]),notes:[isExtra(x.o||'')&&['Extra clean']]});
   else if(st.s==='need')tr(h,'Cleaner','No one yet',same?day(t.in.d):'',{red:true,notes:[same&&['Same-day checkout'],span(t)&&[gapText(t),'can']]});
   // Who arrives.
   if(t&&t.in){
@@ -779,7 +777,7 @@ function line(x){
   h.type='button';h.dataset.k=x.k;h.setAttribute('aria-expanded',is);
   h.append(el('b','',x.name),tag(...chipOf(x,bad)));rows3(h,x,is,!!bad);
   h.onclick=()=>{
-    const y=h.getBoundingClientRect().top;ed=tm=null;asked=[];keep=is?null:{k:x.k,p:x.p,f:x.f};openK=is?'':x.k;drawCleans();
+    const y=h.getBoundingClientRect().top;ed=tm=null;keep=is?null:{k:x.k,p:x.p,f:x.f};openK=is?'':x.k;drawCleans();
     const n=[...document.querySelectorAll('#cleans .row')].find(b=>b.dataset.k===x.k);if(n){scrollBy(0,n.getBoundingClientRect().top-y);n.focus({preventScroll:true})}
   };
   w.append(h);if(is)w.append(ed?editor():panel(x));return w;
@@ -789,8 +787,7 @@ function timing(x){
   const w=st.rows.filter(r=>r.date>=cl.today).flatMap(r=>warnings(u,t,r.date,r.time,r.clean));return w.filter((a,i)=>w.findIndex(b=>b.s===a.s)===i);
 }
 // Buttons of something still being saved wait until the sheet has it. Links to WhatsApp stay usable.
-const off=c=>c.querySelectorAll('button:not(.peek),input').forEach(b=>b.disabled=true);
-const ask=r=>r.unit+r.who+r.date+r.time;
+const off=c=>c.querySelectorAll('button,input').forEach(b=>b.disabled=true);
 function panel(x){
   const {u,t,v,st}=x,T=cl.today,c=el('div','pan'),a=el('div','acts'),busy=st.rows.some(isTmp)||(v&&v.tick==='tmp');
   const edit=(name,cls)=>a.append(btn(name,cls,()=>openEd(v?{id:'extra',u,t:null,vac:u.id}:{id:t.id,u,t})));
@@ -813,10 +810,10 @@ function panel(x){
     // It completes by itself at its time, so the button is only for one that was taken back (Mahmoud, 2 Jan 2027).
     const ahead=!st.rows.some(r=>r.no)&&st.d>=T;
     if(ahead){if(!bad.length)c.append(el('p','sub','Turns to Cleaned by itself on '+day(st.d)+' at '+hourOf(mins(st.at))+'.'))}
-    else if(!t||left(t))a.append(btn('Mark as cleaned',bad.length||st.rows.some(r=>r.status==='Assigned')?'':'fill',()=>finish(x,'cleaned',()=>setTo(st.rows,'Done'))));
+    else if(!t||left(t))a.append(btn('Mark as cleaned',bad.length?'':'fill',()=>finish(x,'cleaned',()=>setTo(st.rows,'Done'))));
     if(!bad.length)change('Change','');
-    // With a wrong time, changing it comes first. Otherwise the message to the cleaner does.
-    if(bad.length)c.append(a);st.rows.forEach(r=>c.append(person(r,st.rows.length>1,!!bad.length)));
+    // With a wrong time, changing it comes first.
+    if(bad.length)c.append(a);st.rows.forEach(r=>c.append(person(r,st.rows.length>1)));
   }
   if(st.s==='dust'){a.append(btn('Dusted today','fill',()=>finish(x,'dusted',()=>ready(v))));edit('Set a cleaner')}
   if(st.s==='ok'||st.s==='skip'||st.s==='dust'){
@@ -841,33 +838,22 @@ function arrival(u,n){
   if(n.m)a.append(btn('Use the guest\'s form','',()=>go('')));a.append(btn('Close','',()=>{tm=null;drawCleans()}));
   d.className='man edit';f.append(w,a);d.append(f);return d;
 }
-// One cleaner of a clean, with the WhatsApp step.
-function person(r,many,second){
-  const d=el('div','man'),a=el('div','acts'),was=asked.includes(ask(r)),ch=changed(r),txt=(t,f)=>{const b=el('button','txt',t);b.type='button';b.onclick=f;return b};
+// One cleaner of a clean. A saved clean always counts as sent, told on WhatsApp or by phone (Mahmoud, 2 Jan 2027), so WhatsApp is only an extra here.
+function person(r,many){
+  const d=el('div','man');
   if(many)d.append(el('b','',r.who));
   if(r.date<cl.today)return d;
-  if(r.status!=='Assigned'){
-    const l=el('div','snt'),q=el('span');l.append(el('span','','Message sent to '+first(r.who)));
-    send(q,[r],'Send again');q.lastChild.className=q.lastChild.tagName==='A'?'txt':'miss';q.append(txt('Undo',()=>setTo([r],'Assigned')));l.append(q);d.append(l);return d;
-  }
-  d.append(el('p','sub',ch?first(r.who)+' does not know the new time yet.':first(r.who)+' does not have the message yet.'));
-  const same=cl.rows.filter(x=>x.status==='Assigned'&&!changed(x)&&x.who===r.who&&x.date===r.date&&!isTmp(x)).sort((p,q)=>p.time<q.time?-1:1),mine=cl.rows.filter(x=>x.status==='Assigned'&&asked.includes(ask(x)));
-  if(was)d.append(el('p','lab','Did you send it?')),a.append(btn(mine.length>1?'Yes, sent for all '+mine.length:'Yes, sent','fill',()=>{asked=[];setTo(mine,'Sent')}));
-  send(a,[r],was?'Open WhatsApp again':ch?'Send the new time':'Send on WhatsApp');if(was||second)a.lastChild.classList.remove('fill');
-  if(!was&&!ch&&same.length>1)send(a,same,'Send all '+same.length+' cleans of that day'),a.lastChild.classList.remove('fill');
-  if(!was)a.append(btn('Already sent','',()=>setTo([r],'Sent')));
-  msg(d,[r]);d.append(a);return d;
+  const l=el('div','snt'),q=el('span'),same=cl.rows.filter(x=>live(x)&&x.who===r.who&&x.date===r.date&&!isTmp(x)).sort((p,q)=>p.time<q.time?-1:1),quiet=()=>q.lastChild.className=q.lastChild.tagName==='A'?'txt':'miss';
+  l.append(el('span','','Marked as sent to '+first(r.who)));send(q,[r],'Send on WhatsApp');quiet();
+  if(same.length>1&&q.lastChild.tagName==='A'){send(q,same,'Send all '+same.length+' cleans of that day');quiet()}
+  l.append(q);d.append(l);return d;
 }
 // Rows of the same clean (several cleaners) make one line, ordered by day and time.
 function group(rows){const m={};rows.forEach(r=>(m[r.clean]=m[r.clean]||[]).push(r));return Object.values(m).sort((a,b)=>a[0].date+a[0].time<b[0].date+b[0].time?-1:1)}
-// Hidden until tapped; stays open when the list refreshes.
-function msg(c,rows){const id='m'+rows.map(r=>r.id),b=el('button','peek'),p=Object.assign(el('p','msg',text(rows)),{dir:'rtl',lang:'ar'});b.type='button';const set=()=>{p.hidden=!shown.has(id);b.textContent=p.hidden?'Show message':'Hide message';b.setAttribute('aria-expanded',!p.hidden)};b.onclick=()=>{shown.has(id)?shown.delete(id):shown.add(id);set()};set();c.append(b,p)}
 function send(a,rows,label){
   const p=cl.cleaners.find(x=>x.name===rows[0].who);
   if(!p){a.append(el('p','miss','No number in Contacts'));return}
   const w=link(label,wa(p.tel,text(rows)),'fill');
-  // The question "Did you send it?" comes a moment later, so the link still opens.
-  if(rows[0].status==='Assigned')w.onclick=()=>{asked=rows.map(ask);setTimeout(drawCleans)};
   a.append(w);
 }
 
@@ -884,7 +870,7 @@ function openEd({id,u,t,g,vac,add}){
   drawCleans();$('ed').scrollIntoView({block:'nearest'});
 }
 // A clean by hand: any apartment, any day, also while a guest is staying (Mahmoud, 2 Jan 2027).
-function addClean(){openK='';keep=null;asked=[];openEd({id:'extra',u:null,t:null,add:true});$('ed').querySelector('select').focus()}
+function addClean(){openK='';keep=null;openEd({id:'extra',u:null,t:null,add:true});$('ed').querySelector('select').focus()}
 // Once saved, its line is opened, so it is clear where it went.
 function reveal(ids){const L=lines();for(const [p,l] of [['host',L.other],['host',L.host],['apt',L.apt],['host',L.inside]]){const x=l.find(x=>x.st.rows.some(r=>ids.includes(r.id)));if(x){part=p;openK=x.k;if(p==='host')shut[l===L.other?'other':l===L.inside?'in':x.nx?'wait':'empty']=false;else shut['d'+x.t.in.d]=false;return}}}
 function split(){const n=Object.keys(ed.who);if(ed.typed||!ed.u)return;n.forEach(x=>ed.who[x]=Math.round(ed.u.rate/n.length))}
@@ -911,7 +897,7 @@ function editor(){
     if(ed.date===cl.today&&ed.time&&mins(ed.time)<cairo())foot.append(el('p','miss','This time has passed'));
     if(ed.u)warnings(ed.u,ed.t,ed.date,ed.time,ed.id).forEach(w=>foot.append(el('p','why',w.s)));
     const a=el('div','acts'),l=ok?planned():[],p=l.length===1&&l[0].status==='Assigned'&&cl.cleaners.find(x=>x.name===l[0].who);
-    if(p){const w=link('Save and send on WhatsApp',wa(p.tel,text(l)),'fill');w.onclick=()=>assign(true);a.append(w,btn('Save only','',()=>assign()))}
+    if(p){const w=link('Save and send on WhatsApp',wa(p.tel,text(l)),'fill');w.onclick=()=>assign(true);a.append(w,btn('Save','',()=>assign()))}
     else{const b=btn('Save','fill',()=>assign());b.disabled=!ok;a.append(b);if(l.length>1)foot.append(el('p','sub','After saving you can message each of them.'))}
     a.append(btn('Close','',()=>{ed=null;drawCleans()}));
     if(ed.has)a.append(btn('Cancel this clean','bad',()=>{if(confirm('Cancel this clean at '+ed.u.name+'?')){ed.who={};assign()}}));
@@ -967,7 +953,7 @@ function got(units){const txt=JSON.stringify(units),first=!data;data={units,at:D
 const AWAY=300000;
 let pin='', pin1='', step=store.get('pin')==='1'?'enter':'check', pinBusy=false, awayAt=0, awayT;
 function lock(){
-  S='';sess++;gen++;data=cl=base=ed=ct=tm=keep=null;last=openK=clErr='';calOpen=false;calPick=calAt=null;$('pill').hidden=true;fresh=clBusy=busy=false;asked=[];pend=0;unsure=unsure.concat(waiting);waiting=[];
+  S='';sess++;gen++;data=cl=base=ed=ct=tm=keep=null;last=openK=clErr='';calOpen=false;calPick=calAt=null;$('pill').hidden=true;fresh=clBusy=busy=false;pend=0;unsure=unsure.concat(waiting);waiting=[];
   ['cleans','unit','today','area','lst'].forEach(i=>{$(i).textContent='';delete $(i).dataset.k});
   ['units','cleans','nav','home','fresh','toast'].forEach(i=>$(i).hidden=true);$('fresh').textContent='';say('');
   pin=pin1='';if(step!=='check')step='enter';askPin();
