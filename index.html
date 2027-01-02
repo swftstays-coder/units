@@ -65,7 +65,7 @@ details>div{padding:0 14px 14px}details p+p,.acts+p{margin-top:10px}
 .peek{display:block;min-height:44px;padding:0;border:0;background:none;color:var(--g);font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .note{margin:12px 0 0;padding:12px 14px;border-radius:10px;border:1px solid var(--err);color:var(--err);font-weight:600}
 .edit{border-color:var(--g)}.edit input,.edit select{display:block;width:100%;min-height:48px;margin-top:6px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;font:inherit;font-weight:400}.lab{margin-top:14px!important;font-size:15px;font-weight:600}
-.edit input[type=date],.edit input[type=time]{-webkit-appearance:none;appearance:none;max-width:100%;text-align:start}.edit input::-webkit-date-and-time-value{text-align:start}.two{display:flex;gap:8px;margin-top:6px}.two .btn{flex:1}
+.edit input[type=date],.edit input[type=time]{-webkit-appearance:none;appearance:none;max-width:100%;text-align:start}.edit input::-webkit-date-and-time-value{text-align:start}.two{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.two .btn{flex:1}
 #pill{position:fixed;z-index:2;right:max(16px,calc(50vw - 264px));bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:8px;min-height:50px;padding:0 18px;border:0;border-radius:25px;background:var(--g);color:var(--on);font-weight:600;box-shadow:0 2px 10px #0006}#pill[hidden]{display:none}
 #toast{position:fixed;z-index:4;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:528px;margin:auto;padding:14px 16px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:600;text-align:center}#toast button{min-height:44px;margin:-10px -6px -10px 10px;padding:0 12px;border:0;background:none;color:inherit;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .bad{border-color:var(--err);color:var(--err)}.btn:disabled{opacity:.5}.sh{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:46px;padding:8px 14px;border:0;background:none;font:inherit;color:inherit;text-align:start}.sh::after{content:"";flex:none;width:9px;height:9px;margin:-5px 4px 0 12px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}.sh[aria-expanded=true]::after{transform:rotate(225deg);margin-top:5px}
@@ -79,7 +79,7 @@ details>div{padding:0 14px 14px}details p+p,.acts+p{margin-top:10px}
 .list{padding:0;overflow:hidden}.day+.card{margin-top:8px}.ln+.ln{border-top:1px solid var(--line)}
 .row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 10px;width:100%;min-height:64px;padding:12px 14px;border:0;background:none;text-align:start}.row>b{flex:1;font-size:17px;line-height:1.3}.row:focus-visible{outline-offset:-3px}.row[aria-expanded=true]{background:var(--soft)}
 .row .tag{flex:none;margin:0;max-width:62%}
-.tr{flex:0 0 100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;font-size:15px;line-height:1.4}.tr>span:first-child{color:var(--mut);overflow-wrap:anywhere}.tr b{font-weight:600;color:var(--ink)}.tr.bad b{color:inherit}.tr>span:nth-child(2){text-align:end;font-variant-numeric:tabular-nums}.tr em{grid-column:1/-1;font-style:normal;font-size:14px;color:var(--mut)}.tr em.am{color:var(--am)}.tr em.red,.tr.bad,.tr.bad>span,.tr.bad em{color:var(--err)}
+.tr{flex:0 0 100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;font-size:15px;line-height:1.4}.tr>span:first-child{color:var(--mut);overflow-wrap:anywhere}.tr b{font-weight:600;color:var(--ink)}.tr.bad b{color:inherit}.tr>span:nth-child(2){text-align:end;font-variant-numeric:tabular-nums}.tr em{grid-column:1/-1;font-style:normal;font-size:14px;color:var(--mut)}.tr em.am{color:var(--am)}.tr em.can,.tr.bad em.can{margin-top:4px;padding:6px 10px;border-radius:8px;background:var(--amb);color:var(--am);font-weight:600}.tr em.red,.tr.bad,.tr.bad>span,.tr.bad em:not(.can){color:var(--err)}
 @media(max-width:359px){.tr{gap:0 6px;font-size:14px}}
 .why{color:var(--err);font-weight:600}.pan>.why+.why{margin-top:6px}.txt{min-height:44px;padding:0 0 0 16px;border:0;background:none;color:var(--g);font:inherit;font-size:14px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center}.snt{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;font-size:14px;color:var(--mut)}
 .pan{display:flow-root;padding:0 14px 14px;background:var(--soft)}.pan .tag.gr,.pan .msg{background:var(--bg)}.pan .man:first-child{border-top:0;margin-top:0}.pan>p{margin:0}.pan>.miss{margin-top:6px}.pan .btn:not(.fill){background:var(--bg)}
@@ -456,6 +456,16 @@ const cairo=()=>mins(new Date().toLocaleTimeString('en-GB',{timeZone:'Africa/Cai
 const isLate=t=>!!(t&&t.in)&&(t.in.d<cl.today||(t.in.d===cl.today&&cairo()>=900));
 // Blocks always show the date, "3 Jan", never today or tomorrow (Mahmoud, 2 Jan). Only the day bars say both.
 const dayBar=d=>d===cl.today?'today, '+dayName(d):d===addDays(cl.today,1)?'tomorrow, '+dayName(d):dayName(d);
+// The days a clean fits between two guests: from the checkout (or today) to the check-in. The page only shows them, a person picks (Mahmoud, 2 Jan).
+// A checkout agreed for midnight starts the day after. A guest who comes at 11 AM or before leaves no time that morning, so the day before is the last one.
+function span(t){
+  if(!t||!t.in||isLate(t)||(t.out&&t.in.d<=t.out.d))return null;
+  const a=inAt(t.in);let from=t.out?(outAt(t.out)>=1440?addDays(t.out.d,1):t.out.d):cl.today,to=t.in.d;if(from<cl.today)from=cl.today;
+  if(a!=null&&a<=660&&from<to)to=addDays(to,-1);return from<=to?{from,to}:null;
+}
+const spanText=({from:a,to:b})=>'Can be cleaned '+(a===b?'on '+day(a):addDays(a,1)===b?'on '+day(a)+' or '+day(b):'from '+day(a)+' to '+day(b));
+// Up to three days each get a button, a longer gap only its first and last day.
+function spanDays(t){const s=span(t);if(!s)return null;const l=[];for(let d=s.from;d<=s.to&&l.length<4;d=addDays(d,1))l.push(d);return l.length>3?[s.from,s.to]:l}
 const names=l=>[...new Set(l.map(r=>r.who))].join(' and ');
 const left=t=>!t.out||t.out.d<=cl.today, left0=t=>!t||left(t);
 
@@ -740,7 +750,7 @@ function rows3(h,x,full,bad){
   const same=t&&t.in&&t.out&&t.in.d===t.out.d&&t.in.d>=T;
   if(done&&x.h){if(st.d)tr(h,'Cleaned'+(st.rows.some(r=>r.who)||st.who?' by':''),st.rows.filter(r=>r.who).map(r=>r.who).filter((n,i,l)=>l.indexOf(n)===i).map(n=>full?n:first(n)).join(' + ')||(st.who?(full?st.who:first(st.who)):''),day(st.d),{notes:[st.s==='ok'&&st.d<=addDays(T,-DUST)&&['Dusting is recommended','am']]})}
   else if(st.by)tr(h,'Cleaner',st.by.map(n=>full?n:first(n)).join(' + '),(st.d?day(st.d):'')+(st.at?(st.d?', ':'')+hour(st.at):''),{red:bad||/^Not done|not sent|informed/.test(st.chip[0]),notes:[isExtra(x.o||'')&&['Extra clean']]});
-  else if(st.s==='need')tr(h,'Cleaner','No one yet',same?day(t.in.d):'',{red:true,notes:[same&&['Same-day checkout']]});
+  else if(st.s==='need')tr(h,'Cleaner','No one yet',same?day(t.in.d):'',{red:true,notes:[same&&['Same-day checkout'],span(t)&&[spanText(span(t)),'can']]});
   // Who arrives.
   if(t&&t.in){
     const n=t.in,e=eta(n)[1],m=n.d>=T?inAt(n):mins(n.t),g=n.ag&&n.d>=T,form=mins(n.t);
@@ -864,7 +874,7 @@ function openEd({id,u,t,g,vac,add}){
   if(g){const all=cl.rows.filter(r=>r.clean===id&&/^(Assigned|Sent|Confirmed)$/.test(r.status));all.forEach(r=>ed.who[r.who]=r.cost);Object.assign(ed,{date:g[0].date,time:g[0].time,note:g[0].note,typed:true})}
   // Same-day turnover: the clean can only be that day, so there is no day to choose (Mahmoud).
   ed.fixed=!!(t&&t.in&&t.out&&t.in.d===t.out.d&&t.in.d>=T);if(ed.fixed)ed.date=t.in.d;
-  ed.other=ed.date!==T;
+  ed.days=spanDays(t);if(ed.days&&!g)ed.date=ed.days[0];ed.other=ed.days?!ed.days.includes(ed.date):ed.date!==T;if(!g)ed.time=ed.date===T?nextHour():'11:00';
   drawCleans();$('ed').scrollIntoView({block:'nearest'});
 }
 // A clean by hand: any apartment, any day, also while a guest is staying (Mahmoud, 2 Jan 2027).
@@ -883,9 +893,11 @@ function editor(){
   const chips=el('div','acts'),usual=p=>ed.u&&p.units.includes(ed.u.id);
   const names=[...cl.cleaners].sort((a,b)=>usual(b)-usual(a)).map(p=>[p.name,usual(p)]);Object.keys(ed.who).forEach(n=>{if(!names.some(x=>x[0]===n))names.push([n,false])});
   names.forEach(([n,us])=>{const on=n in ed.who,b=btn((on?'✓ ':'')+n+(us?' (usual)':''),on?'fill':'',()=>{if(on)delete ed.who[n];else ed.who[n]=0;split();if(!on&&ed.typed&&!ed.who[n])ed.who[n]=ed.u?ed.u.rate:0;redraw()});b.setAttribute('aria-pressed',on);b.dataset.f='c'+n;chips.append(b)});c.append(chips);
-  // Day: today, or another date picked from the calendar. Only the lower part is redrawn on a change, so an open picker is not closed.
+  // Day: the days that fit between the two guests (or today), or another date picked from the calendar. Only the lower part is redrawn on a change, so an open picker is not closed.
   const foot=el('div'),two=el('div','two');c.append(el('p','lab','Day'));if(ed.fixed)c.append(el('p','',dayName(ed.date)),el('p','sub','Same-day checkout and check-in'));else{
-  [['Today',false],['Another date',true]].forEach(([n,o])=>{const b=btn(o?n:n+', '+day(cl.today),ed.other===o?'fill':'',()=>{if(ed.other===o)return;ed.other=o;const next=ed.t?.out?.d>cl.today?ed.t.out.d:addDays(cl.today,1);ed.date=o?next:cl.today;if(!ed.timed)ed.time=o?'11:00':nextHour();redraw()});b.setAttribute('aria-pressed',ed.other===o);b.dataset.f='d'+n;two.append(b)});c.append(two)}
+  const pick=(name,on,f,go)=>{const b=btn(name,on?'fill':'',()=>{if(on)return;go();if(!ed.timed&&!ed.has)ed.time=ed.date===cl.today?nextHour():'11:00';redraw()});b.setAttribute('aria-pressed',on);b.dataset.f=f;two.append(b)};
+  (ed.days||[cl.today]).forEach(d=>pick((ed.days?'':'Today, ')+day(d),!ed.other&&ed.date===d,'d'+d,()=>{ed.other=false;ed.date=d}));
+  pick('Another date',ed.other,'dother',()=>{ed.other=true;if(!ed.days)ed.date=ed.t?.out?.d>cl.today?ed.t.out.d:addDays(cl.today,1)});c.append(two)}
   if(ed.other&&!ed.fixed){const d=el('input');d.type='date';d.min=cl.today;d.value=ed.date;field('Date',d,'date').onchange=()=>{ed.date=d.value;low()}}
   const h=el('input');h.type='time';h.step=900;h.value=ed.time;field('Time',h,'time').onchange=()=>{ed.time=h.value;ed.timed=true;low()};
   function low(){
