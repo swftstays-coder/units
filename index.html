@@ -73,7 +73,7 @@ details>div{padding:0 14px 14px}details p+p,.acts+p{margin-top:10px}
 .pct{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px}.pct b{font-size:17px}.meter{display:flex;gap:2px;height:12px;margin:10px 0 12px;border-radius:6px;overflow:hidden;background:var(--soft)}.meter i.g{background:light-dark(#2e8b45,#5cc274)}.meter i.a{background:light-dark(#e0a12e,#ffc46b)}.meter i.r{background:light-dark(#d5473c,#ff9d94)}
 .sums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.sums div{padding:10px 12px;border-radius:10px;font-size:14px;font-weight:600}.sums b{display:block;font-size:26px;line-height:1.15}.sums .g,.sq.g{color:var(--g);background:var(--okb)}.sums .a,.sq.a{color:var(--am);background:var(--amb)}.sums .r,.sq.r{color:var(--err);background:var(--errb)}
 .dl{display:flex;flex-wrap:wrap;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 14px;border:0;background:none;text-align:start}.dl+.dl{border-top:1px solid var(--line)}.dl:focus-visible{outline-offset:-3px}.dl>span:first-child:not(.tag){flex:0 0 96px;font-weight:600}.sqs{display:flex;flex-wrap:wrap;gap:5px}.sq{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:7px;font-size:15px;font-weight:700}
-.dl>.sqs{flex:1}.wt{display:block;border-inline-start:4px solid var(--err)}.dl.wt b,.dl.wt small{display:block}.wt small{font-size:14px;color:var(--mut)}#cleans .hd{margin:22px 0 0;font-size:17px}#cleans .hd+.card{margin-top:8px}
+.dl>.sqs{flex:1}.sqs .tag{margin:0}.wt{display:block;border-inline-start:4px solid var(--err)}.dl.wt b,.dl.wt small{display:block}.wt small{font-size:14px;color:var(--mut)}#cleans .hd{margin:22px 0 0;font-size:17px}#cleans .hd+.card{margin-top:8px}
 .con{padding:12px 14px}.con+.con,.con+.edit,.edit+.con{border-top:1px solid var(--line)}.con a[href^="tel"]{color:inherit}.list .edit{margin:0;padding:14px;border:0}
 .bar .tag{margin:0 -4px 0 auto;padding:2px 7px;flex:none;font-size:12.5px}#cleans .bar{margin:0;font-size:16px;line-height:1.3;color:#fff;background:#24793a}#cleans .bar.late{background:#b3261e}.bar .sh:focus-visible{outline-color:#fff;outline-offset:-4px}#cleans .list{margin-top:18px}
 .list{padding:0;overflow:hidden}.day+.card{margin-top:8px}.ln+.ln{border-top:1px solid var(--line)}
@@ -163,7 +163,7 @@ const eta=b=>b.t==='?'?['Arrival time not read','am']:b.t?[(b.air?'Lands at Cair
 const etaTag=b=>tag(...eta(b));
 function stay(s){
   if(s.now)return{busy:true,big:'Occupied until '+day(s.now.z),who:s.now.g};
-  if(s.out)return{busy:true,big:'Checkout today',who:s.out.g+'. May still be inside.'};
+  if(s.out)return{busy:true,big:'Checkout '+day(s.today),who:s.out.g+'. May still be inside.'};
   return s.in?null:{busy:false,big:'No booking today',who:''}; // a check-in today has its own card
 }
 
@@ -196,7 +196,7 @@ function drawToday(show){
   box.hidden=!show||data.units[0]?.stay.today!==now;if(box.hidden)return;
   const ins=data.units.filter(u=>u.stay.in),outs=data.units.filter(u=>u.stay.out),n=(k,t)=>k+' '+t+(k===1?'':'s');
   if(!ins.length&&!outs.length){box.append(el('p','','No check-ins or checkouts today'));return}
-  const d=fold('today','Today: '+n(ins.length,'check-in')+', '+n(outs.length,'checkout'));
+  const d=fold('today',day(now)+': '+n(ins.length,'check-in')+', '+n(outs.length,'checkout'));
   const list=(title,units,text,c)=>{if(!units.length)return;const g=el('section','mv '+(c||'')),h=el('h3','',title);h.append(el('span','',units.length));g.append(h);d.in.append(g);units.forEach(u=>{const b=el('button');b.append(el('b','',u.name),...text(u));b.onclick=()=>pickUnit(u.id);g.append(b)})};
   list('Check-ins',ins,u=>[el('span','',u.stay.in.g),etaTag(u.stay.in)]);list('Checkouts',outs,u=>{const b=u.stay.in||u.stay.next;return[el('span','',u.stay.out.g+'\nUpcoming check-in: '+(b?dayName(b.a)+', '+b.g:'none yet')),...(b?[etaTag(b)]:[])]},'out');box.append(d);
 }
@@ -242,9 +242,9 @@ function coming(title,b){
 function drawUnit(u){
   const box=$('unit');box.textContent='';
   // Apartment name (status), who is there, then the upcoming check-in, all in one card.
-  const s=stay(u.stay)||{busy:true,big:'Check-in today',who:''},p=el('section','card stay'),h=el('h2','',u.name+' ');
+  const s=stay(u.stay)||{busy:true,big:'Check-in '+day(u.stay.today),who:''},p=el('section','card stay'),h=el('h2','',u.name+' ');
   h.append(el('span',s.busy?'busy':'sub','('+s.big[0].toLowerCase()+s.big.slice(1)+')'));p.append(h);if(s.who)p.append(el('p','',s.who));
-  if(u.stay.in)p.append(coming('Check-in today',u.stay.in));
+  if(u.stay.in)p.append(coming('Check-in',u.stay.in));
   p.append(coming('Upcoming check-in',u.stay.next));box.append(p);
   if(u.noTop){box.append(miss('No row in TOP ('+u.id+')'));return}
 
@@ -326,7 +326,8 @@ const agm=b=>b.ag==='Midnight'?1440:mins(b.ag);
 
 /* ---------- Warnings ---------- */
 // Each warning has k = the status on the line (2 to 4 words) and s = the full sentence, so nobody has to guess what is wrong.
-const gname=n=>{const w=n.trim().split(/\s+/);return w[0].replace(/\W/g,'').length<3&&/^[\x00-\x7F]+$/.test(w[0])&&w[1]?w[0]+' '+w[1]:w[0]};
+// Full names everywhere, first and last, for guests and cleaners (Mahmoud, 2 Jan).
+const gname=n=>n.trim().replace(/\s+/g,' ');
 const hourOf=m=>m===1440?'midnight':t12(m).replace(':00','');
 // Leaves: the time agreed on Hospitable, otherwise 11 AM. Arrives: the time typed here by the team, then the agreed time, then the one in the form.
 const outAt=b=>agm(b)==null?660:Math.max(660,agm(b)), inAt=b=>b.m||agm(b)==null?mins(b.t):agm(b), comes=b=>b.air&&agm(b)==null?' lands at ':' arrives at ';
@@ -453,7 +454,8 @@ const live=r=>/^(Assigned|Sent|Confirmed)$/.test(r.status);
 // Check-in opens at 3:00 PM Cairo time. After that, a clean nobody marked as cleaned is late.
 const cairo=()=>mins(new Date().toLocaleTimeString('en-GB',{timeZone:'Africa/Cairo',hour:'2-digit',minute:'2-digit'}));
 const isLate=t=>!!(t&&t.in)&&(t.in.d<cl.today||(t.in.d===cl.today&&cairo()>=900));
-const near=d=>d===cl.today?'today':d===addDays(cl.today,1)?'tomorrow':dayName(d);
+// Blocks always show the date, "3 Jan", never today or tomorrow (Mahmoud, 2 Jan). Only the day bars say both.
+const dayBar=d=>d===cl.today?'today, '+dayName(d):d===addDays(cl.today,1)?'tomorrow, '+dayName(d):dayName(d);
 const names=l=>[...new Set(l.map(r=>r.who))].join(' and ');
 const left=t=>!t.out||t.out.d<=cl.today, left0=t=>!t||left(t);
 
@@ -474,7 +476,7 @@ function stateOf(u,t,v,rows){
   const p=t.plan;
   if(p&&p.done)return{s:'ok',d:p.date,who:p.who,rows:[],chip:['Cleaned','ok']};
   if(p){const no=late||(p.date&&p.date<T);return{s:'plan',d:p.date,at:p.time,by:[p.who],rows:[],chip:no?['Not done','red']:['Scheduled','am']}}
-  return{s:'need',rows:[],chip:['Assign cleaner?','red']};
+  return{s:'need',rows:[],chip:['Assign cleaner','red']};
 }
 function lines(){
   const T=cl.today,apt=[],host=[],inside=[],ahead=[],used=new Set(),on=x=>{x.st.rows.forEach(r=>used.add(r.id));return x};
@@ -534,7 +536,7 @@ function drawCleans(){
   // Every group has a colored bar with an arrow that closes and opens it. It stays that way while the page is open.
   const put=(title,list,id,red)=>{if(!list.length)return;
     const c=el('section','card list'),h=el('h2','bar'+(red?' late':'')),b=el('button','sh',title);b.type='button';b.dataset.g=id;b.setAttribute('aria-expanded',!isShut(id));
-    if(part==='apt'&&isShut(id)&&list.some(x=>x.st.s==='need'))b.append(tag('Assign cleaner?','red'));
+    if(part==='apt'&&isShut(id)&&list.some(x=>x.st.s==='need'))b.append(tag('Assign cleaner','red'));
     b.onclick=()=>{const y=b.getBoundingClientRect().top;shut[id]=!isShut(id);drawCleans();const n=document.querySelector('#cleans [data-g="'+id+'"]');scrollBy(0,n.getBoundingClientRect().top-y);n.focus({preventScroll:true})};
     h.append(b);c.append(h);if(!isShut(id))list.forEach(x=>c.append(line(x)));box.append(c)};
   const laterBtn=(id,name,list)=>{if(list.length)box.append(btn((more[id]?'Hide ':'Show ')+name+' after '+dayName(week),'wide',()=>{more[id]=!more[id];drawCleans()}))};
@@ -546,7 +548,7 @@ function drawCleans(){
   if(part==='dash'){dash(box,L,week);return}
   box.append(cl.noAgreed?el('p','note','Hospitable chats have not been read since yesterday, so late checkouts and early check-ins may be missing here.'):el('p','sub','Late checkouts and early check-ins are read from Hospitable only, not WhatsApp.'));
   if(part==='apt'){
-    const days=l=>{let d='',g=[];const out=()=>{put('Check-in '+near(d)+(d<=addDays(T,1)?', '+dayName(d):''),g,'d'+d);g=[]};l.forEach(x=>{if(x.t.in.d!==d){if(g.length)out();d=x.t.in.d}g.push(x)});if(g.length)out()};
+    const days=l=>{let d='',g=[];const out=()=>{put('Check-in '+dayBar(d),g,'d'+d);g=[]};l.forEach(x=>{if(x.t.in.d!==d){if(g.length)out();d=x.t.in.d}g.push(x)});if(g.length)out()};
     const at=p=>L.apt.filter(x=>place(x)===p),later=at('later');
     put('Late, check these first',at('late'),'late',true);
     if(!at('soon').length)box.append(el('p','sub','No check-ins in the next 7 days.'));
@@ -579,7 +581,7 @@ function after(u,s){
   const t=u.turns.find(t=>t.out&&t.out.d===s[2]&&(t.id==='out:'+s[3]||t.out.g===s[0]))||u.turns.find(t=>t.out&&t.out.d===s[2]);if(!t)return s[2]>=cl.today?['','']:['ok',''];
   const st=stateOf(u,t,null,cl.rows.filter(r=>r.clean===t.id&&r.status!=='To cancel'));
   if(st.s==='ok')return['ok','Cleaned'+(st.rows.length&&names(st.rows.filter(r=>r.who))?' by '+names(st.rows.filter(r=>r.who)):'')];if(st.s==='skip')return['ok','No clean needed'];
-  return st.by?['set','Cleaner: '+st.by.join(' + ')+(st.d?', '+near(st.d):'')+(st.at?', '+hour(st.at):'')]:['no','No cleaner yet'];
+  return st.by?['set','Cleaner: '+st.by.join(' + ')+(st.d?', '+day(st.d):'')+(st.at?', '+hour(st.at):'')]:['no','No cleaner yet'];
 }
 const readAt=k=>'Live from Hospitable, read at '+t12(k.at.slice(11));
 function calendar(box){
@@ -625,7 +627,7 @@ function calendar(box){
   if(g.pick){
     const {u,s,say:w,st}=g.pick,c=el('section','card cp'),i=u.turns.find(t=>t.in&&(t.in.u===s[3]||(t.in.d===s[1]&&t.in.g===s[0])));
     const h=el('div','pct'),x=btn('Close','',()=>{calPick=null;drawCleans()});h.append(el('b','',u.name),x);c.append(h);
-    tr(c,'Guest',s[0],CHAN[chan(s)]);tr(c,'Check-in','',dayAt(s[1],i&&s[1]>=T?inAt(i.in):null),{notes:[i&&i.in.air&&s[1]>=T&&inAt(i.in)===mins(i.in.t)&&['Landing time at Cairo Airport']]});tr(c,'Checkout','',Near(s[2]));if(w)tr(c,w,'','',{red:st==='no'});
+    tr(c,'Guest',s[0],CHAN[chan(s)]);tr(c,'Check-in','',dayAt(s[1],i&&s[1]>=T?inAt(i.in):null),{notes:[i&&i.in.air&&s[1]>=T&&inAt(i.in)===mins(i.in.t)&&['Landing time at Cairo Airport']]});tr(c,'Checkout','',day(s[2]));if(w)tr(c,w,'','',{red:st==='no'});
     if(s[4])c.append(el('p','sub','Only in Raw Bookings, not a booking in Hospitable.'));box.append(c)}
 }
 // The booking site, from the reservation number.
@@ -635,7 +637,7 @@ const mark=c=>{const i=el('i','mk '+c,{no:'!',set:'•',ok:'✓'}[c]||'');i.setA
 /* ---------- Dashboard ---------- */
 // The next 7 days at a glance: what is cleaned, what is set and what nobody has. A tap goes to the day or the apartment.
 function dash(box,L,week){
-  const T=cl.today,list=L.apt.filter(x=>x.t.in.d<=week),kind=x=>/^(ok|skip)$/.test(x.st.s)?'g':x.st.s==='need'?'r':'a',n={g:0,a:0,r:0},NAME={g:'Cleaned',a:'Scheduled',r:'No cleaner'},SIGN={g:'✓',a:'•',r:'?'};
+  const T=cl.today,list=L.apt.filter(x=>x.t.in.d<=week),kind=x=>/^(ok|skip)$/.test(x.st.s)?'g':x.st.s==='need'?'r':'a',n={g:0,a:0,r:0},NAME={g:'Cleaned',a:'Scheduled',r:'No cleaner'},SIGN={g:'✓',a:'•'};
   list.forEach(x=>n[kind(x)]++);const all=list.length;
   const go=(d,x)=>{part='apt';ed=ct=tm=null;asked=[];if(d)shut[d]=false;openK=x?x.k:'';keep=x?{k:x.k,p:x.p,f:x.f}:null;drawCleans();const q=x?[...document.querySelectorAll('#cleans .row')].find(b=>b.dataset.k===x.k):document.querySelector('#cleans [data-g="'+d+'"]');if(q){q.scrollIntoView();q.focus({preventScroll:true})}else scrollTo(0,0)};
   const c=el('section','card'),h=el('div','pct');h.append(el('b','','Guests arriving, next 7 days'),el('span','sub',all?n.g+' of '+all+' cleaned, '+Math.round(n.g/all*100)+'%':'No check-ins'));c.append(h);
@@ -650,8 +652,8 @@ function dash(box,L,week){
   if(all){
     box.append(el('h2','hd','Check-ins by day'));const dc=el('section','card list');
     [...new Set(list.map(x=>x.t.in.d))].forEach(d=>{const l=list.filter(x=>x.t.in.d===d),b=el('button','dl'),q=el('span','sqs');b.type='button';
-      l.forEach(x=>{const k=kind(x),i=el('span','sq '+k,SIGN[k]);i.setAttribute('role','img');i.setAttribute('aria-label',x.name+': '+NAME[k]);q.append(i)});
-      const nm=d===T?'Today':d===addDays(T,1)?'Tomorrow':dayName(d);b.append(el('span','',nm),q);b.onclick=()=>{const f=l.find(x=>x.p!=='late');f?go('d'+d):go('late')};dc.append(b)});
+      const nr=l.filter(x=>kind(x)==='r').length;l.filter(x=>kind(x)!=='r').forEach(x=>{const k=kind(x),i=el('span','sq '+k,SIGN[k]);i.setAttribute('role','img');i.setAttribute('aria-label',x.name+': '+NAME[k]);q.append(i)});if(nr)q.append(tag('Assign cleaner'+(nr>1?' ('+nr+')':''),'red'));
+      const nm=dayName(d);b.append(el('span','',nm),q);b.onclick=()=>{const f=l.find(x=>x.p!=='late');f?go('d'+d):go('late')};dc.append(b)});
     box.append(dc);
   }
   // Only apartments with no guest and no booking at all, so one with a guest coming is never counted here as well (Mahmoud).
@@ -667,16 +669,16 @@ function watch(l){
   const T=cl.today,soon=addDays(T,2),out=[],none={};
   l.forEach(x=>{
     const {t,st}=x,late=isLate(t),d=late?'late':'d'+t.in.d;if(/^(ok|skip)$/.test(st.s))return;
-    const add=s=>out.push({t:x.name+', '+near(t.in.d),s,d,x});
+    const add=s=>out.push({t:x.name+', '+day(t.in.d),s,d,x});
     if(late)return add((st.s==='need'?'No cleaner set':'Clean not marked as done')+(eta(t.in)[1]==='ok'?', guest '+(t.in.air?'lands ':'arrives ')+t.in.t:', check-in day has started'));
     if(t.out&&t.in.d<t.out.d)return add('Two bookings overlap');
     if(st.s==='need'){if(t.in.d<=soon)(none[t.in.d]=none[t.in.d]||[]).push(x);return}
     const w=timing(x)[0];
-    if(st.d&&st.d<T)add('Clean was '+near1(st.d)+', not marked as done');
+    if(st.d&&st.d<T)add('Clean was '+day(st.d)+', not marked as done');
     else if(w)add(w.s);
     else if(st.d&&st.d<=soon&&/not sent|informed/.test(st.chip[0]))add(st.chip[0]+': '+st.by.join(' and '));
   });
-  Object.keys(none).forEach(d=>{const n=none[d];out.push({t:'No cleaner, '+near(d),s:n.map(x=>x.name).join(', '),d:'d'+d,x:n.length===1?n[0]:null})});
+  Object.keys(none).forEach(d=>{const n=none[d];out.push({t:'No cleaner, '+day(d),s:n.map(x=>x.name).join(', '),d:'d'+d,x:n.length===1?n[0]:null})});
   return out;
 }
 
@@ -717,41 +719,35 @@ function contactForm(){
   f.append(why,a);return f;
 }
 
-const near1=d=>d===addDays(cl.today,-1)?'yesterday':d===cl.today||d===addDays(cl.today,1)?near(d):day(d);
-const Near=d=>d===addDays(cl.today,-1)?'Yesterday':d===cl.today?'Today':d===addDays(cl.today,1)?'Tomorrow':dayName(d);
 const hour=t=>t12(t).replace(':00','');
-// First name only, unless two cleaners share it.
-function first(n){
-  const w=n.split(' ')[0],all=new Set(cl.cleaners.map(c=>c.name).concat(cl.rows.map(r=>r.who),cl.units.flatMap(u=>u.turns.map(t=>t.plan?t.plan.who:''))));
-  return w.length<3||[...all].some(o=>o!==n&&o.split(' ')[0]===w)?n:w;
-}
+const first=gname;
 // One apartment = one status and up to three rows in the order things happen: who leaves, who cleans, who arrives. Each row says who the name is (Mahmoud), day and time on the right.
-// Red is only on the row that needs somebody. The opened line shows full names.
+// Red is only on the row that needs somebody.
 function tr(h,label,name,when,o={}){
   const d=el('span','tr'+(o.red?' bad':''));const l=el('span','',label+(name?': ':''));if(name)l.append(el('b','',name));d.append(l,el('span','',when||''));
   (o.notes||[]).filter(Boolean).forEach(([t,c])=>d.append(el('em',c||'',t)));h.append(d);
 }
-const dayAt=(d,m)=>Near(d)+(m==null?'':', '+hourOf(m));
+const dayAt=(d,m)=>day(d)+(m==null?'':', '+hourOf(m));
 function rows3(h,x,full,bad){
   const {u,t,v,st}=x,T=cl.today,nm=n=>full?n:gname(n),fin=/^(ok|skip)$/.test(st.s),done=st.s==='ok'||st.s==='dust',none=()=>tr(h,'Next guest','No booking yet');
   // Who leaves. Gone guests of a finished clean are not repeated.
   if(t&&t.out&&(!fin||t.out.d>T)){
     const o=t.out,g=o.d>=T;
-    tr(h,g?'Guest checking out':'Guest checked out',nm(o.g),dayAt(o.d,g&&(agm(o)!=null||!o.ag)?outAt(o):null),{notes:[g&&o.ag&&[agm(o)==null?'Late checkout agreed, time not given':'Late checkout'],x.h&&o.d>T&&u.turns.some(y=>y.in&&y.in.d===T)&&['Arrives today']]});
-  }else if(x.until)tr(h,'Guest checking out','',Near(x.until));
-  else if(v&&!v.on&&v.last)tr(h,'Last checkout','',Near(v.last));
+    tr(h,g?'Guest checking out':'Guest checked out',nm(o.g),dayAt(o.d,g&&(agm(o)!=null||!o.ag)?outAt(o):null),{notes:[g&&o.ag&&[agm(o)==null?'Late checkout agreed, time not given':'Late checkout'],x.h&&o.d>T&&u.turns.some(y=>y.in&&y.in.d===T)&&['Arrives '+day(T)]]});
+  }else if(x.until)tr(h,'Guest checking out','',day(x.until));
+  else if(v&&!v.on&&v.last)tr(h,'Last checkout','',day(v.last));
   // Who cleans.
   const same=t&&t.in&&t.out&&t.in.d===t.out.d&&t.in.d>=T;
-  if(done&&x.h){if(st.d)tr(h,'Cleaned'+(st.rows.some(r=>r.who)||st.who?' by':''),st.rows.filter(r=>r.who).map(r=>r.who).filter((n,i,l)=>l.indexOf(n)===i).map(n=>full?n:first(n)).join(' + ')||(st.who?(full?st.who:first(st.who)):''),Near(st.d),{notes:[st.s==='ok'&&st.d<=addDays(T,-DUST)&&['Dusting is recommended','am']]})}
-  else if(st.by)tr(h,'Cleaner',st.by.map(n=>full?n:first(n)).join(' + '),(st.d?Near(st.d):'')+(st.at?(st.d?', ':'')+hour(st.at):''),{red:bad||/^Not done|not sent|informed/.test(st.chip[0]),notes:[isExtra(x.o||'')&&['Extra clean']]});
-  else if(st.s==='need')tr(h,'Cleaner','No one yet',same?Near(t.in.d):'',{red:true,notes:[same&&['Same-day checkout']]});
+  if(done&&x.h){if(st.d)tr(h,'Cleaned'+(st.rows.some(r=>r.who)||st.who?' by':''),st.rows.filter(r=>r.who).map(r=>r.who).filter((n,i,l)=>l.indexOf(n)===i).map(n=>full?n:first(n)).join(' + ')||(st.who?(full?st.who:first(st.who)):''),day(st.d),{notes:[st.s==='ok'&&st.d<=addDays(T,-DUST)&&['Dusting is recommended','am']]})}
+  else if(st.by)tr(h,'Cleaner',st.by.map(n=>full?n:first(n)).join(' + '),(st.d?day(st.d):'')+(st.at?(st.d?', ':'')+hour(st.at):''),{red:bad||/^Not done|not sent|informed/.test(st.chip[0]),notes:[isExtra(x.o||'')&&['Extra clean']]});
+  else if(st.s==='need')tr(h,'Cleaner','No one yet',same?day(t.in.d):'',{red:true,notes:[same&&['Same-day checkout']]});
   // Who arrives.
   if(t&&t.in){
     const n=t.in,e=eta(n)[1],m=n.d>=T?inAt(n):mins(n.t),g=n.ag&&n.d>=T,form=mins(n.t);
     tr(h,n.d<T?'Guest checked in':'Guest checking in',nm(n.g),dayAt(n.d,m),{notes:[
       n.m&&n.d>=T&&['Time set by '+n.m],n.air&&m!=null&&m===form&&['Landing time at Cairo Airport'],!n.m&&g&&[agm(n)==null?'Early check-in agreed, time not given':form!=null&&form!==agm(n)?'Early check-in agreed, '+(n.air?'lands at ':'form says ')+hourOf(form):'Early check-in'],
       m==null&&(!fin||n.d<=addDays(T,1))&&[n.t==='?'?'Arrival time not read':n.f==='pending'?'Tally not submitted':'Arrival time not submitted',e]]});
-  }else if(x.nx)tr(h,'Guest checking in',nm(x.ng),Near(x.nx));
+  }else if(x.nx)tr(h,'Guest checking in',nm(x.ng),day(x.nx));
   else if(x.h)none();
 }
 // One status only. A clean at the wrong time says so instead of "Scheduled".
@@ -800,7 +796,7 @@ function panel(x){
     bad.forEach(w=>c.append(el('p','why',w.s)));if(bad.length)change('Change clean time','fill');
     // It completes by itself at its time, so the button is only for one that was taken back (Mahmoud, 2 Jan 2027).
     const ahead=!st.rows.some(r=>r.no)&&st.d>=T;
-    if(ahead){if(!bad.length)c.append(el('p','sub','Turns to Cleaned by itself '+near(st.d)+' at '+hourOf(mins(st.at))+'.'))}
+    if(ahead){if(!bad.length)c.append(el('p','sub','Turns to Cleaned by itself on '+day(st.d)+' at '+hourOf(mins(st.at))+'.'))}
     else if(!t||left(t))a.append(btn('Mark as cleaned',bad.length||st.rows.some(r=>r.status==='Assigned')?'':'fill',()=>finish(x,'cleaned',()=>setTo(st.rows,'Done'))));
     if(!bad.length)change('Change','');
     // With a wrong time, changing it comes first. Otherwise the message to the cleaner does.
@@ -809,7 +805,7 @@ function panel(x){
   if(st.s==='dust'){a.append(btn('Dusted today','fill',()=>finish(x,'dusted',()=>ready(v))));edit('Set a cleaner')}
   if(st.s==='ok'||st.s==='skip'||st.s==='dust'){
     const who=st.who||names(st.rows.filter(r=>r.who));
-    if(st.s!=='skip'&&(!v||who))c.append(el('p','','Cleaned'+(st.d?' '+near(st.d):'')+(who?' by '+who:'')));
+    if(st.s!=='skip'&&(!v||who))c.append(el('p','','Cleaned'+(st.d?' '+day(st.d):'')+(who?' by '+who:'')));
     if(st.s==='ok'&&(v||(t&&t.ready&&!st.rows.some(r=>r.clean===t.id))))edit('Set a cleaner');
     if(st.rows.length)a.append(btn('Undo','',()=>undo(st.rows)));
     else if(st.s!=='skip'&&!busy)c.append(el('p','sub',v||(t&&t.ready)?'Ticked in Ready to host in Ops Hub. To undo it, untick it there.':'Completed in Ops Hub. To undo it, change it there.'));
@@ -822,7 +818,7 @@ function panel(x){
 function arrival(u,n){
   const d=el('div','man');
   if(!tm||tm.u!==n.u){d.append(btn(mins(n.t)==null?'Set arrival time':'Change arrival time','',()=>{const m=mins(n.t);tm={u:n.u,v:m==null?'':('0'+Math.floor(m/60)).slice(-2)+':'+('0'+m%60).slice(-2)};drawCleans();$('tmi').focus()}));return d}
-  const f=el('form'),w=el('label','lab','Arrival time of '+gname(n.g)+', '+near(n.d)),i=el('input'),a=el('div','acts'),ok=el('button','btn fill','Save');ok.type='submit';f.noValidate=true;
+  const f=el('form'),w=el('label','lab','Arrival time of '+gname(n.g)+', '+day(n.d)),i=el('input'),a=el('div','acts'),ok=el('button','btn fill','Save');ok.type='submit';f.noValidate=true;
   Object.assign(i,{type:'time',id:'tmi',value:tm.v,step:300});i.oninput=()=>{tm.v=i.value;ok.disabled=!tm.v};ok.disabled=!tm.v;w.style.display='block';w.append(i);a.append(ok);
   const go=time=>{tm=null;save({op:'arrive',u:n.u,time},()=>cl.units.forEach(y=>y.turns.forEach(t=>{if(t.in&&t.in.u===n.u){if(time)Object.assign(t.in,{t:t12(time),m:'you',air:0});else Object.assign(t.in,{t:'',m:''})}})));toast(u.name+(time?': arrival time saved':': back to the guest\'s form'))};
   f.onsubmit=e=>{e.preventDefault();if(tm.v)go(tm.v)};
@@ -888,8 +884,8 @@ function editor(){
   const names=[...cl.cleaners].sort((a,b)=>usual(b)-usual(a)).map(p=>[p.name,usual(p)]);Object.keys(ed.who).forEach(n=>{if(!names.some(x=>x[0]===n))names.push([n,false])});
   names.forEach(([n,us])=>{const on=n in ed.who,b=btn((on?'✓ ':'')+n+(us?' (usual)':''),on?'fill':'',()=>{if(on)delete ed.who[n];else ed.who[n]=0;split();if(!on&&ed.typed&&!ed.who[n])ed.who[n]=ed.u?ed.u.rate:0;redraw()});b.setAttribute('aria-pressed',on);b.dataset.f='c'+n;chips.append(b)});c.append(chips);
   // Day: today, or another date picked from the calendar. Only the lower part is redrawn on a change, so an open picker is not closed.
-  const foot=el('div'),two=el('div','two');c.append(el('p','lab','Day'));if(ed.fixed)c.append(el('p','',(ed.date===cl.today?'Today, ':'')+dayName(ed.date)),el('p','sub','Same-day checkout and check-in'));else{
-  [['Today',false],['Another date',true]].forEach(([n,o])=>{const b=btn(n,ed.other===o?'fill':'',()=>{if(ed.other===o)return;ed.other=o;const next=ed.t?.out?.d>cl.today?ed.t.out.d:addDays(cl.today,1);ed.date=o?next:cl.today;if(!ed.timed)ed.time=o?'11:00':nextHour();redraw()});b.setAttribute('aria-pressed',ed.other===o);b.dataset.f='d'+n;two.append(b)});c.append(two)}
+  const foot=el('div'),two=el('div','two');c.append(el('p','lab','Day'));if(ed.fixed)c.append(el('p','',dayName(ed.date)),el('p','sub','Same-day checkout and check-in'));else{
+  [['Today',false],['Another date',true]].forEach(([n,o])=>{const b=btn(o?n:n+', '+day(cl.today),ed.other===o?'fill':'',()=>{if(ed.other===o)return;ed.other=o;const next=ed.t?.out?.d>cl.today?ed.t.out.d:addDays(cl.today,1);ed.date=o?next:cl.today;if(!ed.timed)ed.time=o?'11:00':nextHour();redraw()});b.setAttribute('aria-pressed',ed.other===o);b.dataset.f='d'+n;two.append(b)});c.append(two)}
   if(ed.other&&!ed.fixed){const d=el('input');d.type='date';d.min=cl.today;d.value=ed.date;field('Date',d,'date').onchange=()=>{ed.date=d.value;low()}}
   const h=el('input');h.type='time';h.step=900;h.value=ed.time;field('Time',h,'time').onchange=()=>{ed.time=h.value;ed.timed=true;low()};
   function low(){
