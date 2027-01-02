@@ -57,7 +57,7 @@ details>div{padding:0 14px 14px}details p+p,.acts+p{margin-top:10px}
 .tag,p.miss{display:block;width:fit-content;max-width:100%;margin:6px 0 0;padding:3px 10px;border-radius:8px;font-size:14px;font-weight:600;line-height:1.4;white-space:normal}.tag.red,.miss{color:var(--err);background:var(--errb)}.tag.am{color:var(--am);background:var(--amb)}.tag.ok{color:var(--g);background:var(--okb)}.tag.gr{color:var(--mut);background:var(--soft)}.stay .tag.gr{background:var(--bg)}.pair .tag{margin:0;flex:none}
 #today button .tag{display:block;font-size:14px}#today button .tag.red{color:var(--err)}#today button .tag.am{color:var(--am)}#today button .tag.ok{color:var(--g)}
 .tick{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}.tick input{flex:none;width:26px;height:26px;margin:0;accent-color:var(--g)}.tick b,.tick small{display:block}.tick small{font-size:14px;color:var(--mut)}
-#tabs{position:sticky;top:calc(60px + env(safe-area-inset-top,0px));z-index:1;display:flex;margin-top:14px;background:var(--bg);border-bottom:1px solid var(--line)}#ed,.row{scroll-margin-top:calc(120px + env(safe-area-inset-top,0px))}#tabs button{flex:1;min-width:0;min-height:48px;padding:4px 2px;border:0;border-bottom:3px solid transparent;background:none;color:var(--mut);font-weight:600}#tabs [aria-pressed=true]{color:var(--g);border-color:var(--g)}
+#top{position:sticky;top:calc(60px + env(safe-area-inset-top,0px));z-index:2;margin:6px 0 0;padding-top:8px;background:var(--bg)}#calb{display:flex;width:100%;gap:8px}#tabs{display:flex;margin-top:4px;background:var(--bg);border-bottom:1px solid var(--line)}#ed,.row{scroll-margin-top:calc(176px + env(safe-area-inset-top,0px))}#tabs button{flex:1;min-width:0;min-height:48px;padding:4px 2px;border:0;border-bottom:3px solid transparent;background:none;color:var(--mut);font-weight:600}#tabs [aria-pressed=true]{color:var(--g);border-color:var(--g)}
 #nav{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--soft)}#nav button{flex:1;min-height:44px;border:0;border-radius:9px;background:none;color:var(--mut);font-weight:600}#nav [aria-pressed=true]{background:var(--g);color:var(--on)}
 .sec{font-size:18px;margin:28px 0 0}.day{font-size:17px;margin:24px 0 0;color:var(--ink)}.card .name{font-size:18px;color:var(--ink);margin-bottom:4px}
 .man{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.man>.snt:first-child{margin:-4px 0}.man .pair{margin:0}.ok{color:var(--g);font-weight:600}
@@ -68,7 +68,7 @@ details>div{padding:0 14px 14px}details p+p,.acts+p{margin-top:10px}
 .edit input[type=date],.edit input[type=time]{-webkit-appearance:none;appearance:none;max-width:100%;text-align:start}.edit input::-webkit-date-and-time-value{text-align:start}.two{display:flex;gap:8px;margin-top:6px}.two .btn{flex:1}
 #toast{position:fixed;z-index:2;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:528px;margin:auto;padding:14px 16px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:600;text-align:center}#toast button{min-height:44px;margin:-10px -6px -10px 10px;padding:0 12px;border:0;background:none;color:inherit;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .bad{border-color:var(--err);color:var(--err)}.btn:disabled{opacity:.5}.sh{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:46px;padding:8px 14px;border:0;background:none;font:inherit;color:inherit;text-align:start}.sh::after{content:"";flex:none;width:9px;height:9px;margin:-5px 4px 0 12px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}.sh[aria-expanded=true]::after{transform:rotate(225deg);margin-top:5px}
-#tabs button{font-size:14px;line-height:1.2}.sh{scroll-margin-top:calc(120px + env(safe-area-inset-top,0px))}
+#tabs button{font-size:14px;line-height:1.2}.sh{scroll-margin-top:calc(176px + env(safe-area-inset-top,0px))}
 .pct{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px}.pct b{font-size:17px}.meter{display:flex;gap:2px;height:12px;margin:10px 0 12px;border-radius:6px;overflow:hidden;background:var(--soft)}.meter i.g{background:light-dark(#2e8b45,#5cc274)}.meter i.a{background:light-dark(#e0a12e,#ffc46b)}.meter i.r{background:light-dark(#d5473c,#ff9d94)}
 .sums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.sums div{padding:10px 12px;border-radius:10px;font-size:14px;font-weight:600}.sums b{display:block;font-size:26px;line-height:1.15}.sums .g,.sq.g{color:var(--g);background:var(--okb)}.sums .a,.sq.a{color:var(--am);background:var(--amb)}.sums .r,.sq.r{color:var(--err);background:var(--errb)}
 .dl{display:flex;flex-wrap:wrap;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 14px;border:0;background:none;text-align:start}.dl+.dl{border-top:1px solid var(--line)}.dl:focus-visible{outline-offset:-3px}.dl>span:first-child:not(.tag){flex:0 0 96px;font-weight:600}.sqs{display:flex;flex-wrap:wrap;gap:5px}.sq{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:7px;font-size:15px;font-weight:700}
@@ -78,14 +78,24 @@ details>div{padding:0 14px 14px}details p+p,.acts+p{margin-top:10px}
 .list{padding:0;overflow:hidden}.day+.card{margin-top:8px}.ln+.ln{border-top:1px solid var(--line)}
 .row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 10px;width:100%;min-height:64px;padding:12px 14px;border:0;background:none;text-align:start}.row>b{flex:1;font-size:17px;line-height:1.3}.row:focus-visible{outline-offset:-3px}.row[aria-expanded=true]{background:var(--soft)}
 .row .tag{flex:none;margin:0;max-width:62%}
-.tr{flex:0 0 100%;display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:0 8px;font-size:15px;line-height:1.4}.tr>span:first-child{color:var(--mut)}.tr>span:nth-child(2){font-weight:600;overflow-wrap:anywhere}.tr>span:nth-child(3){text-align:end;font-variant-numeric:tabular-nums}.tr em{grid-column:2/-1;font-style:normal;font-size:14px;color:var(--mut)}.tr em.am{color:var(--am)}.tr em.red,.tr.bad,.tr.bad>span,.tr.bad em{color:var(--err)}
-@media(max-width:359px){.tr{grid-template-columns:50px minmax(0,1fr) auto;gap:0 6px;font-size:14px}}
+.tr{flex:0 0 100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;font-size:15px;line-height:1.4}.tr>span:first-child{color:var(--mut);overflow-wrap:anywhere}.tr b{font-weight:600;color:var(--ink)}.tr.bad b{color:inherit}.tr>span:nth-child(2){text-align:end;font-variant-numeric:tabular-nums}.tr em{grid-column:1/-1;font-style:normal;font-size:14px;color:var(--mut)}.tr em.am{color:var(--am)}.tr em.red,.tr.bad,.tr.bad>span,.tr.bad em{color:var(--err)}
+@media(max-width:359px){.tr{gap:0 6px;font-size:14px}}
 .why{color:var(--err);font-weight:600}.pan>.why+.why{margin-top:6px}.txt{min-height:44px;padding:0 0 0 16px;border:0;background:none;color:var(--g);font:inherit;font-size:14px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center}.snt{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;font-size:14px;color:var(--mut)}
 .pan{display:flow-root;padding:0 14px 14px;background:var(--soft)}.pan .tag.gr,.pan .msg{background:var(--bg)}.pan .man:first-child{border-top:0;margin-top:0}.pan>p{margin:0}.pan>.miss{margin-top:6px}.pan .btn:not(.fill){background:var(--bg)}
 .ln .edit{margin:0;border:0;border-radius:0;border-top:1px solid var(--line)}
 #pin{max-width:300px;margin:0 auto;text-align:center}#pin img{display:block;width:96px;height:auto;margin:12px auto 10px}#pin h2{margin:0;font-size:22px;line-height:1.25}#pinM{min-height:44px;margin:6px 0 0;font-size:15px;color:var(--mut)}#pinM.red{color:var(--err);font-weight:600}
 #dots{display:flex;justify-content:center;gap:14px;margin:10px 0 20px}#dots i{width:16px;height:16px;border:2px solid var(--g);border-radius:50%}#dots i.on{background:var(--g)}
 #keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}#keys button{min-height:58px;border:1px solid var(--line);border-radius:12px;background:var(--soft);font-size:24px;font-weight:600;touch-action:manipulation;user-select:none;-webkit-user-select:none}#keys button:active{background:var(--g);color:var(--on)}#keys button:disabled{opacity:.4}#keys .del{font-size:15px}#keys.off{visibility:hidden}
+.cal{--nw:96px;position:relative;margin-top:12px;overflow:auto;max-height:calc(100dvh - 290px);min-height:260px;border:1px solid var(--line);border-radius:12px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.cr{display:flex;height:42px;border-bottom:1px solid var(--line)}.cn{position:sticky;left:0;z-index:2;flex:0 0 var(--nw);display:flex;align-items:center;padding:0 6px 0 10px;background:var(--bg);border-right:1px solid var(--line);font-size:13px;font-weight:600;line-height:1.2}
+.ch{position:sticky;top:0;z-index:3;height:56px;background:var(--bg)}.cd{flex:0 0 46px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-right:1px solid var(--line);line-height:1.15}.cd small{font-size:11px;color:var(--mut)}.cd b{font-size:16px}.cd.we{background:var(--soft)}.cd.now{background:var(--g);color:var(--on)}.cd.now small{color:inherit}
+.ca{height:26px;background:var(--soft);border-bottom:1px solid var(--line)}.ca span{position:sticky;left:0;display:inline-block;padding:3px 10px;font-size:13px;font-weight:600;color:var(--mut)}
+.ct{position:relative;flex:1;background:linear-gradient(to right,transparent var(--now),var(--okb) var(--now),var(--okb) calc(var(--now) + 46px),transparent calc(var(--now) + 46px)),repeating-linear-gradient(to right,transparent 0 45px,var(--line) 45px 46px)}
+.cb,.cx{position:absolute;top:5px;height:31px;overflow:hidden;font-size:13px;white-space:nowrap}.cb{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:0 4px 0 8px;border:0;border-radius:8px;background:#24793a;color:#fff;font-weight:600;text-align:start}.cb>span{overflow:hidden;text-overflow:ellipsis}.cb.cutl{border-radius:0 8px 8px 0}.cb.raw{background:#5a675f}.cb.on{outline:3px solid var(--ink);outline-offset:-1px;z-index:1}
+.cx{padding:6px 8px;border:1px solid var(--line);border-radius:8px;color:var(--mut);background:repeating-linear-gradient(135deg,var(--soft) 0 6px,var(--bg) 6px 12px)}
+.mk{flex:none;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;font-size:13px;font-weight:700;font-style:normal;line-height:1}.mk.no{background:#b3261e;color:#fff}.mk.set{background:#ffc46b;color:#3a2600;font-size:18px}.mk.ok{background:#fff;color:#1d6330;box-shadow:inset 0 0 0 1px #1d6330}.mk.lr{background:#5a675f}.mk.lb,.mk.lx,.mk.lr{width:22px;height:14px;border-radius:4px}.mk.lb{background:#24793a}.mk.lx{border:1px solid var(--line);background:repeating-linear-gradient(135deg,var(--soft) 0 4px,var(--bg) 4px 8px)}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:13px;color:var(--mut)}.leg span{display:inline-flex;align-items:center;gap:6px}.cp{position:sticky;bottom:12px;z-index:3;background:var(--bg);border-color:var(--g)}.cp .tr{margin-top:4px}.cp .pct{align-items:center}
+.man.edit{border-color:var(--line)}
 </style>
 </head>
 <body>
@@ -314,8 +324,8 @@ const span=u=>(u.beds<=1?2:u.beds===2?3:4)*60;
 // Each warning has k = the status on the line (2 to 4 words) and s = the full sentence, so nobody has to guess what is wrong.
 const gname=n=>{const w=n.trim().split(/\s+/);return w[0].replace(/\W/g,'').length<3&&/^[\x00-\x7F]+$/.test(w[0])&&w[1]?w[0]+' '+w[1]:w[0]};
 const hourOf=m=>m===1440?'midnight':t12(m).replace(':00','');
-// Leaves: the time agreed on Hospitable, otherwise 11 AM. Arrives: the agreed time, otherwise the one in the form.
-const outAt=b=>agm(b)==null?660:Math.max(660,agm(b)), inAt=b=>agm(b)==null?mins(b.t):agm(b);
+// Leaves: the time agreed on Hospitable, otherwise 11 AM. Arrives: the time typed here by the team, then the agreed time, then the one in the form.
+const outAt=b=>agm(b)==null?660:Math.max(660,agm(b)), inAt=b=>b.m||agm(b)==null?mins(b.t):agm(b);
 function warnings(u,t,date,time,who,cleanId){
   const w=[],m=mins(time),end=m+span(u),add=(k,s)=>w.push({k,s});if(!date||m==null)return w;
   if(!t&&!isExtra(cleanId))add('Booking changed','The booking for this clean was changed or cancelled.');
@@ -337,13 +347,13 @@ function warnings(u,t,date,time,who,cleanId){
 
 /* ---------- Loading and saving ---------- */
 // A cancelled link stops the whole page and wipes the copy on this phone.
-function cut(){lock();store.wipe();KEY='';cl=ed=ct=null;clErr='';$('cleans').textContent='';$('toast').hidden=true;stop('This link no longer works. Ask Mahmoud for a new one.')}
+function cut(){lock();store.wipe();KEY='';cl=ed=ct=tm=null;clErr='';$('cleans').textContent='';$('toast').hidden=true;stop('This link no longer works. Ask Mahmoud for a new one.')}
 async function call(body,keep){
   const c=new AbortController(),w=setTimeout(()=>c.abort(),40000),ss=sess;
   // keepalive: a save still goes out when the phone switches to WhatsApp.
   try{const r=await fetch(API,{method:'POST',body:JSON.stringify({k:KEY,s:S,...body}),signal:c.signal,credentials:'omit',keepalive:!!keep}),o=await r.json();if(ss===sess){if(o.error==='key')cut();else if(o.error==='pin'&&S)lock();else if(o.s)S=o.s}return o}finally{clearTimeout(w)}
 }
-function take(o){cl={today:o.today,noPlan:o.noPlan,noTicks:o.noTicks,noContacts:o.noContacts,noAgreed:o.noAgreed,noFill:o.noFill,vacant:o.vacant||[],units:o.units,cleaners:o.cleaners,rows:o.rows};clAt=Date.now();fresh=true}
+function take(o){cl={today:o.today,noPlan:o.noPlan,noTicks:o.noTicks,noContacts:o.noContacts,noAgreed:o.noAgreed,noFill:o.noFill,cal:o.cal,vacant:o.vacant||[],units:o.units,cleaners:o.cleaners,rows:o.rows};clAt=Date.now();fresh=true}
 let clErr='', fresh=false, pend=0, gen=0, base=null, queue=Promise.resolve();
 // After a lock: was the last change really saved?
 let waiting=[], unsure=[];
@@ -379,6 +389,7 @@ async function push(body,link,ss){
 function landed(b,o){
   if(b.op==='contact')return b.del?!o.cleaners.some(c=>c.name===b.was):o.cleaners.some(c=>c.name===b.name&&'+'+c.tel===b.tel);
   if(b.op==='status')return b.rows.every(id=>{const r=o.rows.find(x=>x.id===id);return b.to==='Removed'?!r:!r||r.status===b.to});
+  if(b.op==='arrive')return !!o.units.some(u=>u.turns.some(t=>t.in&&t.in.u===b.u&&(b.time?t.in.m&&mins(t.in.t)===mins(b.time):!t.in.m)));
   if(b.op==='ready')return o.vacant.some(v=>v.unit===b.unit&&v.on===o.today);
   if(b.op!=='assign')return o.rows.some(r=>r.clean===b.id&&r.status!=='To cancel');
   return b.who.length?b.who.every(w=>o.rows.some(r=>r.unit===b.unit&&r.who===w.n&&r.date===b.date&&r.time===b.time)):!o.rows.some(r=>r.clean===b.id&&/^(Assigned|Sent|Confirmed)$/.test(r.status));
@@ -433,10 +444,10 @@ function assign(link){
 // A tap opens it, and it stays open and in its place while things are saved.
 const btn=(t,c,f)=>{const b=el('button','btn '+(c||''),t);b.type='button';b.onclick=f;return b};
 const BYD='From Ops Hub', TICKED='Ticked as cleaned', DUST=3;
-let part='dash', ct=null, openK='', keep=null, asked=[], more={apt:false}, shut={in:true};
+let part='dash', ct=null, tm=null, openK='', keep=null, asked=[], more={apt:false}, shut={in:true};
 // Late, today and tomorrow start open, later days start closed (Mahmoud). A tap on a bar wins until the page is closed.
 const isShut=id=>id in shut?shut[id]:/^d\d/.test(id)&&id.slice(1)>addDays(cl.today,1);
-const form=()=>ed||ct; // something is being typed, so the screen is not redrawn
+const form=()=>ed||ct||tm; // something is being typed, so the screen is not redrawn
 const live=r=>/^(Assigned|Sent|Confirmed)$/.test(r.status);
 // Check-in opens at 3:00 PM Cairo time. After that, a clean nobody marked as cleaned is late.
 const cairo=()=>mins(new Date().toLocaleTimeString('en-GB',{timeZone:'Africa/Cairo',hour:'2-digit',minute:'2-digit'}));
@@ -499,7 +510,7 @@ function lines(){
   return{apt,host,inside,other:ahead.concat(other)};
 }
 function drawCleans(){
-  const box=$('cleans');if(view!=='cleans'||!S)return;box.textContent='';
+  const box=$('cleans');if(view!=='cleans'||!S)return;const was=box.querySelector('.cal');if(was)calAt=[was.scrollLeft,was.scrollTop];box.textContent='';
   if(clErr){const p=el('p','note',clErr);p.setAttribute('role','alert');box.append(p)}
   if(!cl){if(!clErr)box.append(el('p','sub','Loading the cleans…'));return}
   if(!fresh&&!clErr)box.append(el('p','sub','Updating…'));
@@ -509,9 +520,13 @@ function drawCleans(){
   const stop=cl.rows.filter(r=>r.status==='To cancel');
   if(stop.length){box.append(el('h2','sec','Tell them it is cancelled'));stop.forEach(r=>{const c=el('section','card');c.append(el('b','',r.who),el('p','',r.apt+', '+dayName(r.told.slice(0,10))));const a=el('div','acts');send(a,[r],'Send on WhatsApp');a.append(btn('Told, remove','',()=>setTo([r],'Removed')));c.append(a);if(isTmp(r))off(c);box.append(c)})}
 
+  // Always in reach at the top: the Hospitable calendar, and the way back.
+  const top=el('div'),cb=el('button','btn'+(calOpen?'':' fill'));top.id='top';cb.type='button';cb.id='calb';cb.innerHTML=calOpen?ICON.back:ICON.cal;cb.append(calOpen?'Back to cleans':'Calendar');
+  cb.onclick=()=>{calOpen=!calOpen;ed=ct=tm=null;calPick=null;drawCleans();scrollTo(0,0)};top.append(cb);box.append(top);
+  if(calOpen){calendar(box);return}
   const bar=el('div');bar.id='tabs';
-  const tab=(id,name)=>{const b=el('button','',name);b.type='button';b.setAttribute('aria-pressed',part===id);b.onclick=()=>{part=id;ed=ct=null;openK='';drawCleans();scrollTo(0,0)};bar.append(b)};
-  tab('dash','Dashboard');tab('apt','Apartment Readiness');tab('host','Vacant now');tab('people','Contacts');box.append(bar);
+  const tab=(id,name)=>{const b=el('button','',name);b.type='button';b.setAttribute('aria-pressed',part===id);b.onclick=()=>{part=id;ed=ct=tm=null;openK='';drawCleans();scrollTo(0,0)};bar.append(b)};
+  tab('dash','Dashboard');tab('apt','Apartment Readiness');tab('host','Vacant now');tab('people','Contacts');top.append(bar);
 
   const T=cl.today,week=addDays(T,7),L=lines(),byName=(a,b)=>a.name<b.name?-1:a.name>b.name?1:0;
   // An open line keeps the place it had when it was opened, so it never jumps away under the finger.
@@ -547,12 +562,63 @@ function drawCleans(){
     put('Cleans with no check-in',L.other,'other');
   }
 }
+/* ---------- Calendar ---------- */
+// The Hospitable calendar: one row per apartment, one column per day. A stay starts in the middle of the check-in day and ends in the middle of the checkout day, so a turnover shows as a gap.
+const ICON={cal:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 2v5M16 2v5"/></svg>',back:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg>'};
+let calOpen=false, calPick=null, calAt=null, calArea='';
+const CW=46, BACK=2, AHEAD=45, gap=(a,b)=>Math.round((new Date(b+'T12:00:00Z')-new Date(a+'T12:00:00Z'))/864e5);
+// What is known here about the clean after a stay: ok = cleaned or not needed, set = a cleaner is set, no = nobody yet, '' = nothing to plan here.
+function after(u,s){
+  if(u.own)return['','The owner cleans here'];
+  const t=u.turns.find(t=>t.out&&t.out.d===s[2]&&(t.id==='out:'+s[3]||t.out.g===s[0]))||u.turns.find(t=>t.out&&t.out.d===s[2]);if(!t)return s[2]>=cl.today?['','']:['ok',''];
+  const st=stateOf(u,t,null,cl.rows.filter(r=>r.clean===t.id&&r.status!=='To cancel'));
+  if(st.s==='ok')return['ok','Cleaned'+(st.rows.length&&names(st.rows.filter(r=>r.who))?' by '+names(st.rows.filter(r=>r.who)):'')];if(st.s==='skip')return['ok','No clean needed'];
+  return st.by?['set','Cleaner: '+st.by.join(' + ')+(st.d?', '+near(st.d):'')+(st.at?', '+hour(st.at):'')]:['no','No cleaner yet'];
+}
+function calendar(box){
+  const k=cl.cal,T=cl.today,from=addDays(T,-BACK),N=BACK+AHEAD+1;
+  if(!k||!k.at)box.append(el('p','note','The Hospitable calendar could not be read, so this shows the bookings in Raw Bookings. Blocked dates are missing.'));
+  else if(!k.ok)box.append(el('p','note','Hospitable was last read '+(k.at.slice(0,10)===T?'at '+hour(k.at.slice(11)):'on '+dayName(k.at.slice(0,10)))+'. Newer bookings may be missing.'));
+  else box.append(el('p','sub','Live from Hospitable, read at '+t12(k.at.slice(11))));
+  if(k&&k.lost.length)box.append(el('p','note','In Hospitable but not matched to an apartment: '+k.lost.join(', ')));
+  if(!k)return;
+  const of=id=>k.units.find(x=>x.id===id)||{s:[],x:[]},areas=[...new Set(cl.units.map(u=>u.area))].sort();if(!areas.includes(calArea))calArea='';
+  const pick=el('div','sel'),sl=el('select');sl.setAttribute('aria-label','Area');fill(sl,'All areas',areas.map(a=>[a,a]),calArea);sl.onchange=()=>{calArea=sl.value;calPick=null;drawCleans()};pick.append(sl);pick.style.marginTop='12px';box.append(pick);
+  const leg=el('div','leg');[['lb','Booked'],['lx','Blocked'],['no','No cleaner yet'],['set','Cleaner set'],['ok','Cleaned'],...(k.at&&k.units.some(x=>x.s.some(y=>y[4]))?[['lr','Only in Raw Bookings']]:[])].forEach(([c,t])=>{const i=el('span');i.append(mark(c),t);leg.append(i)});box.append(leg);
+  const sc=el('div','cal'),g=el('div','cg');sc.tabIndex=0;sc.setAttribute('role','region');sc.setAttribute('aria-label','Calendar, scroll sideways for more days');g.style.width='calc(var(--nw) + '+N*CW+'px)';
+  const hd=el('div','cr ch');hd.append(el('b','cn',''));
+  for(let i=0;i<N;i++){const d=addDays(from,i),x=new Date(d+'T12:00:00'),c=el('span','cd'+(d===T?' now':'')+(/^(5|6)$/.test(x.getDay())?' we':''));c.append(el('small','',d===T?'Today':x.toLocaleDateString('en-GB',{weekday:'short'})),el('b','',x.getDate()),el('small','',x.toLocaleDateString('en-GB',{month:'short'})));hd.append(c)}
+  g.append(hd);let was='';
+  cl.units.filter(u=>!calArea||u.area===calArea).sort((a,b)=>a.area<b.area?-1:a.area>b.area?1:a.name<b.name?-1:1).forEach(u=>{
+    if(u.area!==was&&!calArea){was=u.area;const a=el('div','ca');a.append(el('span','',u.area));g.append(a)}
+    const o=of(u.id),row=el('div','cr'),tr0=el('div','ct');row.append(el('b','cn',u.name),tr0);tr0.style.setProperty('--now',(BACK*CW)+'px');
+    o.x.forEach(x=>{const a=Math.max(0,gap(from,x[0])+.5),z=Math.min(N,gap(from,x[1])+.5);if(z<=a)return;const b=el('span','cx');b.style.left=a*CW+'px';b.style.width=(z-a)*CW-2+'px';if((z-a)*CW>70)b.textContent='Blocked';b.title='Blocked in Hospitable';tr0.append(b)});
+    o.s.forEach(s=>{
+      const a=Math.max(0,gap(from,s[1])+.5),z=Math.min(N,gap(from,s[2])+.5);if(z<=a)return;
+      const id=u.id+s[1]+s[3],b=el('button','cb'+(calPick===id?' on':'')+(s[4]?' raw':'')+(gap(from,s[1])<0?' cutl':'')),end=gap(from,s[2])<N;b.type='button';b.style.left=a*CW+'px';b.style.width=(z-a)*CW-2+'px';
+      b.append(el('span','',gname(s[0])));const [st,say1]=after(u,s);if(end&&st)b.append(mark(st));
+      b.setAttribute('aria-label',u.name+', '+s[0]+', '+dayName(s[1])+' to '+dayName(s[2])+(say1?', '+say1:''));
+      b.onclick=()=>{calPick=calPick===id?null:id;drawCleans()};tr0.append(b);
+      if(calPick===id)g.pick={u,s,say:say1,st};
+    });
+    g.append(row);
+  });
+  sc.append(g);box.append(sc);if(calAt){const [x,y]=calAt;sc.scrollLeft=x;sc.scrollTop=y}
+  const own=cl.units.filter(u=>of(u.id).none).map(u=>u.name);if(k.at&&own.length)box.append(el('p','sub','Not in Hospitable, so these show the bookings in Raw Bookings only: '+own.join(', ')));
+  if(g.pick){
+    const {u,s,say:w,st}=g.pick,c=el('section','card cp'),i=u.turns.find(t=>t.in&&(t.in.u===s[3]||(t.in.d===s[1]&&t.in.g===s[0])));
+    const h=el('div','pct'),x=btn('Close','',()=>{calPick=null;drawCleans()});h.append(el('b','',u.name),x);c.append(h);
+    tr(c,'Guest',s[0]);tr(c,'Check-in','',dayAt(s[1],i&&s[1]>=T?inAt(i.in):null));tr(c,'Checkout','',Near(s[2]));if(w)tr(c,w,'','',{red:st==='no'});
+    if(s[4])c.append(el('p','sub','Only in Raw Bookings, not a booking in Hospitable.'));box.append(c)}
+}
+const mark=c=>{const i=el('i','mk '+c,{no:'!',set:'•',ok:'✓'}[c]||'');i.setAttribute('aria-hidden','true');return i};
+
 /* ---------- Dashboard ---------- */
 // The next 7 days at a glance: what is cleaned, what is set and what nobody has. A tap goes to the day or the apartment.
 function dash(box,L,week){
   const T=cl.today,list=L.apt.filter(x=>x.t.in.d<=week),kind=x=>/^(ok|skip)$/.test(x.st.s)?'g':x.st.s==='need'?'r':'a',n={g:0,a:0,r:0},NAME={g:'Cleaned',a:'Scheduled',r:'No cleaner'},SIGN={g:'✓',a:'•',r:'?'};
   list.forEach(x=>n[kind(x)]++);const all=list.length;
-  const go=(d,x)=>{part='apt';ed=ct=null;asked=[];if(d)shut[d]=false;openK=x?x.k:'';keep=x?{k:x.k,p:x.p,f:x.f}:null;drawCleans();const q=x?[...document.querySelectorAll('#cleans .row')].find(b=>b.dataset.k===x.k):document.querySelector('#cleans [data-g="'+d+'"]');if(q){q.scrollIntoView();q.focus({preventScroll:true})}else scrollTo(0,0)};
+  const go=(d,x)=>{part='apt';ed=ct=tm=null;asked=[];if(d)shut[d]=false;openK=x?x.k:'';keep=x?{k:x.k,p:x.p,f:x.f}:null;drawCleans();const q=x?[...document.querySelectorAll('#cleans .row')].find(b=>b.dataset.k===x.k):document.querySelector('#cleans [data-g="'+d+'"]');if(q){q.scrollIntoView();q.focus({preventScroll:true})}else scrollTo(0,0)};
   const c=el('section','card'),h=el('div','pct');h.append(el('b','','Guests arriving, next 7 days'),el('span','sub',all?n.g+' of '+all+' cleaned, '+Math.round(n.g/all*100)+'%':'No check-ins'));c.append(h);
   if(all){const m=el('div','meter');['g','a','r'].forEach(k=>{if(n[k]){const i=el('i',k);i.style.flex=n[k];m.append(i)}});c.append(m)}
   const sums=el('div','sums');['g','a','r'].forEach(k=>{const d=el('div',k);d.append(el('b','',String(n[k])),NAME[k]);sums.append(d)});c.append(sums);box.append(c);
@@ -640,33 +706,33 @@ function first(n){
   const w=n.split(' ')[0],all=new Set(cl.cleaners.map(c=>c.name).concat(cl.rows.map(r=>r.who),cl.units.flatMap(u=>u.turns.map(t=>t.plan?t.plan.who:''))));
   return w.length<3||[...all].some(o=>o!==n&&o.split(' ')[0]===w)?n:w;
 }
-// One apartment = one status and up to three rows in the order things happen: who leaves, who cleans, who arrives. Names sit in the middle, day and time on the right.
+// One apartment = one status and up to three rows in the order things happen: who leaves, who cleans, who arrives. Each row says who the name is (Mahmoud), day and time on the right.
 // Red is only on the row that needs somebody. The opened line shows full names.
 function tr(h,label,name,when,o={}){
-  const d=el('span','tr'+(o.red?' bad':''));d.append(el('span','',label),el('span','',name||''),el('span','',when||''));
+  const d=el('span','tr'+(o.red?' bad':''));const l=el('span','',label+(name?': ':''));if(name)l.append(el('b','',name));d.append(l,el('span','',when||''));
   (o.notes||[]).filter(Boolean).forEach(([t,c])=>d.append(el('em',c||'',t)));h.append(d);
 }
 const dayAt=(d,m)=>Near(d)+(m==null?'':', '+hourOf(m));
 function rows3(h,x,full,bad){
-  const {u,t,v,st}=x,T=cl.today,nm=n=>full?n:gname(n),fin=/^(ok|skip)$/.test(st.s),done=st.s==='ok'||st.s==='dust',none=()=>tr(h,'Arrives','No booking yet');
+  const {u,t,v,st}=x,T=cl.today,nm=n=>full?n:gname(n),fin=/^(ok|skip)$/.test(st.s),done=st.s==='ok'||st.s==='dust',none=()=>tr(h,'Next guest','No booking yet');
   // Who leaves. Gone guests of a finished clean are not repeated.
   if(t&&t.out&&(!fin||t.out.d>T)){
     const o=t.out,g=o.d>=T;
-    tr(h,g?'Leaves':'Left',nm(o.g),dayAt(o.d,g&&(agm(o)!=null||!o.ag)?outAt(o):null),{notes:[g&&o.ag&&[agm(o)==null?'Late checkout agreed, time not given':'Late checkout'],x.h&&o.d>T&&u.turns.some(y=>y.in&&y.in.d===T)&&['Arrives today']]});
-  }else if(x.until)tr(h,'Leaves','',Near(x.until));
-  else if(v&&!v.on&&v.last)tr(h,'Left','',Near(v.last));
+    tr(h,g?'Guest checking out':'Guest checked out',nm(o.g),dayAt(o.d,g&&(agm(o)!=null||!o.ag)?outAt(o):null),{notes:[g&&o.ag&&[agm(o)==null?'Late checkout agreed, time not given':'Late checkout'],x.h&&o.d>T&&u.turns.some(y=>y.in&&y.in.d===T)&&['Arrives today']]});
+  }else if(x.until)tr(h,'Guest checking out','',Near(x.until));
+  else if(v&&!v.on&&v.last)tr(h,'Last checkout','',Near(v.last));
   // Who cleans.
   const same=t&&t.in&&t.out&&t.in.d===t.out.d&&t.in.d>=T;
-  if(done&&x.h){if(st.d)tr(h,'Cleaned',st.rows.filter(r=>r.who).map(r=>r.who).filter((n,i,l)=>l.indexOf(n)===i).map(n=>full?n:first(n)).join(' + ')||(st.who?(full?st.who:first(st.who)):''),Near(st.d),{notes:[st.s==='ok'&&st.d<=addDays(T,-DUST)&&['Dusting is recommended','am']]})}
-  else if(st.by)tr(h,'Clean',st.by.map(n=>full?n:first(n)).join(' + '),(st.d?Near(st.d):'')+(st.at?(st.d?', ':'')+hour(st.at):''),{red:bad||/^Not done|not sent/.test(st.chip[0]),notes:[isExtra(x.o||'')&&['Extra clean']]});
-  else if(st.s==='need')tr(h,'Clean','No one yet',same?Near(t.in.d):'',{red:true,notes:[same&&['Same-day checkout']]});
+  if(done&&x.h){if(st.d)tr(h,'Cleaned'+(st.rows.some(r=>r.who)||st.who?' by':''),st.rows.filter(r=>r.who).map(r=>r.who).filter((n,i,l)=>l.indexOf(n)===i).map(n=>full?n:first(n)).join(' + ')||(st.who?(full?st.who:first(st.who)):''),Near(st.d),{notes:[st.s==='ok'&&st.d<=addDays(T,-DUST)&&['Dusting is recommended','am']]})}
+  else if(st.by)tr(h,'Cleaner',st.by.map(n=>full?n:first(n)).join(' + '),(st.d?Near(st.d):'')+(st.at?(st.d?', ':'')+hour(st.at):''),{red:bad||/^Not done|not sent/.test(st.chip[0]),notes:[isExtra(x.o||'')&&['Extra clean']]});
+  else if(st.s==='need')tr(h,'Cleaner','No one yet',same?Near(t.in.d):'',{red:true,notes:[same&&['Same-day checkout']]});
   // Who arrives.
   if(t&&t.in){
     const n=t.in,e=eta(n)[1],m=n.d>=T?inAt(n):mins(n.t),g=n.ag&&n.d>=T,form=mins(n.t);
-    tr(h,n.d<T?'Arrived':'Arrives',nm(n.g),dayAt(n.d,m),{notes:[
-      g&&[agm(n)==null?'Early check-in agreed, time not given':form!=null&&form!==agm(n)?'Early check-in agreed, form says '+hourOf(form):'Early check-in'],
+    tr(h,n.d<T?'Guest checked in':'Guest checking in',nm(n.g),dayAt(n.d,m),{notes:[
+      n.m&&n.d>=T&&['Time set by '+n.m],!n.m&&g&&[agm(n)==null?'Early check-in agreed, time not given':form!=null&&form!==agm(n)?'Early check-in agreed, form says '+hourOf(form):'Early check-in'],
       m==null&&(!fin||n.d<=addDays(T,1))&&[n.t==='?'?'Arrival time not read':n.f==='pending'?'Tally not submitted':'Arrival time not submitted',e]]});
-  }else if(x.nx)tr(h,'Arrives',nm(x.ng),Near(x.nx));
+  }else if(x.nx)tr(h,'Guest checking in',nm(x.ng),Near(x.nx));
   else if(x.h)none();
 }
 // One status only. A clean at the wrong time says so instead of "Scheduled".
@@ -682,7 +748,7 @@ function line(x){
   h.type='button';h.dataset.k=x.k;h.setAttribute('aria-expanded',is);
   h.append(el('b','',x.name),tag(...chipOf(x,bad)));rows3(h,x,is,!!bad);
   h.onclick=()=>{
-    const y=h.getBoundingClientRect().top;ed=null;asked=[];keep=is?null:{k:x.k,p:x.p,f:x.f};openK=is?'':x.k;drawCleans();
+    const y=h.getBoundingClientRect().top;ed=tm=null;asked=[];keep=is?null:{k:x.k,p:x.p,f:x.f};openK=is?'':x.k;drawCleans();
     const n=[...document.querySelectorAll('#cleans .row')].find(b=>b.dataset.k===x.k);if(n){scrollBy(0,n.getBoundingClientRect().top-y);n.focus({preventScroll:true})}
   };
   w.append(h);if(is)w.append(ed?editor():panel(x));return w;
@@ -726,7 +792,20 @@ function panel(x){
     if(st.rows.length)a.append(btn('Undo','',()=>undo(st.rows)));
     else if(st.s!=='skip'&&!busy)c.append(el('p','sub',v||(t&&t.ready)?'Ticked in Ready to host in Ops Hub. To undo it, untick it there.':'Completed in Ops Hub. To undo it, change it there.'));
   }
-  if(!a.parentNode)c.append(a);if(busy)off(c);return c;
+  if(!a.parentNode)c.append(a);if(busy)off(c);
+  if(t&&t.in&&t.in.u&&t.in.d>=T)c.append(arrival(u,t.in));
+  return c;
+}
+// Some guests give their arrival time on WhatsApp, so it can be typed here. It wins over the form, for everyone on the page.
+function arrival(u,n){
+  const d=el('div','man');
+  if(!tm||tm.u!==n.u){d.append(btn(mins(n.t)==null?'Set arrival time':'Change arrival time','',()=>{const m=mins(n.t);tm={u:n.u,v:m==null?'':('0'+Math.floor(m/60)).slice(-2)+':'+('0'+m%60).slice(-2)};drawCleans();$('tmi').focus()}));return d}
+  const f=el('form'),w=el('label','lab','Arrival time of '+gname(n.g)+', '+near(n.d)),i=el('input'),a=el('div','acts'),ok=el('button','btn fill','Save');ok.type='submit';f.noValidate=true;
+  Object.assign(i,{type:'time',id:'tmi',value:tm.v,step:300});i.oninput=()=>{tm.v=i.value;ok.disabled=!tm.v};ok.disabled=!tm.v;w.style.display='block';w.append(i);a.append(ok);
+  const go=time=>{tm=null;save({op:'arrive',u:n.u,time},()=>cl.units.forEach(y=>y.turns.forEach(t=>{if(t.in&&t.in.u===n.u){if(time)Object.assign(t.in,{t:t12(time),m:'you'});else Object.assign(t.in,{t:'',m:''})}})));toast(u.name+(time?': arrival time saved':': back to the guest\'s form'))};
+  f.onsubmit=e=>{e.preventDefault();if(tm.v)go(tm.v)};
+  if(n.m)a.append(btn('Use the guest\'s form','',()=>go('')));a.append(btn('Close','',()=>{tm=null;drawCleans()}));
+  d.className='man edit';f.append(w,a);d.append(f);return d;
 }
 // One cleaner of a clean, with the WhatsApp step.
 function person(r,many,second){
@@ -763,7 +842,7 @@ function send(a,rows,label){
 const nextHour=()=>{const h=Math.min(23,Math.floor(cairo()/60)+1);return h<=11?'11:00':h+':00'};
 function openEd({id,u,t,g,vac}){
   const T=cl.today;let date=t&&t.out&&t.out.d>T?t.out.d:T;
-  ed={id,u,t,vac,who:{},date,time:date===T?nextHour():'11:00',note:'',has:!!g};
+  tm=null;ed={id,u,t,vac,who:{},date,time:date===T?nextHour():'11:00',note:'',has:!!g};
   if(g){const all=cl.rows.filter(r=>r.clean===id&&/^(Assigned|Sent|Confirmed)$/.test(r.status));all.forEach(r=>ed.who[r.who]=r.cost);Object.assign(ed,{date:g[0].date,time:g[0].time,note:g[0].note,typed:true})}
   // Same-day turnover: the clean can only be that day, so there is no day to choose (Mahmoud).
   ed.fixed=!!(t&&t.in&&t.out&&t.in.d===t.out.d&&t.in.d>=T);if(ed.fixed)ed.date=t.in.d;
@@ -797,7 +876,7 @@ function editor(){
   low();c.append(foot);return c;
 }
 function show(v){
-  view=v;ed=ct=null;openK='';$('tabU').setAttribute('aria-pressed',v==='units');$('tabC').setAttribute('aria-pressed',v==='cleans');$('cleans').hidden=v!=='cleans';$('units').hidden=v!=='units';
+  view=v;ed=ct=tm=null;openK='';calOpen=false;$('tabU').setAttribute('aria-pressed',v==='units');$('tabC').setAttribute('aria-pressed',v==='cleans');$('cleans').hidden=v!=='cleans';$('units').hidden=v!=='units';
   if(v==='cleans'){$('home').hidden=true;drawCleans();if(!fresh||Date.now()-clAt>15000)loadCleans()}else{draw();load()}scrollTo(0,0);
 }
 $('tabU').onclick=()=>show('units');$('tabC').onclick=()=>show('cleans');
@@ -832,7 +911,7 @@ function got(units){const txt=JSON.stringify(units),first=!data;data={units,at:D
 const AWAY=300000;
 let pin='', pin1='', step=store.get('pin')==='1'?'enter':'check', pinBusy=false, awayAt=0, awayT;
 function lock(){
-  S='';sess++;gen++;data=cl=base=ed=ct=keep=null;last=openK=clErr='';fresh=clBusy=busy=false;asked=[];pend=0;unsure=unsure.concat(waiting);waiting=[];
+  S='';sess++;gen++;data=cl=base=ed=ct=tm=keep=null;last=openK=clErr='';calOpen=false;calPick=calAt=null;fresh=clBusy=busy=false;asked=[];pend=0;unsure=unsure.concat(waiting);waiting=[];
   ['cleans','unit','today','area','lst'].forEach(i=>{$(i).textContent='';delete $(i).dataset.k});
   ['units','cleans','nav','home','fresh','toast'].forEach(i=>$(i).hidden=true);$('fresh').textContent='';say('');
   pin=pin1='';if(step!=='check')step='enter';askPin();
