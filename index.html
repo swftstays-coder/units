@@ -463,7 +463,12 @@ function span(t){
   const a=inAt(t.in);let from=t.out?(outAt(t.out)>=1440?addDays(t.out.d,1):t.out.d):cl.today,to=t.in.d;if(from<cl.today)from=cl.today;
   if(a!=null&&a<=660&&from<to)to=addDays(to,-1);return from<=to?{from,to}:null;
 }
-const spanText=({from:a,to:b})=>'Can be cleaned '+(a===b?'on '+day(a):addDays(a,1)===b?'on '+day(a)+' or '+day(b):'from '+day(a)+' to '+day(b));
+// Gap days = the free days before the check-in day, in the team's own word (Mahmoud, 2 Jan). "Best", not "must": a person still picks. The check-in day is only a button.
+function gapText(t){
+  const s=span(t);if(!s)return'';if(s.from===t.in.d)return'No gap day left, clean on '+day(t.in.d)+' before check-in';
+  const a=s.from,b=addDays(t.in.d,-1),n=a.slice(0,7)===b.slice(0,7)?String(+a.slice(8)):day(a);
+  return a===b?'Gap day: '+day(a)+', best day to clean':'Gap days: '+n+(addDays(a,1)===b?' and ':' to ')+day(b)+', best days to clean';
+}
 // Up to three days each get a button, a longer gap only its first and last day.
 function spanDays(t){const s=span(t);if(!s)return null;const l=[];for(let d=s.from;d<=s.to&&l.length<4;d=addDays(d,1))l.push(d);return l.length>3?[s.from,s.to]:l}
 const names=l=>[...new Set(l.map(r=>r.who))].join(' and ');
@@ -750,7 +755,7 @@ function rows3(h,x,full,bad){
   const same=t&&t.in&&t.out&&t.in.d===t.out.d&&t.in.d>=T;
   if(done&&x.h){if(st.d)tr(h,'Cleaned'+(st.rows.some(r=>r.who)||st.who?' by':''),st.rows.filter(r=>r.who).map(r=>r.who).filter((n,i,l)=>l.indexOf(n)===i).map(n=>full?n:first(n)).join(' + ')||(st.who?(full?st.who:first(st.who)):''),day(st.d),{notes:[st.s==='ok'&&st.d<=addDays(T,-DUST)&&['Dusting is recommended','am']]})}
   else if(st.by)tr(h,'Cleaner',st.by.map(n=>full?n:first(n)).join(' + '),(st.d?day(st.d):'')+(st.at?(st.d?', ':'')+hour(st.at):''),{red:bad||/^Not done|not sent|informed/.test(st.chip[0]),notes:[isExtra(x.o||'')&&['Extra clean']]});
-  else if(st.s==='need')tr(h,'Cleaner','No one yet',same?day(t.in.d):'',{red:true,notes:[same&&['Same-day checkout'],span(t)&&[spanText(span(t)),'can']]});
+  else if(st.s==='need')tr(h,'Cleaner','No one yet',same?day(t.in.d):'',{red:true,notes:[same&&['Same-day checkout'],span(t)&&[gapText(t),'can']]});
   // Who arrives.
   if(t&&t.in){
     const n=t.in,e=eta(n)[1],m=n.d>=T?inAt(n):mins(n.t),g=n.ag&&n.d>=T,form=mins(n.t);
